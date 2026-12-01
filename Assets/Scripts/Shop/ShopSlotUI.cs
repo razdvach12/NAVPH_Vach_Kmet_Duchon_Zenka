@@ -1,8 +1,9 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
-public class ShopSlotUI : MonoBehaviour 
+public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Image iconImage;
     public TextMeshProUGUI nameText;
@@ -46,6 +47,9 @@ public class ShopSlotUI : MonoBehaviour
     {
         if (PlayerStats.Instance != null)
             PlayerStats.Instance.OnRelicsChanged -= UpdatePriceText;
+
+        // Kúpený predmet / prepnutie sekcie slot vypne - bublina s popisom by inak ostala visieť
+        ItemDescriptionBubble.Hide(this);
     }
 
     private bool IsRepeatable => assignedItem != null && assignedItem.priceIncreasePerPurchase > 0;
@@ -59,6 +63,14 @@ public class ShopSlotUI : MonoBehaviour
         UpdatePriceText();
         return true;
     }
+
+    // --- BUBLINA S POPISOM (ShopScene) ---
+    // Hover nad ktoroukoľvek časťou predmetu (ikona, názov, tlačidlo...) sa prenesie až sem na koreň slotu
+
+    private void Awake() => ItemDescriptionBubble.Hide();
+
+    public void OnPointerEnter(PointerEventData eventData) => ItemDescriptionBubble.Show(this);
+    public void OnPointerExit(PointerEventData eventData) => ItemDescriptionBubble.Hide(this);
 
     public void SetItem(ItemData newItem)
     {

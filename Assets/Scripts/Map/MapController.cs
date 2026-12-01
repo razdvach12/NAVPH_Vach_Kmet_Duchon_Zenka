@@ -83,6 +83,8 @@ public class MapController : MonoBehaviour
 		}
 
 		mapContent.anchoredPosition = startScrollPos;
+		// Intro začne až keď loading obrazovka úplne zmizne, aby ho hráč videl celé
+		yield return new WaitWhile(() => LoadingScene.IsBusy);
 		yield return new WaitForSeconds(1.0f); // Pause briefly on the Boss
 
 		// Start rolling the fog down in sync with the camera pan

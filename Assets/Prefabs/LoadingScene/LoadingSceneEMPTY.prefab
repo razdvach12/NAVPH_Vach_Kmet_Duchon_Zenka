@@ -253,6 +253,12 @@ MonoBehaviour:
   baseSpinSpeed: 300
   wobbleAmount: 200
   wobbleFrequency: 3
+  fadeInDuration: 0.5
+  fadeOutDuration: 0.6
+  minFramesAfterLoad: 5
+  stableFramesRequired: 5
+  stableFrameTime: 0.05
+  maxWaitAfterLoad: 4
 --- !u!1 &7016943337475699398
 GameObject:
   m_ObjectHideFlags: 0

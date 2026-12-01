@@ -1,0 +1,91 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Bublina s popisom predmetu v obchode (objekt ItemDesctiptionTextBubble v ShopScene).
+// Je skrytá a ukáže sa iba počas hoveru nad predmetom (volá ShopSlotUI). Ak bublina v scéne nie je
+// (napr. ChestScene), nerobí nič.
+public static class ItemDescriptionBubble
+{
+    public const int MaxLength = 125;
+
+    // Názvy objektov v scéne (vrátane pôvodných preklepov)
+    private static readonly string[] BubbleNames = { "ItemDesctiptionTextBubble", "ItemDescriptionTextBubble" };
+    private static readonly string[] TextNames = { "DescrioptionText", "DescriptionText" };
+
+    private static GameObject bubble;
+    private static TMP_Text text;
+    private static ShopSlotUI shownFor;
+
+    public static void Show(ShopSlotUI slot)
+    {
+        if (slot == null || slot.assignedItem == null || !Resolve()) return;
+
+        text.text = Limit(BuildText(slot.assignedItem));
+
+        shownFor = slot;
+        bubble.SetActive(true);
+    }
+
+    // Skryje bublinu (slot = null skryje vždy, inak iba ak patrí tomuto slotu)
+    public static void Hide(ShopSlotUI slot = null)
+    {
+        if (slot != null && slot != shownFor) return;
+        shownFor = null;
+        if (Resolve()) bubble.SetActive(false);
+    }
+
+    // Zbrane, consumables a relikvie majú na začiatku meno ("Lucky Bear: +30% ..."), upgrady iba popis
+    private static string BuildText(ItemData item)
+    {
+        string itemName = item.itemName != null ? item.itemName.Trim() : "";
+        string description = item.description != null ? item.description.Trim() : "";
+
+        if (description.Length == 0) return itemName;
+        if (item.itemType == ItemType.Upgrade || itemName.Length == 0) return description;
+        return $"{itemName}: {description}";
+    }
+
+    public static string Limit(string value)
+    {
+        value = value.Trim();
+        if (value.Length <= MaxLength) return value;
+        return value.Substring(0, MaxLength - 3).TrimEnd() + "...";
+    }
+
+    // Nájde bublinu v aktuálnej scéne (aj vypnutú); po zmene scény sa hľadá znova
+    private static bool Resolve()
+    {
+        if (bubble != null && text != null) return true;
+
+        bubble = null;
+        text = null;
+        foreach (RectTransform rect in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
+        {
+            if (System.Array.IndexOf(BubbleNames, rect.name) < 0) continue;
+            bubble = rect.gameObject;
+            break;
+        }
+        if (bubble == null) return false;
+
+        TMP_Text[] texts = bubble.GetComponentsInChildren<TMP_Text>(true);
+        foreach (TMP_Text t in texts)
+        {
+            if (System.Array.IndexOf(TextNames, t.name) >= 0 || (t.transform.parent != null && System.Array.IndexOf(TextNames, t.transform.parent.name) >= 0))
+            {
+                text = t;
+                break;
+            }
+        }
+        if (text == null && texts.Length > 0) text = texts[0];
+        if (text == null)
+        {
+            bubble = null;
+            return false;
+        }
+
+        // Bublina nesmie zachytávať myš, inak by "ukradla" hover predmetu pod ňou a blikala
+        foreach (Graphic g in bubble.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
+        return true;
+    }
+}

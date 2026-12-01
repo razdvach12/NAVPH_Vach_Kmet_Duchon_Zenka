@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IceWeapon1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Ice Star
-  description: 
+  description: Hits 8 cells for 10 total damage. Costs 3 stamina.
   icon: {fileID: -4656157496897403196, guid: d97532cee7f565b448f3ea0dcae038c8, type: 3}
   price: 160
   itemType: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Flail
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Flail
-  description: 
+  description: Hits 12 cells for 18 total damage. Costs 4 stamina.
   icon: {fileID: -8244012809094584358, guid: 0dc1b09d0a56909409175dc310300072, type: 3}
   price: 180
   itemType: 0

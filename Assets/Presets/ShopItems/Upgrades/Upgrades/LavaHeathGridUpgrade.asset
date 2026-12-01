@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LavaHeathGridUpgrade
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Lava HP Grid
-  description: 
+  description: Turn one of your Max HP cells into Lava. Lava cells deal 1 damage to a random enemy cell every round.
   icon: {fileID: -822858454477066646, guid: 7696af233e017ae41b234e1613b5d810, type: 3}
   price: 50
   itemType: 3

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FastFeather
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Fast Feather
-  description: 
+  description: +2 max stamina in every fight.
   icon: {fileID: 7050445022762500012, guid: d244a7b71326a6d4fbfedf2a86d33df1, type: 3}
   price: 100
   priceIncreasePerPurchase: 0

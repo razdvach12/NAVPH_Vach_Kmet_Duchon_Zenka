@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mystic powder
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemName: Mystic Powder
-  description: 
+  description: Your next weapon attack costs no stamina.
   icon: {fileID: -8816829293070778957, guid: cb3b13c683da0bc4ca50a0fce14369c6, type: 3}
   price: 30
   itemType: 1

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HpPotion
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemName: 'Health Potion '
-  description: 
+  description: Heals up to 6 lost layers of your Max HP cells in a small random shape. Costs 1 stamina.
   icon: {fileID: 3861579366159045020, guid: 304fd8dd945e76442adde34d24b01361, type: 3}
   price: 30
   itemType: 1
