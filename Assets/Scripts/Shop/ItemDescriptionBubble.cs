@@ -17,14 +17,28 @@ public static class ItemDescriptionBubble
     private static TMP_Text text;
     private static ShopSlotUI shownFor;
 
+    // Kým obchodník hovorí vlastný text (posmešok), hover ho neprepíše
+    private static bool customLocked;
+
+    public static GameObject BubbleObject => Resolve() ? bubble : null;
+
     public static void Show(ShopSlotUI slot)
     {
         if (slot == null || slot.assignedItem == null || !Resolve()) return;
 
-        text.text = Limit(BuildText(slot.assignedItem));
-
         shownFor = slot;
+        if (customLocked) return; // popis sa ukáže, až obchodník dohovorí
+
+        text.text = Limit(BuildText(slot.assignedItem));
         bubble.SetActive(true);
+        Pop();
+    }
+
+    private static void Pop()
+    {
+        BubblePop pop = bubble.GetComponent<BubblePop>();
+        if (pop == null) pop = bubble.AddComponent<BubblePop>();
+        pop.Pop();
     }
 
     // Skryje bublinu (slot = null skryje vždy, inak iba ak patrí tomuto slotu)
@@ -32,7 +46,33 @@ public static class ItemDescriptionBubble
     {
         if (slot != null && slot != shownFor) return;
         shownFor = null;
+        if (customLocked) return; // posmešok dobehne do konca
         if (Resolve()) bubble.SetActive(false);
+    }
+
+    // Obchodník povie vlastný text (bez skracovania na MaxLength). Vráti false, ak bublina v scéne nie je.
+    public static bool ShowCustom(string message)
+    {
+        if (!Resolve()) return false;
+        customLocked = true;
+        text.text = message;
+        bubble.SetActive(true);
+        Pop();
+        return true;
+    }
+
+    // Koniec vlastného textu - ak je myš stále nad predmetom, vráti sa jeho popis, inak sa bublina skryje
+    public static void EndCustom()
+    {
+        customLocked = false;
+        if (!Resolve()) return;
+
+        if (shownFor != null && shownFor.isActiveAndEnabled && shownFor.assignedItem != null) Show(shownFor);
+        else
+        {
+            shownFor = null;
+            bubble.SetActive(false);
+        }
     }
 
     // Zbrane, consumables a relikvie majú na začiatku meno ("Lucky Bear: +30% ..."), upgrady iba popis
@@ -60,6 +100,7 @@ public static class ItemDescriptionBubble
 
         bubble = null;
         text = null;
+        customLocked = false; // nová scéna - prípadný rozbehnutý posmešok zo starej scény už neplatí
         foreach (RectTransform rect in Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
         {
             if (System.Array.IndexOf(BubbleNames, rect.name) < 0) continue;

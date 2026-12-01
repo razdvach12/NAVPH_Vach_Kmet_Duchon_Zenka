@@ -22,6 +22,10 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     // Predmety s priceIncreasePerPurchase > 0 po kúpe v obchode nezmiznú, ale zdražejú (platí iba počas tejto návštevy obchodu)
     private int priceIncrease;
 
+    // Zvuk kúpy - pôvodne sa púšťal pri každom kliknutí (OnClick -> AudioSource.Play v Inspectore).
+    // Teraz sa toto volanie vypne a zvuk zahrá len pri úspešnej kúpe.
+    private readonly System.Collections.Generic.List<AudioSource> purchaseSounds = new System.Collections.Generic.List<AudioSource>();
+
     // Aktuálna cena vrátane zdraženia a zliav z relikvií (asset sa nemení)
     public int CurrentPrice
     {
@@ -119,6 +123,17 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         btn.onClick.RemoveAllListeners();
         btn.onClick.AddListener(TryBuyItem);
 
+        // Zvuk kliknutia z Inspectora (AudioSource.Play) vypneme a zapamätáme si ho pre úspešnú kúpu
+        for (int i = 0; i < btn.onClick.GetPersistentEventCount(); i++)
+        {
+            if (btn.onClick.GetPersistentMethodName(i) != "Play") continue;
+            if (btn.onClick.GetPersistentTarget(i) is AudioSource source)
+            {
+                btn.onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
+                if (!purchaseSounds.Contains(source)) purchaseSounds.Add(source);
+            }
+        }
+
         // Odmena zadarmo (truhlica) sa berie, nekupuje
         if (isFreeReward)
         {
@@ -167,6 +182,35 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             priceText.text = $"{CurrentPrice}";
     }
 
+    // Zvuk úspešnej kúpy / prevzatia odmeny
+    private void PlayPurchaseSound()
+    {
+        foreach (AudioSource source in purchaseSounds)
+        {
+            if (source == null || source.clip == null) continue;
+
+            // Kúpený predmet sa hneď skryje (SetItem(null)) a s ním by sa zvuk prerušil -
+            // preto ho zahráme cez dočasný samostatný AudioSource s rovnakými nastaveniami
+            GameObject go = new GameObject("PurchaseSound");
+            AudioSource a = go.AddComponent<AudioSource>();
+            a.clip = source.clip;
+            a.volume = source.volume;
+            a.pitch = source.pitch;
+            a.outputAudioMixerGroup = source.outputAudioMixerGroup;
+            a.spatialBlend = 0f;
+            a.Play();
+            Destroy(go, source.clip.length / Mathf.Max(0.01f, Mathf.Abs(source.pitch)) + 0.1f);
+            return; // stačí jeden (BUY tlačidlá v slote majú ten istý zvuk)
+        }
+    }
+
+    // Málo peňazí - obchodník sa vysmeje
+    private void OnNotEnoughMoney(PlayerStats stats)
+    {
+        int missing = Mathf.Max(1, CurrentPrice - (stats != null ? stats.money : 0));
+        MerchantTaunt.Taunt(this, missing);
+    }
+
     public void TryBuyItem()
     {
         if (assignedItem == null) return;
@@ -180,6 +224,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             if (!free && stats.money < CurrentPrice)
             {
                 Debug.Log("Nemáš dosť goldov na tento upgrade!");
+                OnNotEnoughMoney(stats);
                 return;
             }
 
@@ -240,6 +285,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                     : $"Kupujem {assignedItem.itemName} za {paidPrice} goldov.");
 
                 stats.AddPurchasedItem(assignedItem);
+                PlayPurchaseSound();
 
                 // Opakovateľný predmet ostane v obchode a zdražie
                 if (TryKeepAfterPurchase(free)) return;
@@ -259,6 +305,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             else
             {
                 Debug.Log("Nemáš dosť goldov na tento predmet!");
+                OnNotEnoughMoney(stats);
             }
         }
     }
@@ -275,11 +322,13 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             if (!stats.TrySpendMoney(CurrentPrice))
             {
                 Debug.Log("Nemáš dosť goldov na tento upgrade!");
+                OnNotEnoughMoney(stats);
                 return;
             }
         }
 
         Debug.Log($"Aplikovaný upgrade: {assignedItem.itemName}");
+        PlayPurchaseSound();
 
         // Opakovateľný predmet v obchode ostane a zdražie (v truhle odmena zmizne ako doteraz)
         if (TryKeepAfterPurchase(free)) return;
