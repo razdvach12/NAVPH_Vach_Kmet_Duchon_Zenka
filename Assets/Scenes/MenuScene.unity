@@ -1519,6 +1519,10 @@ PrefabInstance:
       propertyPath: m_fontColor32.rgba
       value: 4294967295
       objectReference: {fileID: 0}
+    - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3608108631307905225, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_Name
       value: ReticulumText
@@ -2671,6 +2675,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 6016a76da889c1b48b754e78ff052313, type: 3}
   - trackName: Boom
     clip: {fileID: 8300000, guid: e9994945e416fe74a8a9205258f0fb2e, type: 3}
+  - trackName: MeadowBackground
+    clip: {fileID: 8300000, guid: 8b4a895b005c34649b018be8d7f25b8a, type: 3}
 --- !u!1 &1878537982
 GameObject:
   m_ObjectHideFlags: 0
@@ -3897,6 +3903,10 @@ PrefabInstance:
     - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4294967295
+      objectReference: {fileID: 0}
+    - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3608108631307905225, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_Name

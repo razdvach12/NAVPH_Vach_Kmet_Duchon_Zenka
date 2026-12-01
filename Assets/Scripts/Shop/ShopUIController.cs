@@ -15,6 +15,21 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private Image characterPortrait;
     [SerializeField] private Image[] enemyPortraits;
 
+    [Header("Veľkosť portrétov v UpperPart")]
+    [Tooltip("Zapnuté: každý obrázok má svoju prirodzenú veľkosť (malý slime je menší). " +
+             "Celá výška textúry = výška pôvodného placeholder boxu, všetci stoja na jeho spodnej hrane.")]
+    [SerializeField] private bool nativeSizePortraits = true;
+    [Tooltip("Celkové zväčšenie / zmenšenie všetkých portrétov (1 = výška textúry = výška placeholder boxu)")]
+    [SerializeField] private float portraitSizeMultiplier = 1f;
+
+    // Pôvodný rozmer a spodný stred každého portrétu (z placeholdera v scéne), zapamätá sa pri prvej zmene
+    private struct PortraitBaseline
+    {
+        public float boxHeight;
+        public Vector2 bottomCenter;
+    }
+    private readonly Dictionary<Image, PortraitBaseline> portraitBaselines = new Dictionary<Image, PortraitBaseline>();
+
     [Header("Obrázky pre ne-bojové scény (Shop / Chest)")]
     [SerializeField] private Sprite merchantSprite;
 
@@ -329,7 +344,7 @@ public class ShopUIController : MonoBehaviour
         // --- AKTUALIZÁCIA OBRÁZKA POSTAVY ---
         if (PlayerStats.Instance != null && characterPortrait != null && PlayerStats.Instance.playerSprite != null)
         {
-            characterPortrait.sprite = PlayerStats.Instance.playerSprite;
+            SetPortraitSprite(characterPortrait, PlayerStats.Instance.playerSprite);
         }
 
         // --- AKTUALIZÁCIA OBRÁZKOV NEPRIATEĽOV / MERCHANT2 V HORNOM PÁSE ---
@@ -478,7 +493,7 @@ public class ShopUIController : MonoBehaviour
                     portrait.gameObject.SetActive(true);
                     if (merchantSprite != null)
                     {
-                        portrait.sprite = merchantSprite;
+                        SetPortraitSprite(portrait, merchantSprite);
                     }
                 }
                 else
@@ -517,7 +532,7 @@ public class ShopUIController : MonoBehaviour
                     Sprite enemySprite = enemy.GetEnemySprite();
                     if (enemySprite != null)
                     {
-                        portrait.sprite = enemySprite;
+                        SetPortraitSprite(portrait, enemySprite);
                     }
                     SetAttackIndicator(portrait, enemyIndex == attackingEnemyIndex);
                 }
@@ -533,6 +548,54 @@ public class ShopUIController : MonoBehaviour
                 portrait.gameObject.SetActive(false);
             }
         }
+    }
+
+    // Nastaví obrázok portrétu a (ak je zapnuté nativeSizePortraits) aj jeho prirodzenú veľkosť
+    private void SetPortraitSprite(Image portrait, Sprite sprite)
+    {
+        if (portrait == null || sprite == null) return;
+
+        RectTransform rt = portrait.rectTransform;
+
+        // Pôvodný placeholder box si zapamätáme raz - pred prvou zmenou
+        if (!portraitBaselines.TryGetValue(portrait, out PortraitBaseline baseline))
+        {
+            if (rt.anchorMin != rt.anchorMax)
+            {
+                // Natiahnuté anchory (stretch) - veľkosť určuje rodič, nemeníme ju
+                portrait.sprite = sprite;
+                return;
+            }
+
+            Vector2 size = rt.sizeDelta;
+            Vector3 scale = rt.localScale;
+            baseline = new PortraitBaseline
+            {
+                boxHeight = size.y,
+                // Spodný stred boxu v súradniciach rodiča (nezávisle od pôvodného pivotu)
+                bottomCenter = rt.anchoredPosition + new Vector2(
+                    (0.5f - rt.pivot.x) * size.x * scale.x,
+                    (0f - rt.pivot.y) * size.y * scale.y)
+            };
+            portraitBaselines[portrait] = baseline;
+        }
+
+        portrait.sprite = sprite;
+        if (!nativeSizePortraits || sprite.texture == null) return;
+
+        // Pixel textúry má na obrazovke vždy rovnakú veľkosť: celá výška textúry = výška boxu.
+        // Postava, ktorá v textúre zaberá menej miesta (malý slime), bude preto menšia.
+        float unitsPerPixel = baseline.boxHeight / sprite.texture.height * portraitSizeMultiplier;
+        Vector2 spritePixels = sprite.rect.size;
+        Vector3 s = rt.localScale;
+
+        // Kompenzácia nerovnomernej mierky (localScale x ≠ y), aby obrázok nebol natiahnutý
+        float aspectFix = Mathf.Abs(s.x) > 0.0001f ? Mathf.Abs(s.y / s.x) : 1f;
+
+        rt.pivot = new Vector2(0.5f, 0f); // rastie zo spodnej hrany - všetci stoja na rovnakej "zemi"
+        rt.sizeDelta = new Vector2(spritePixels.x * unitsPerPixel * aspectFix, spritePixels.y * unitsPerPixel);
+        rt.anchoredPosition = baseline.bottomCenter;
+        portrait.preserveAspect = false; // rozmer už má správny pomer strán
     }
 
     // Zobrazí alebo skryje červenú guličku nad portrétom práve útočiaceho nepriateľa
