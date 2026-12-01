@@ -253,8 +253,13 @@ MonoBehaviour:
   baseSpinSpeed: 300
   wobbleAmount: 200
   wobbleFrequency: 3
+  transitionStyle: 0
+  transitionColor: {r: 0, g: 0, b: 0, a: 1}
   fadeInDuration: 0.5
   fadeOutDuration: 0.6
+  contentFadeDuration: 0.25
+  minimumLoadTime: 0.8
+  wipeSoftness: 0.25
   minFramesAfterLoad: 5
   stableFramesRequired: 5
   stableFrameTime: 0.05

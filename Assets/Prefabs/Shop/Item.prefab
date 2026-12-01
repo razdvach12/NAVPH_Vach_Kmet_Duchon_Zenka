@@ -1144,6 +1144,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4290516792842977152}
     m_Modifications:
+    - target: {fileID: 2330694057043195123, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 78de27a23504f1c4b85be75511f44006, type: 3}
     - target: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
       propertyPath: m_Name
       value: BuyButton2
@@ -1316,9 +1320,26 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8250093302366855414}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!224 &3640580749949936987 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6963551457470558558, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+  m_PrefabInstance: {fileID: 5919543832848602117}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &8250093302366855414 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2330694057043195123, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
   m_PrefabInstance: {fileID: 5919543832848602117}
   m_PrefabAsset: {fileID: 0}

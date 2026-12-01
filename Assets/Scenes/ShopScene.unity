@@ -638,16 +638,16 @@ RectTransform:
   m_GameObject: {fileID: 33147725}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.010101, y: 0.79209393, z: 1.1010103}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.73, y: 0.73, z: 0.73}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 491904761}
   - {fileID: 2026647002}
-  m_Father: {fileID: 4086202977502188129}
+  m_Father: {fileID: 624090499}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -308, y: 57}
+  m_AnchoredPosition: {x: 348, y: 29}
   m_SizeDelta: {x: 565.59, y: 233.79}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &46438902
@@ -8010,15 +8010,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.99
+      value: 0.27
       objectReference: {fileID: 0}
     - target: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.2624764
+      value: 0.34431177
       objectReference: {fileID: 0}
     - target: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.90825677
+      value: 0.2477064
       objectReference: {fileID: 0}
     - target: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8211,14 +8211,14 @@ PrefabInstance:
     - {fileID: 3180853494489861345, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3234745972077571122, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
+      insertIndex: 1
+      addedObject: {fileID: 33147726}
+    - targetCorrespondingSourceObject: {fileID: 3234745972077571122, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1128206188}
     - targetCorrespondingSourceObject: {fileID: 90857520015497849, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1215610989}
-    - targetCorrespondingSourceObject: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 33147726}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
 --- !u!114 &4086202977502188127 stripped
@@ -8235,11 +8235,6 @@ MonoBehaviour:
 --- !u!224 &4086202977502188128 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 90857520015497849, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
-  m_PrefabInstance: {fileID: 4086202977502188126}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &4086202977502188129 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3054444450597102057, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
   m_PrefabInstance: {fileID: 4086202977502188126}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
