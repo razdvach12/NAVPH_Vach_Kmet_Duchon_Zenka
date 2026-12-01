@@ -6679,6 +6679,7 @@ MonoBehaviour:
   staminaContainer: {fileID: 1536252716323768112}
   staminaGridSlotPrefab: {fileID: 7429591877599579584, guid: 6ba58488a4135e64880c8f0d3445e66a, type: 3}
   slotStaminaPrefab: {fileID: 4033144622217183062, guid: 110e785a48b2109449b899889753ec53, type: 3}
+  weaponOutlineMaterial: {fileID: 2100000, guid: 9fc87345b9624a7998780f79f4c310f5, type: 2}
   targetingController: {fileID: 0}
   weaponTooltipGrid: {fileID: 0}
   turnManager: {fileID: 0}

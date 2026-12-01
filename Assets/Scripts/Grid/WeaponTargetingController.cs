@@ -17,6 +17,13 @@ public class WeaponTargetingController : MonoBehaviour
     // Ak je nastavený, vybraný tvar patrí consumable s tvarom (Health Potion -> grid hráča, Bomba -> grid nepriateľa)
     private ConsumableButtonUI pendingConsumable;
 
+    // Pôvodný (neotočený) preset zbrane, na ktorú hráč klikol - podľa neho sa zvýrazní ikonka zbrane
+    private GridPreset selectedOriginalWeapon;
+
+    // Zbraň, ktorej ikonka má mať outline (null = žiadna zbraň nie je vybraná)
+    public GridPreset HighlightedWeapon =>
+        selectedWeapon != null && pendingConsumable == null ? selectedOriginalWeapon : null;
+
     // Health Potion lieči vlastný grid, ostatné tvarové consumables (Bomba) útočia na nepriateľa
     private bool IsHealSelected => pendingConsumable != null && pendingConsumable.consumable != null
         && pendingConsumable.consumable.consumableEffect == ConsumableEffect.HealPlayer;
@@ -47,6 +54,7 @@ public class WeaponTargetingController : MonoBehaviour
         }
 
         selectedWeapon = weaponPreset;
+        selectedOriginalWeapon = weaponPreset;
     }
 
     private void CancelSelection()

@@ -33,6 +33,10 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private GameObject staminaGridSlotPrefab;
     [SerializeField] private GameObject slotStaminaPrefab;
 
+    [Header("Outline vybranej zbrane v encounteri")]
+    [Tooltip("Materiál s outline shaderom pre ikonku zbrane, na ktorú hráč klikol (Assets/Materials/WeaponOutlineMat)")]
+    [SerializeField] private Material weaponOutlineMaterial;
+
     [Header("Combat Odkazy (automaticky sa nájdu v bojovej scéne)")]
     [SerializeField] private WeaponTargetingController targetingController;
     [SerializeField] private GridManager weaponTooltipGrid;
@@ -627,6 +631,7 @@ public class ShopUIController : MonoBehaviour
                     {
                         weaponBtn.targetingController = targetingController;
                         weaponBtn.weaponTooltipGrid = weaponTooltipGrid;
+                        weaponBtn.outlineMaterial = weaponOutlineMaterial;
                         weaponBtn.tooltipAnchor = GetTopWeaponSlot();
                         weaponBtn.previewBox = playerWeaponBox;
                         weaponBtn.maxPreviewScale = previewGridMaxScale;
@@ -672,6 +677,7 @@ public class ShopUIController : MonoBehaviour
 
                     weaponBtn.enabled = true;
                     weaponBtn.weaponPreset = weapon;
+                    weaponBtn.outlineMaterial = weaponOutlineMaterial;
                     weaponBtn.targetingController = targetingController;
                     weaponBtn.weaponTooltipGrid = weaponTooltipGrid;
                     weaponBtn.tooltipAnchor = GetTopWeaponSlot();

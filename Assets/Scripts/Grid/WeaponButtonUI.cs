@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
@@ -25,6 +26,33 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [Tooltip("Horný slot zbraní - náhľad sa vždy zobrazí vedľa neho (horný okraj gridu = horný okraj slotu). Ak nie je nastavený, použije sa táto zbraň.")]
     public Transform tooltipAnchor;
 
+    [Header("Outline vybranej zbrane")]
+    [Tooltip("Materiál s outline shaderom (WeaponOutlineMat). Farba a hrúbka sa berú z materiálu.")]
+    public Material outlineMaterial;
+
+    [Header("Zväčšenie a žiara vybranej zbrane")]
+    [Tooltip("O koľko sa ikonka zbrane zväčší, keď je vybraná (1 = bez zmeny)")]
+    public float selectedIconScale = 1.15f;
+    [Tooltip("Farba žiary pod vybranou zbraňou (alfa = sila žiary)")]
+    public Color glowColor = new Color(1f, 0.45f, 0.2f, 0.75f);
+    [Tooltip("Veľkosť žiary oproti ikonke (1.6 = o 60 % väčšia)")]
+    public float glowSize = 1.6f;
+    [Tooltip("Rýchlosť jemného pulzovania žiary")]
+    public float glowPulseSpeed = 2f;
+    [Tooltip("Rýchlosť prechodu (zväčšenie / zobrazenie žiary). 6 = prechod trvá cca 1/6 sekundy")]
+    public float highlightAnimSpeed = 6f;
+
+    private static readonly int OutlineThicknessId = Shader.PropertyToID("_OutlineThickness");
+    private static Sprite glowSprite; // Zdieľaný mäkký kruhový gradient pre všetky zbrane
+    private Image outlineIcon;
+    private Material outlineInstance;
+    private float outlineThickness;
+    private bool outlineShown;
+
+    private Image glowImage;
+    private Vector3 iconBaseScale = Vector3.one;
+    private float highlightAmount; // 0 = nevybraná, 1 = úplne zvýraznená (plynulý prechod)
+
     // --- PRE UI OBJEKTY V CANVASE ---
     public void OnPointerEnter(PointerEventData eventData) => ShowWeaponGridTooltip();
     public void OnPointerExit(PointerEventData eventData)  => HideWeaponGridTooltip();
@@ -35,7 +63,152 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private void OnMouseExit()  => HideWeaponGridTooltip();
     private void OnMouseDown()  => SelectThisWeapon();
 
-    private void OnDisable() => HideWeaponGridTooltip();
+    private void OnDisable()
+    {
+        HideWeaponGridTooltip();
+        SetOutline(false);
+
+        // Pri vypnutí hneď vrátime ikonku do normálu (bez animácie)
+        highlightAmount = 0f;
+        ApplyHighlightVisuals();
+    }
+
+    private void OnDestroy()
+    {
+        if (outlineInstance != null) Destroy(outlineInstance);
+        if (glowImage != null) Destroy(glowImage.gameObject);
+    }
+
+    // Outline svieti, kým je táto zbraň vybraná (zruší sa útokom, Escape, koncom ťahu alebo výberom inej zbrane)
+    private void LateUpdate()
+    {
+        bool shouldShow = targetingController != null
+            && weaponPreset != null
+            && targetingController.HighlightedWeapon == weaponPreset;
+
+        if (shouldShow != outlineShown) SetOutline(shouldShow);
+
+        // Plynulé zväčšenie / zmenšenie ikonky a zobrazenie / skrytie žiary
+        float target = shouldShow ? 1f : 0f;
+        if (!Mathf.Approximately(highlightAmount, target) || shouldShow)
+        {
+            highlightAmount = Mathf.MoveTowards(highlightAmount, target, highlightAnimSpeed * Time.unscaledDeltaTime);
+            ApplyHighlightVisuals();
+        }
+    }
+
+    private Image FindIcon()
+    {
+        if (outlineIcon != null) return outlineIcon;
+        Transform itemSlot = transform.Find("ItemSlot");
+        outlineIcon = itemSlot != null ? itemSlot.GetComponent<Image>() : GetComponentInChildren<Image>();
+        if (outlineIcon != null) iconBaseScale = outlineIcon.rectTransform.localScale;
+        return outlineIcon;
+    }
+
+    private void SetOutline(bool show)
+    {
+        outlineShown = show;
+
+        // Materiál sa vytvorí až pri prvom zvýraznení (v Shope sa ikonky vôbec nemenia)
+        if (outlineInstance == null)
+        {
+            if (!show || outlineMaterial == null) return;
+
+            if (FindIcon() == null) return;
+
+            // Vlastná kópia, aby sa outline nezapínal na všetkých zbraniach naraz
+            outlineInstance = new Material(outlineMaterial);
+            outlineThickness = outlineMaterial.GetFloat(OutlineThicknessId);
+            outlineIcon.material = outlineInstance;
+        }
+
+        outlineInstance.SetFloat(OutlineThicknessId, show ? outlineThickness : 0f);
+    }
+
+    // Zväčšenie ikonky + žiara pod ňou podľa highlightAmount (0..1)
+    private void ApplyHighlightVisuals()
+    {
+        if (highlightAmount <= 0f && glowImage == null) return; // nič sa ešte nezvýrazňovalo
+        if (FindIcon() == null) return;
+
+        float k = Mathf.SmoothStep(0f, 1f, highlightAmount);
+
+        RectTransform iconRect = outlineIcon.rectTransform;
+        iconRect.localScale = iconBaseScale * Mathf.Lerp(1f, selectedIconScale, k);
+
+        if (glowImage == null)
+        {
+            if (k <= 0f) return;
+            CreateGlow(iconRect);
+            if (glowImage == null) return;
+        }
+
+        // Žiara jemne "dýcha"
+        float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * glowPulseSpeed);
+        Color c = glowColor;
+        c.a *= k * pulse;
+        glowImage.color = c;
+        glowImage.rectTransform.localScale = iconBaseScale * Mathf.Lerp(0.8f, 1f, k) * (0.95f + 0.05f * pulse);
+        glowImage.gameObject.SetActive(k > 0f);
+    }
+
+    // Vytvorí objekt so žiarou hneď za ikonkou (vykreslí sa pod ňou)
+    private void CreateGlow(RectTransform iconRect)
+    {
+        Transform parent = iconRect.parent;
+        if (parent == null) return;
+
+        GameObject go = new GameObject("SelectedWeaponGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.SetSiblingIndex(iconRect.GetSiblingIndex()); // tesne pred ikonkou = pod ňou
+
+        rect.anchorMin = iconRect.anchorMin;
+        rect.anchorMax = iconRect.anchorMax;
+        rect.pivot = iconRect.pivot;
+        rect.anchoredPosition = iconRect.anchoredPosition;
+        Vector2 size = iconRect.rect.size;
+        Vector2 stretch = iconRect.anchorMax - iconRect.anchorMin; // pri natiahnutých anchoroch je sizeDelta len rozdiel
+        rect.sizeDelta = stretch == Vector2.zero ? size * glowSize : iconRect.sizeDelta + size * (glowSize - 1f);
+
+        glowImage = go.GetComponent<Image>();
+        glowImage.sprite = GetGlowSprite();
+        glowImage.raycastTarget = false; // nesmie blokovať kliky na zbraň
+        glowImage.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0f);
+    }
+
+    // Mäkký kruhový gradient (stred plný, okraj priehľadný) - vygeneruje sa raz pre celú hru
+    private static Sprite GetGlowSprite()
+    {
+        if (glowSprite != null) return glowSprite;
+
+        const int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.filterMode = FilterMode.Bilinear;
+
+        Color32[] pixels = new Color32[size * size];
+        float half = (size - 1) * 0.5f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - half) / half;
+                float dy = (y - half) / half;
+                float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+                float a = 1f - Mathf.SmoothStep(0f, 1f, d);
+                a *= a; // rýchlejší pokles k okraju = mäkšia žiara
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply();
+
+        glowSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        glowSprite.name = "WeaponGlow";
+        return glowSprite;
+    }
 
     private void ShowWeaponGridTooltip()
     {
