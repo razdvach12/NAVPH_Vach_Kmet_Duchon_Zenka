@@ -262,11 +262,10 @@ public class RewardTargetingController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsTargeting || Mouse.current == null) return;
+        if (!IsTargeting || Mouse.current == null || PauseMenu.IsPaused) return;
 
-        // Escape alebo pravý klik zruší výber cieľa (hráč môže kliknúť na inú odmenu)
-        if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            || Mouse.current.rightButton.wasPressedThisFrame)
+        // Pravý klik zruší výber cieľa (hráč môže kliknúť na inú odmenu)
+        if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             CancelTargeting();
             return;

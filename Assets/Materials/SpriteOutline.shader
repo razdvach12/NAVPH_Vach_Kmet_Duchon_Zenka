@@ -137,9 +137,15 @@ Shader "Custom/SpriteOutline"
                 float outlineMask = saturate(neighborAlpha - tex.a) * _OutlineColor.a;
 
                 // Finálna farba (krok 6): na postave farba spritu (s tintom), na okraji farba outlinu
+                // Sprite sa skladá "cez" outline. Keď outline nie je (outlineMask = 0),
+                // ostane čistá farba spritu - aj na polopriehľadných okrajoch (inak tam presvital outline).
+                half3 spriteRgb = tex.rgb * IN.color.rgb;
+                float outlineA = outlineMask * (1 - tex.a);
+                float outA = tex.a + outlineA;
+
                 half4 color;
-                color.rgb = lerp(_OutlineColor.rgb, tex.rgb * IN.color.rgb, tex.a);
-                color.a = (tex.a + outlineMask * (1 - tex.a)) * IN.color.a;
+                color.rgb = (spriteRgb * tex.a + _OutlineColor.rgb * outlineA) / max(outA, 0.0001);
+                color.a = outA * IN.color.a;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);

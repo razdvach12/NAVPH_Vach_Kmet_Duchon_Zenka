@@ -28,7 +28,7 @@ public class PlayerInfoBubble : MonoBehaviour
     [Tooltip("Čas čakania pri okamžitých consumables (Smoke Bomb, Mystic Powder), či príde druhý klik")]
     [Range(0.05f, 0.5f)] public float instantConsumableDelay = 0.22f;
 
-    [Tooltip("Zavrieť bublinu po kliknutí mimo alebo stlačení Escape")]
+    [Tooltip("Zavrieť bublinu po kliknutí mimo")]
     public bool hideOnClickOutside = true;
 
     [Header("Informačné presety (ItemData) - priradené priamo v UpperPart prefabe pre build")]
@@ -300,12 +300,6 @@ public class PlayerInfoBubble : MonoBehaviour
         if (bubbleRoot == null || !bubbleRoot.activeSelf) return;
 
         if (displayDuration > 0f && Time.unscaledTime >= hideAtTime)
-        {
-            HideInternal();
-            return;
-        }
-
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             HideInternal();
             return;

@@ -1,0 +1,335 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// Pauza menu na ESC - funguje vo všetkých scénach okrem hlavného menu.
+//
+// Ako to funguje:
+//  • Prefab "PauseMenu" musí byť v priečinku Assets/Resources (presne s týmto menom).
+//  • Pri štarte hry sa sám vytvorí a prežije prechody medzi scénami (DontDestroyOnLoad),
+//    takže ho NEMUSÍŠ vkladať do žiadnej scény.
+//  • ESC otvorí / zavrie menu. Hra sa počas pauzy zastaví (Time.timeScale = 0).
+//
+// Všetky polia nižšie sú voliteľné - čo nepriradíš, to sa jednoducho nepoužije.
+public class PauseMenu : MonoBehaviour
+{
+    private const string PrefabPath = "PauseMenu"; // Assets/Resources/PauseMenu.prefab
+    private const string MusicVolumeKey = "MusicVolume";
+    private const string SoundVolumeKey = "SoundVolume";
+
+    public static PauseMenu Instance { get; private set; }
+
+    // Iné skripty sa môžu opýtať, či je hra pauznutá (napr. aby ignorovali klávesy / klik)
+    public static bool IsPaused => Instance != null && Instance.isOpen;
+
+    [Header("Panely")]
+    [Tooltip("Celé pauza menu (tmavé pozadie + panel). Pri zatvorení sa vypne.")]
+    public GameObject menuRoot;
+    [Tooltip("Hlavný panel s tlačidlami (Pokračovať, Nastavenia, Menu, Ukončiť)")]
+    public GameObject mainPanel;
+    [Tooltip("Panel s nastaveniami hlasitosti (voliteľné)")]
+    public GameObject settingsPanel;
+    [Tooltip("Potvrdenie 'Naozaj odísť do menu?' (voliteľné - bez neho sa odíde hneď)")]
+    public GameObject confirmPanel;
+
+    [Header("Tlačidlá - hlavný panel")]
+    public Button resumeButton;
+    public Button settingsButton;
+    public Button mainMenuButton;
+    public Button quitButton;
+
+    [Header("Tlačidlá - nastavenia a potvrdenie")]
+    public Button settingsBackButton;
+    public Button confirmYesButton;
+    public Button confirmNoButton;
+
+    [Header("Hlasitosť (NEpomenúvaj ich MusicSlider / SoundSlider, nech sa nebijú s menu)")]
+    public Slider musicSlider;
+    public Slider soundSlider;
+
+    [Header("Ostatné")]
+    [Tooltip("Hudba počas pauzy stíchne na túto časť hlasitosti (1 = bez zmeny)")]
+    [Range(0f, 1f)] public float musicDuckDuringPause = 0.4f;
+
+    private bool isOpen;
+    private float timeScaleBeforePause = 1f;
+    private AudioSource duckedMusic;
+    private float duckedMusicVolume;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoCreate()
+    {
+        if (Instance != null) return;
+
+        PauseMenu prefab = Resources.Load<PauseMenu>(PrefabPath);
+        if (prefab == null)
+        {
+            Debug.LogWarning("PauseMenu: chýba prefab Assets/Resources/PauseMenu (s komponentom PauseMenu). ESC menu nebude fungovať.");
+            return;
+        }
+
+        creatingFromPrefab = true;
+        Instantiate(prefab).name = "PauseMenu";
+        creatingFromPrefab = false;
+    }
+
+    // Platné je len pauza menu vytvorené z prefabu v Resources.
+    // Kópia vložená priamo do scény má tlačidlá napojené na objekty tej scény,
+    // ktoré po prechode do inej scény zaniknú (MissingReferenceException) - preto ju zrušíme.
+    private static bool creatingFromPrefab;
+
+    private void Awake()
+    {
+        if (!creatingFromPrefab)
+        {
+            Debug.LogWarning($"PauseMenu: kópia v scéne '{gameObject.scene.name}' sa ignoruje - zmaž ju zo scény. " +
+                             "Pauza menu sa vytvára samo z Assets/Resources/PauseMenu.", this);
+            Destroy(gameObject);
+            return;
+        }
+
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        SetupCanvas();
+        AutoAssignByName();
+
+        Hook(resumeButton, Resume);
+        Hook(settingsButton, () => ShowPanel(settingsPanel));
+        Hook(settingsBackButton, () => ShowPanel(mainPanel));
+        Hook(mainMenuButton, OnMainMenuClicked);
+        Hook(confirmYesButton, GoToMainMenu);
+        Hook(confirmNoButton, () => ShowPanel(mainPanel));
+        Hook(quitButton, QuitGame);
+
+        if (musicSlider != null) musicSlider.onValueChanged.AddListener(OnMusicSliderChanged);
+        if (soundSlider != null) soundSlider.onValueChanged.AddListener(OnSoundSliderChanged);
+
+        SetOpen(false, force: true);
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance != this) return;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (isOpen) Time.timeScale = timeScaleBeforePause;
+        Instance = null;
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+
+        if (isOpen)
+        {
+            // ESC v podmenu (nastavenia / potvrdenie) sa vráti na hlavný panel, inak pokračuje hra
+            bool inSubPanel = (settingsPanel != null && settingsPanel.activeSelf)
+                              || (confirmPanel != null && confirmPanel.activeSelf);
+            if (inSubPanel) ShowPanel(mainPanel);
+            else Resume();
+        }
+        else if (CanPauseHere())
+        {
+            SetOpen(true);
+        }
+    }
+
+    private static bool CanPauseHere()
+    {
+        if (LoadingScene.IsBusy) return false;
+        return SceneManager.GetActiveScene().buildIndex != SceneIds.Menu;
+    }
+
+    // ---------- Tlačidlá ----------
+
+    public void Resume() => SetOpen(false);
+
+    private void OnMainMenuClicked()
+    {
+        if (confirmPanel != null) ShowPanel(confirmPanel);
+        else GoToMainMenu();
+    }
+
+    private void GoToMainMenu()
+    {
+        if (LoadingScene.IsBusy) return;
+        SetOpen(false);
+        LoadingScene.Load(SceneIds.Menu);
+    }
+
+    private void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    // ---------- Otvorenie / zatvorenie ----------
+
+    private void SetOpen(bool open, bool force = false)
+    {
+        if (isOpen == open && !force) return;
+        isOpen = open;
+
+        if (menuRoot != null) menuRoot.SetActive(open);
+        else if (open) Debug.LogWarning("PauseMenu: pole 'Menu Root' nie je priradené - menu sa nemá čo zobraziť.", this);
+
+        if (open)
+        {
+            timeScaleBeforePause = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+            ShowPanel(mainPanel);
+            RefreshSliders();
+            DuckMusic(true);
+        }
+        else if (!force)
+        {
+            Time.timeScale = timeScaleBeforePause;
+            DuckMusic(false);
+        }
+    }
+
+    private void ShowPanel(GameObject panel)
+    {
+        if (mainPanel != null) mainPanel.SetActive(panel == mainPanel);
+        if (settingsPanel != null) settingsPanel.SetActive(panel == settingsPanel);
+        if (confirmPanel != null) confirmPanel.SetActive(panel == confirmPanel);
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Pre istotu - nová scéna nikdy nezačne pauznutá
+        if (isOpen) SetOpen(false);
+    }
+
+    // ---------- Hlasitosť ----------
+
+    private void RefreshSliders()
+    {
+        if (musicSlider != null) musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
+        if (soundSlider != null) soundSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(SoundVolumeKey, 1f));
+    }
+
+    private void OnMusicSliderChanged(float value)
+    {
+        if (MusicManager.Instance == null) return;
+        MusicManager.Instance.SetMusicVolume(value);
+
+        // Počas pauzy je hudba stlmená - po zmene hlasitosti stlmíme novú hodnotu
+        if (duckedMusic != null)
+        {
+            duckedMusicVolume = duckedMusic.volume;
+            duckedMusic.volume = duckedMusicVolume * musicDuckDuringPause;
+        }
+    }
+
+    private void OnSoundSliderChanged(float value)
+    {
+        if (MusicManager.Instance != null) MusicManager.Instance.SetSoundVolume(value);
+    }
+
+    private void DuckMusic(bool duck)
+    {
+        if (duck)
+        {
+            if (MusicManager.Instance == null || musicDuckDuringPause >= 1f) return;
+            duckedMusic = MusicManager.Instance.MusicSource;
+            if (duckedMusic == null) return;
+            duckedMusicVolume = duckedMusic.volume;
+            duckedMusic.volume = duckedMusicVolume * musicDuckDuringPause;
+        }
+        else if (duckedMusic != null)
+        {
+            duckedMusic.volume = duckedMusicVolume;
+            duckedMusic = null;
+        }
+    }
+
+    // ---------- Automatické nastavenie ----------
+
+    // Pauza menu musí byť vždy navrchu, nad UI každej scény
+    private void SetupCanvas()
+    {
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas == null) return;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = Mathf.Max(canvas.sortingOrder, 100);
+
+        // V Overlay canvase sa prvky s veľkou Z pozíciou (napr. -9000 skopírované zo
+        // "Screen Space - Camera" canvasu) orežú a nie sú vidieť - Z vynulujeme všade
+        foreach (RectTransform rt in GetComponentsInChildren<RectTransform>(true))
+        {
+            Vector3 p = rt.localPosition;
+            if (p.z != 0f) rt.localPosition = new Vector3(p.x, p.y, 0f);
+        }
+    }
+
+    // Čo nie je priradené v Inspectore, nájde sa podľa mena objektu v prefabe
+    private void AutoAssignByName()
+    {
+        if (resumeButton == null) resumeButton = FindButton("ResumeButton");
+        if (settingsButton == null) settingsButton = FindButton("SettingsButton", "MusicButton");
+        if (mainMenuButton == null) mainMenuButton = FindButton("MainMenuButton", "ExitButton");
+        if (quitButton == null) quitButton = FindButton("QuitButton");
+        if (settingsBackButton == null) settingsBackButton = FindButton("BackButton");
+        if (confirmYesButton == null) confirmYesButton = FindButton("YesButton");
+        if (confirmNoButton == null) confirmNoButton = FindButton("NoButton");
+
+        if (musicSlider == null) musicSlider = FindChild<Slider>("PauseMusicSlider", "MusicSlider");
+        if (soundSlider == null) soundSlider = FindChild<Slider>("PauseSoundSlider", "SoundSlider");
+
+        // MusicManager si berie slidery s menom MusicSlider / SoundSlider -
+        // premenujeme tie naše, aby mu nezobrali slidery z hlavného menu
+        if (musicSlider != null) musicSlider.gameObject.name = "PauseMusicSlider";
+        if (soundSlider != null) soundSlider.gameObject.name = "PauseSoundSlider";
+    }
+
+    private Button FindButton(params string[] names)
+    {
+        foreach (string n in names)
+        {
+            Transform t = FindDeep(transform, n);
+            if (t == null) continue;
+            Button b = t.GetComponent<Button>();
+            if (b == null) b = t.GetComponentInChildren<Button>(true);
+            if (b != null) return b;
+        }
+        return null;
+    }
+
+    private T FindChild<T>(params string[] names) where T : Component
+    {
+        foreach (string n in names)
+        {
+            Transform t = FindDeep(transform, n);
+            if (t != null && t.TryGetComponent(out T c)) return c;
+        }
+        return null;
+    }
+
+    private static Transform FindDeep(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == childName) return child;
+            Transform found = FindDeep(child, childName);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static void Hook(Button button, UnityEngine.Events.UnityAction action)
+    {
+        if (button != null) button.onClick.AddListener(action);
+    }
+}

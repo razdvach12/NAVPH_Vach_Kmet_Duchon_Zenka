@@ -161,7 +161,7 @@ public class ShopUIController : MonoBehaviour
     private void Update()
     {
         // V bojovej miestnosti umožníme výber zbrane aj klávesami 1-4
-        if (!IsInCombat || Keyboard.current == null) return;
+        if (!IsInCombat || Keyboard.current == null || PauseMenu.IsPaused) return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectWeaponSlot(0);
         else if (Keyboard.current.digit2Key.wasPressedThisFrame) SelectWeaponSlot(1);

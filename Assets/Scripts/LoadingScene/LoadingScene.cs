@@ -112,7 +112,8 @@ public class LoadingScene : MonoBehaviour
             for (int i = 0; i < count; i++)
             {
                 if (onClick.GetPersistentMethodName(i) != "SetActive") continue;
-                if (onClick.GetPersistentTarget(i) is GameObject target && target.GetComponent<Canvas>() != null)
+                // target != null - cieľ mohol byť zničený (napr. objekt z predošlej scény)
+                if (onClick.GetPersistentTarget(i) is GameObject target && target != null && target.GetComponent<Canvas>() != null)
                 {
                     onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
                 }
