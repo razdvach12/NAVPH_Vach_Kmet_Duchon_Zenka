@@ -1489,7 +1489,7 @@ ParticleSystem:
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
-    m_Scale: {x: 18, y: 2, z: 1}
+    m_Scale: {x: 23, y: 2, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
     m_MeshNormalOffset: 0
@@ -1580,7 +1580,7 @@ ParticleSystem:
       serializedVersion: 3
       minMaxState: 3
       scalar: 5
-      minScalar: 2
+      minScalar: 3
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -1784,9 +1784,9 @@ ParticleSystem:
       maxGradient:
         serializedVersion: 2
         key0: {r: 0, g: 0, b: 0, a: 0}
-        key1: {r: 0.7484276, g: 0.7484276, b: 0.7484276, a: 0.47058824}
-        key2: {r: 1, g: 1, b: 1, a: 0.69411767}
-        key3: {r: 0.754717, g: 0.754717, b: 0.754717, a: 0.48235294}
+        key1: {r: 0.7484276, g: 0.7484276, b: 0.7484276, a: 0.17254902}
+        key2: {r: 1, g: 1, b: 1, a: 0.44705883}
+        key3: {r: 0.754717, g: 0.754717, b: 0.754717, a: 0.09019608}
         key4: {r: 0, g: 0, b: 0, a: 0}
         key5: {r: 0, g: 0, b: 0, a: 0}
         key6: {r: 0, g: 0, b: 0, a: 0}
@@ -1804,7 +1804,7 @@ ParticleSystem:
         atime2: 33410
         atime3: 49151
         atime4: 65535
-        atime5: 0
+        atime5: 65535
         atime6: 0
         atime7: 0
         m_Mode: 0
