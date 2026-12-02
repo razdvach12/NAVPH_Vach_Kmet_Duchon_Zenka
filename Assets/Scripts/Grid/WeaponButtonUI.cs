@@ -125,7 +125,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (glowImage != null) Destroy(glowImage.gameObject);
     }
 
-    // Outline svieti, kým je táto zbraň vybraná (zruší sa útokom, Escape, koncom ťahu alebo výberom inej zbrane)
+    // Outline svieti, kým je táto zbraň vybraná (zruší sa útokom, pravým klikom mimo, koncom ťahu alebo výberom inej zbrane)
     private void LateUpdate()
     {
         bool shouldShow = IsSelected;
@@ -138,7 +138,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             ShowWeaponGridTooltip();
         }
-        // Výber skončil (útok, Escape, koniec ťahu...) - skryjeme grid, ak nad zbraňou nie je myš
+        // Výber skončil (útok, koniec ťahu...) - skryjeme grid, ak nad zbraňou nie je myš
         else if (!shouldShow && tooltipOwner == this && hoveredButton != this)
         {
             HideWeaponGridTooltip();

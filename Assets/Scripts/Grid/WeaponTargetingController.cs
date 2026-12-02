@@ -97,17 +97,10 @@ public class WeaponTargetingController : MonoBehaviour
     private void Update()
     {
         // Ak nie je vybraná žiadna zbraň alebo myš nie je pripojená, nič nerobíme
-        if (selectedWeapon == null || Mouse.current == null) return;
+        if (selectedWeapon == null || Mouse.current == null || PauseMenu.IsPaused) return;
 
         // Počas ťahu nepriateľov (alebo po konci súboja) sa zbraň zruší
         if (turnManager != null && !turnManager.CanPlayerAct)
-        {
-            CancelSelection();
-            return;
-        }
-
-        // Escape zruší výber zbrane
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             CancelSelection();
             return;

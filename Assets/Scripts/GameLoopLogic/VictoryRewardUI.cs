@@ -59,7 +59,7 @@ public class VictoryRewardUI : MonoBehaviour
     {
         if (!isTargeting) return;
 
-        // Hráč zrušil umiestňovanie (Escape / pravý klik) - vrátime popup s výberom odmien
+        // Hráč zrušil umiestňovanie (pravý klik) - vrátime popup s výberom odmien
         RewardTargetingController targeting = RewardTargetingController.Instance;
         if (targeting == null || !targeting.IsTargeting)
         {

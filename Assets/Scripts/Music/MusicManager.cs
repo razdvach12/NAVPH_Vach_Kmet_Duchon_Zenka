@@ -23,6 +23,9 @@ public class MusicManager : MonoBehaviour
     [SerializeField]
     private Slider soundSlider;
 
+    // Zdroj hudby - používa ho PauseMenu na stlmenie hudby počas pauzy
+    public AudioSource MusicSource => musicSource;
+
     private float musicVolume = 1f;
     private float soundVolume = 1f;
     private Coroutine crossfadeCoroutine;

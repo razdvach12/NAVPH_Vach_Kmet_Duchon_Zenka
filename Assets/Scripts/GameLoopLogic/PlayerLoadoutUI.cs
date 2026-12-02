@@ -31,7 +31,7 @@ public class PlayerLoadoutUI : MonoBehaviour
     // Klávesy 1-4 vyberú zbraň z príslušného slotu
     private void Update()
     {
-        if (Keyboard.current == null) return;
+        if (Keyboard.current == null || PauseMenu.IsPaused) return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectWeaponSlot(0);
         else if (Keyboard.current.digit2Key.wasPressedThisFrame) SelectWeaponSlot(1);
