@@ -10,6 +10,12 @@ public class MapController : MonoBehaviour
 	public MapRenderer mapRenderer;
 	public RectTransform mapContent; // The scrollable panel containing the map
 
+	[Header("Ruky podľa postavy")]
+	[Tooltip("Ruka držiaca mapu. Ak nie je priradená, hľadá sa objekt s menom RightHand.")]
+	public UnityEngine.UI.Image handImage;
+	[Tooltip("Prst ukazujúci na mapu. Ak nie je priradený, hľadá sa objekt s menom Prsticek.")]
+	public UnityEngine.UI.Image fingerImage;
+
 	[Header("Visibility & Scroll Settings")]
 	[Tooltip("How many steps ahead the player can see (2 or 3)")]
 	public int visionRange = 3;
@@ -45,6 +51,11 @@ public class MapController : MonoBehaviour
 		// Ak hudba mapy už hrá (napr. po výhre v encounteri), pokračuje bez prerušenia
 		if (MusicManager.Instance != null) MusicManager.Instance.PlayMusic("MapBackground");
 
+		ApplyCharacterHands();
+
+		// Journal (vysúvanie zdola) - ak ho nikto nepridal do scény ručne, pridáme ho sem
+		if (FindAnyObjectByType<JournalSlide>() == null) gameObject.AddComponent<JournalSlide>();
+
 		if (!MapRunState.HasActiveMap)
 		{
 			Debug.LogWarning("MapController: mapa ešte nebola vygenerovaná (scéna spustená priamo?) - generujem z Fallback Preset.");
@@ -72,6 +83,29 @@ public class MapController : MonoBehaviour
 			UpdateFogOfWar(updateFogVisual: true, instantFog: true);
 			canPlayerClick = true;
 		}
+	}
+
+	// Ruka a prst na mape podľa postavy, za ktorú sa hrá (sprity sú v CharacterData)
+	private void ApplyCharacterHands()
+	{
+		CharacterData character = PlayerStats.Instance != null ? PlayerStats.Instance.selectedCharacter : null;
+		if (character == null) return; // napr. MapScene spustená priamo - ostanú ruky zo scény
+
+		if (handImage == null) handImage = FindImageByName("RightHand");
+		if (fingerImage == null) fingerImage = FindImageByName("Prsticek");
+
+		if (handImage != null && character.mapHandSprite != null) handImage.sprite = character.mapHandSprite;
+		if (fingerImage != null && character.mapFingerSprite != null) fingerImage.sprite = character.mapFingerSprite;
+	}
+
+	private static UnityEngine.UI.Image FindImageByName(string objectName)
+	{
+		foreach (UnityEngine.UI.Image image in FindObjectsByType<UnityEngine.UI.Image>(FindObjectsInactive.Include))
+		{
+			if (image.name == objectName) return image;
+		}
+		Debug.LogWarning($"MapController: v scéne sa nenašiel objekt '{objectName}' pre ruku postavy.");
+		return null;
 	}
 
 	private Vector2 GetScrollPositionFor(MapNodeData node)

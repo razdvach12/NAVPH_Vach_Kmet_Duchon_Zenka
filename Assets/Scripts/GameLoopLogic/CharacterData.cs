@@ -10,6 +10,12 @@ public class CharacterData : ScriptableObject
     [Tooltip("Pozadie ľavého panelu hráča (PlayerSection -> backgroundLeft)")]
     public Sprite backgroundSprite;
 
+    [Header("Mapa")]
+    [Tooltip("Ruka držiaca mapu (MapScene -> RightHand), napr. ruky_mapa_lava")]
+    public Sprite mapHandSprite;
+    [Tooltip("Prst ukazujúci na mapu (MapScene -> Prsticek), napr. prst_lava")]
+    public Sprite mapFingerSprite;
+
     [Header("Počiatočné hodnoty")]
     public int startingGold = 100;
     public int startingStamina = 5;
