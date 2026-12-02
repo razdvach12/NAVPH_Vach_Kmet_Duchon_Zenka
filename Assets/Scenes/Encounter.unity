@@ -378,6 +378,7 @@ MonoBehaviour:
   slotStaminaPrefab: {fileID: 4033144622217183062, guid: 110e785a48b2109449b899889753ec53, type: 3}
   staminaPulseSpeed: 7
   staminaMinPulseAlpha: 0.2
+  staminaUnusableColor: {r: 1, g: 0.25, b: 0.25, a: 1}
 --- !u!1 &70855070
 GameObject:
   m_ObjectHideFlags: 0

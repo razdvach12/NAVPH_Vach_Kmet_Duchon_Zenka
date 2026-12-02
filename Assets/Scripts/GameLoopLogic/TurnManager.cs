@@ -405,16 +405,16 @@ public class TurnManager : MonoBehaviour
         const float slotScale = 83.1f;
         const float slotSpacingY = 54f;
         const float slotOffsetX = 4f;
-        const float slotCenterY = -2f;
-
-        float topY = slotCenterY + (totalSlots - 1) * 0.5f * slotSpacingY;
+        // Fixná horná pozícia prvého políčka (zarovnaná s vrchom HP gridu hráča),
+        // aby sa pri zvýšení maximálnej staminy nové políčka pridávali iba nadol
+        const float slotTopY = 182f;
 
         for (int i = 0; i < totalSlots; i++)
         {
             GameObject slotObj = Instantiate(gridSlotPrefab, container, false);
             slotObj.name = i == 0 ? "GridSlot" : $"GridSlot ({i})";
 
-            float y = topY - i * slotSpacingY;
+            float y = slotTopY - i * slotSpacingY;
             Vector3 worldPos = slotObj.transform.position;
             slotObj.transform.position = new Vector3(worldPos.x, worldPos.y, 0f);
             slotObj.transform.localPosition = new Vector3(slotOffsetX, y, slotObj.transform.localPosition.z);

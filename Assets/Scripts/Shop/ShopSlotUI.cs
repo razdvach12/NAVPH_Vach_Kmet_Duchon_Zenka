@@ -92,9 +92,14 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 iconImage.gameObject.SetActive(true);
                 iconImage.sprite = assignedItem.icon;
                 iconImage.preserveAspect = true;
+                if (isFreeReward) iconImage.raycastTarget = true;
             }
             if (nameText != null) nameText.text = assignedItem.itemName;
             UpdatePriceText();
+
+            // V truhlici (isFreeReward) dvojklik na kartu/ikonu zobrazí popis v hráčovej bubline.
+            // V obchode majú popis na hover u obchodníka, hráčova bublina tam slúži len pre vlastný inventár.
+            UpdatePlayerInfoTrigger(isFreeReward);
             
             HookBuyButton(buyButton);
 
@@ -108,7 +113,25 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         } 
         else
         {
+            UpdatePlayerInfoTrigger(false);
             gameObject.SetActive(false);
+        }
+    }
+
+    private void UpdatePlayerInfoTrigger(bool enable)
+    {
+        DoubleClickInfoTrigger trigger = GetComponent<DoubleClickInfoTrigger>();
+        if (enable && assignedItem != null)
+        {
+            if (trigger == null) trigger = gameObject.AddComponent<DoubleClickInfoTrigger>();
+            trigger.enabled = true;
+            trigger.ignoreClicksOnButtons = true;
+            trigger.SetItem(assignedItem);
+        }
+        else if (trigger != null)
+        {
+            trigger.Clear();
+            trigger.enabled = false;
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,11 +15,20 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
     private SpriteRenderer spriteRenderer;
     private Image uiImage;
 
+    private float lastClickTime = -10f;
+    private Coroutine pendingUseCoroutine;
+
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         uiImage = GetComponent<Image>();
         Refresh();
+    }
+
+    private void OnDisable()
+    {
+        CancelPendingUse();
+        lastClickTime = -10f;
     }
 
     // Nastaví ikonu podľa priradeného predmetu
@@ -30,10 +40,64 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
     }
 
     // Pre UI objekty v Canvase (napr. PotionSlot v PlayerSection)
-    public void OnPointerClick(PointerEventData eventData) => UseConsumable();
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+        HandleClick();
+    }
 
     // Pre 2D sprity v scéne (potrebný collider)
-    private void OnMouseDown() => UseConsumable();
+    private void OnMouseDown() => HandleClick();
+
+    private void HandleClick()
+    {
+        if (consumable == null) return;
+
+        float now = Time.unscaledTime;
+        if ((now - lastClickTime) <= PlayerInfoBubble.DoubleClickDelay)
+        {
+            lastClickTime = -10f;
+            CancelPendingUse();
+            if (targetingController != null) targetingController.CancelSelection();
+            PlayerInfoBubble.ShowItem(consumable);
+            return;
+        }
+
+        lastClickTime = now;
+
+        if (turnManager == null) return;
+
+        // Okamžité consumables (Smoke Bomb, Mystic Powder) počkajú krátku chvíľu, aby dvojklik nespustil ich efekt
+        bool isInstant = consumable.consumableEffect == ConsumableEffect.FreeNextAttack
+            || consumable.consumableEffect == ConsumableEffect.Flee;
+
+        if (isInstant)
+        {
+            CancelPendingUse();
+            pendingUseCoroutine = StartCoroutine(DelayedUseRoutine());
+        }
+        else
+        {
+            UseConsumable();
+        }
+    }
+
+    private IEnumerator DelayedUseRoutine()
+    {
+        float wait = Mathf.Min(PlayerInfoBubble.InstantConsumableDelay, PlayerInfoBubble.DoubleClickDelay);
+        if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
+        pendingUseCoroutine = null;
+        UseConsumable();
+    }
+
+    private void CancelPendingUse()
+    {
+        if (pendingUseCoroutine != null)
+        {
+            StopCoroutine(pendingUseCoroutine);
+            pendingUseCoroutine = null;
+        }
+    }
 
     public void UseConsumable()
     {

@@ -732,7 +732,7 @@ public class ShopUIController : MonoBehaviour
                     }
                 }
 
-                // V bojovej miestnosti pripojíme WeaponButtonUI pre náhľad gridu a útočenie
+                // V bojovej miestnosti pripojíme WeaponButtonUI pre náhľad gridu a útočenie (dvojklik rieši priamo WeaponButtonUI)
                 if (IsInCombat)
                 {
                     WeaponButtonUI weaponBtn = weaponSlots[i].GetComponent<WeaponButtonUI>();
@@ -747,6 +747,13 @@ public class ShopUIController : MonoBehaviour
                     weaponBtn.previewBox = playerWeaponBox;
                     weaponBtn.maxPreviewScale = previewGridMaxScale;
                     weaponBtn.boxInnerFillRatio = previewBoxInnerFillRatio;
+
+                    DoubleClickInfoTrigger infoTrigger = weaponSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                    if (infoTrigger != null)
+                    {
+                        infoTrigger.Clear();
+                        infoTrigger.enabled = false;
+                    }
                 }
                 else
                 {
@@ -755,7 +762,16 @@ public class ShopUIController : MonoBehaviour
                     {
                         weaponBtn.targetingController = null;
                         weaponBtn.weaponTooltipGrid = null;
+                        weaponBtn.enabled = false;
                     }
+
+                    // Mimo súboja (Shop, Meadow, Chest): dvojklik na zbraň ukáže popis v hráčovej bubline
+                    if (slotImage != null) slotImage.raycastTarget = true;
+                    DoubleClickInfoTrigger infoTrigger = weaponSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                    if (infoTrigger == null) infoTrigger = weaponSlots[i].AddComponent<DoubleClickInfoTrigger>();
+                    infoTrigger.enabled = true;
+                    infoTrigger.ignoreClicksOnButtons = true;
+                    infoTrigger.SetWeapon(weapon);
                 }
 
                 if (removeWeaponButtons != null && i < removeWeaponButtons.Length && removeWeaponButtons[i] != null)
@@ -794,6 +810,13 @@ public class ShopUIController : MonoBehaviour
                     weaponBtn.enabled = false;
                 }
 
+                DoubleClickInfoTrigger infoTrigger = weaponSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                if (infoTrigger != null)
+                {
+                    infoTrigger.Clear();
+                    infoTrigger.enabled = false;
+                }
+
                 if (removeWeaponButtons != null && i < removeWeaponButtons.Length && removeWeaponButtons[i] != null)
                 {
                     removeWeaponButtons[i].gameObject.SetActive(false);
@@ -817,7 +840,8 @@ public class ShopUIController : MonoBehaviour
                 
                 if (slotImage != null && potion != null && potion.icon != null)
                 {
-                    slotImage.sprite = potion.icon;       
+                    slotImage.sprite = potion.icon;
+                    slotImage.raycastTarget = true;
                 }
 
                 if (IsInCombat)
@@ -825,9 +849,18 @@ public class ShopUIController : MonoBehaviour
                     ConsumableButtonUI consumableBtn = consumableSlots[i].GetComponent<ConsumableButtonUI>();
                     if (consumableBtn == null) consumableBtn = consumableSlots[i].AddComponent<ConsumableButtonUI>();
 
+                    consumableBtn.enabled = true;
                     consumableBtn.consumable = potion as ConsumableData;
                     consumableBtn.turnManager = turnManager;
+                    consumableBtn.targetingController = targetingController;
                     consumableBtn.Refresh();
+
+                    DoubleClickInfoTrigger infoTrigger = consumableSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                    if (infoTrigger != null)
+                    {
+                        infoTrigger.Clear();
+                        infoTrigger.enabled = false;
+                    }
                 }
                 else
                 {
@@ -835,11 +868,25 @@ public class ShopUIController : MonoBehaviour
                     if (consumableBtn != null)
                     {
                         consumableBtn.turnManager = null;
+                        consumableBtn.enabled = false;
                     }
+
+                    // Mimo súboja (Shop, Meadow, Chest): dvojklik na consumable ukáže popis v hráčovej bubline
+                    DoubleClickInfoTrigger infoTrigger = consumableSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                    if (infoTrigger == null) infoTrigger = consumableSlots[i].AddComponent<DoubleClickInfoTrigger>();
+                    infoTrigger.enabled = true;
+                    infoTrigger.ignoreClicksOnButtons = false;
+                    infoTrigger.SetItem(potion);
                 }
             }
             else 
             {
+                DoubleClickInfoTrigger infoTrigger = consumableSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                if (infoTrigger != null)
+                {
+                    infoTrigger.Clear();
+                    infoTrigger.enabled = false;
+                }
                 consumableSlots[i].SetActive(false); 
             }
         }
@@ -856,18 +903,32 @@ public class ShopUIController : MonoBehaviour
             {
                 relicSlots[i].SetActive(true); 
                 Image slotImage = relicSlots[i].GetComponent<Image>();
+                ItemData relic = PlayerStats.Instance.relics[i];
                 
                 if (slotImage != null)
                 {
-                    ItemData relic = PlayerStats.Instance.relics[i];
+                    slotImage.raycastTarget = true;
                     if (relic != null && relic.icon != null)
                     {
                         slotImage.sprite = relic.icon;       
                     }
                 }
+
+                // Dvojklik na relikviu zobrazí jej popis v hráčovej bubline (v každej scéne)
+                DoubleClickInfoTrigger infoTrigger = relicSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                if (infoTrigger == null) infoTrigger = relicSlots[i].AddComponent<DoubleClickInfoTrigger>();
+                infoTrigger.enabled = true;
+                infoTrigger.ignoreClicksOnButtons = false;
+                infoTrigger.SetItem(relic);
             }
             else 
             {
+                DoubleClickInfoTrigger infoTrigger = relicSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                if (infoTrigger != null)
+                {
+                    infoTrigger.Clear();
+                    infoTrigger.enabled = false;
+                }
                 relicSlots[i].SetActive(false); 
             }
         }

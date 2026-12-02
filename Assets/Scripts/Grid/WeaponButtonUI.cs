@@ -57,15 +57,38 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private static WeaponButtonUI hoveredButton;
     private static WeaponButtonUI tooltipOwner;
 
+    private float lastClickTime = -10f;
+
     // --- PRE UI OBJEKTY V CANVASE ---
     public void OnPointerEnter(PointerEventData eventData) => HoverEnter();
     public void OnPointerExit(PointerEventData eventData)  => HoverExit();
-    public void OnPointerClick(PointerEventData eventData) => SelectThisWeapon();
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+        HandleClick();
+    }
 
     // --- PRE 2D SPRITY V SCÉNE (S COLLIDEROM) ---
     private void OnMouseEnter() => HoverEnter();
     private void OnMouseExit()  => HoverExit();
-    private void OnMouseDown()  => SelectThisWeapon();
+    private void OnMouseDown()  => HandleClick();
+
+    private void HandleClick()
+    {
+        if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting) return;
+
+        float now = Time.unscaledTime;
+        if (weaponPreset != null && (now - lastClickTime) <= PlayerInfoBubble.DoubleClickDelay)
+        {
+            lastClickTime = -10f;
+            if (targetingController != null) targetingController.CancelSelection();
+            PlayerInfoBubble.ShowWeapon(weaponPreset);
+            return;
+        }
+
+        lastClickTime = now;
+        SelectThisWeapon();
+    }
 
     private void HoverEnter()
     {
@@ -86,6 +109,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void OnDisable()
     {
+        lastClickTime = -10f;
         if (hoveredButton == this) hoveredButton = null;
         HideWeaponGridTooltip();
         SetOutline(false);

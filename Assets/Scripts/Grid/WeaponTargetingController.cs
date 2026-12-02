@@ -57,7 +57,7 @@ public class WeaponTargetingController : MonoBehaviour
         selectedOriginalWeapon = weaponPreset;
     }
 
-    private void CancelSelection()
+    public void CancelSelection()
     {
         ClearLastPreview();
         DiscardRotatedWeapon();

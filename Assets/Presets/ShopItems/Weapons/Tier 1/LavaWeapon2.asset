@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23e4aaed00e69b34f9887f5132b6217f, type: 3}
+  m_Name: LavaWeapon2
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Shield
+  description: A heavy volcanic buckler swung in a wide bash to crush foes ahead.
+  icon: {fileID: -6717884257390833292, guid: d52fab7d2664d0d4887bb31b9f866f53, type: 3}
+  price: 0
+  priceIncreasePerPurchase: 0
+  itemType: 0
+  elementType: 0
+  staminaCost: 2
+  effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  weaponGridPreset: {fileID: 11400000, guid: fb8b1758cc9e41c4ab55304bc48ef4a2, type: 2}

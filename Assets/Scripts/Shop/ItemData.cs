@@ -5,7 +5,8 @@ public enum ItemType
     Weapon,
     Consumable,
     Relic,
-    Upgrade
+    Upgrade,
+    Info
 }
 
 public enum ElementType 
