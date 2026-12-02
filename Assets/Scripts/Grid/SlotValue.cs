@@ -51,14 +51,14 @@ public class SlotValue : MonoBehaviour
     // Šanca, že Rock políčko na konci kola vykoná svoju schopnosť
     public const float RockGrowChance = 0.5f;
 
-    // Ice políčko má šancu uhnúť sa zásahu podľa svojej hrúbky (1 = 30 %, 2 = 50 %, 3 = 70 %)
+    // Ice políčko má šancu uhnúť sa zásahu podľa svojej hrúbky (1 = 20 %, 2 = 35 %, 3 = 50 %)
     public static float GetIceDodgeChance(int thickness)
     {
         return thickness switch
         {
-            1 => 0.3f,
-            2 => 0.5f,
-            >= 3 => 0.7f,
+            1 => 0.20f,
+            2 => 0.35f,
+            >= 3 => 0.50f,
             _ => 0f
         };
     }
