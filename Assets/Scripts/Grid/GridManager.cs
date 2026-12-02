@@ -46,6 +46,11 @@ public class GridManager : MonoBehaviour
     [Tooltip("Prefab, ktorý sa zobrazí, keď odomknuté Max HP políčko klesne na 0")]
     [SerializeField] private GameObject destroyedHpPrefab;
 
+    // Jemný zelený nádych na políčkach, kam sa dá umiestniť upgrade (Max HP, políčko zbrane, zmena živlu).
+    // Farba sa násobí s obrázkami vežičky - alfa 1 = vežička ostane nepriesvitná, takže je stále vidno vrstvy (1/2/3 HP).
+    // Čím bližšie sú R a B k 1, tým jemnejší nádych; čím nižšie, tým zelenšie.
+    private static readonly Color UpgradeAvailableColor = new Color(0.75f, 0.95f, 0.78f, 1f);
+
     [Header("Max HP Outline Settings")]
     [Tooltip("Zobrazí bielu čiaru po obvode všetkých Max HP políčok hráča a nepriateľov")]
     [SerializeField] private bool showMaxHpOutline = true;
@@ -496,6 +501,20 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    // Koľko HP by zbraň na tomto mieste reálne ubrala (iba živé políčka, nie viac ako ich HP, bez políčka so štítom)
+    public int GetWeaponDamagePreview(GridSlot centerSlot, GridPreset weaponPreset)
+    {
+        if (isPlayerGrid || centerSlot == null || weaponPreset == null) return 0;
+
+        int total = 0;
+        foreach (var (slot, attackCell) in GetOverlappedSlots(centerSlot, weaponPreset))
+        {
+            if (!slot.HasAliveBlock || slot == protectedSlot) continue;
+            total += Mathf.Min(GetDamage(attackCell, slot), slot.currentBlock.thickness);
+        }
+        return total;
+    }
+
     // Zbrane a útoky nemajú živly - poškodenie je hrúbka políčka útoku
     private static int GetDamage(CellSetup attackCell, GridSlot targetSlot)
     {
@@ -774,7 +793,7 @@ public class GridManager : MonoBehaviour
                 bool valid = CanAddMaxHpAt(s);
                 bool isHovered = (s == hoveredSlot);
                 Color color = valid
-                    ? (isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : new Color(0.2f, 0.85f, 0.2f, 0.55f))
+                    ? (isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor)
                     : (isHovered ? new Color(1f, 0.2f, 0.2f, 0.95f) : new Color(1f, 0.25f, 0.25f, 0.55f));
 
                 s.SetHighlight(true, color);
@@ -783,7 +802,7 @@ public class GridManager : MonoBehaviour
             {
                 // Existujúce políčko s maximom pod 3 - dá sa naň uložiť ďalšie Max HP
                 bool isHovered = (s == hoveredSlot);
-                s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : new Color(0.2f, 0.85f, 0.2f, 0.55f));
+                s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor);
             }
             else if (s == hoveredSlot)
             {
@@ -834,7 +853,7 @@ public class GridManager : MonoBehaviour
             bool isHovered = s == hoveredSlot;
             if (CanAddWeaponCellAt(s))
             {
-                s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : new Color(0.2f, 0.85f, 0.2f, 0.55f));
+                s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor);
             }
             else if (isHovered)
             {
@@ -857,7 +876,7 @@ public class GridManager : MonoBehaviour
             bool valid = CanChangeElementAt(s);
             bool isHovered = (s == hoveredSlot);
             Color color = valid
-                ? (isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : new Color(0.2f, 0.85f, 0.2f, 0.55f))
+                ? (isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor)
                 : (isHovered ? new Color(1f, 0.2f, 0.2f, 0.95f) : new Color(1f, 0.25f, 0.25f, 0.55f));
 
             s.SetHighlight(true, color);

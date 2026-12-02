@@ -296,10 +296,11 @@ public class ShopUIController : MonoBehaviour
         return -1;
     }
 
-    private static readonly Color WeaponSlotChoiceColor = new Color(0.55f, 1f, 0.55f, 1f);
-    private static readonly Color WeaponSlotSelectedColor = new Color(1f, 0.9f, 0.3f, 1f);
+    // WeaponButtonUI, ktoré boli vypnuté (Shop / Chest) a zapli sa iba kvôli rozsvieteniu pri upgrade
+    private readonly HashSet<WeaponButtonUI> enabledForUpgradeHighlight = new HashSet<WeaponButtonUI>();
 
-    // Zvýrazní sloty zbraní, z ktorých sa dá vybrať (selectedIndex = práve vybraná zbraň, -1 = žiadna; highlight false = vráti pôvodné farby)
+    // Rozsvieti zbrane pri výbere na upgrade - rovnako ako pri výbere zbrane na použitie
+    // (selectedIndex = práve vybraná zbraň, -1 = ešte nevybral -> svietia všetky; highlight false = zhasne všetko)
     public void SetWeaponSlotsHighlight(bool highlight, int selectedIndex = -1)
     {
         if (weaponSlots == null) return;
@@ -309,12 +310,27 @@ public class ShopUIController : MonoBehaviour
         {
             if (weaponSlots[i] == null) continue;
 
-            Transform itemSlotTr = weaponSlots[i].transform.Find("ItemSlot");
-            Image slotImage = itemSlotTr != null ? itemSlotTr.GetComponent<Image>() : weaponSlots[i].GetComponentInChildren<Image>();
-            if (slotImage == null) continue;
+            bool lit = highlight && i < weaponCount && (selectedIndex < 0 || i == selectedIndex);
+            WeaponButtonUI weaponBtn = weaponSlots[i].GetComponent<WeaponButtonUI>();
 
-            if (!highlight || i >= weaponCount) slotImage.color = Color.white;
-            else slotImage.color = i == selectedIndex ? WeaponSlotSelectedColor : WeaponSlotChoiceColor;
+            if (lit)
+            {
+                if (weaponBtn == null) weaponBtn = weaponSlots[i].AddComponent<WeaponButtonUI>();
+                if (!weaponBtn.enabled)
+                {
+                    // Mimo súboja je WeaponButtonUI vypnutý - zapneme ho iba na rozsvietenie
+                    // (bez zbrane a targeting controllera nerobí nič iné; kliky počas upgradu ignoruje)
+                    weaponBtn.enabled = true;
+                    enabledForUpgradeHighlight.Add(weaponBtn);
+                }
+                if (weaponBtn.outlineMaterial == null) weaponBtn.outlineMaterial = weaponOutlineMaterial;
+                weaponBtn.upgradeHighlight = true;
+            }
+            else if (weaponBtn != null)
+            {
+                weaponBtn.upgradeHighlight = false;
+                if (enabledForUpgradeHighlight.Remove(weaponBtn)) weaponBtn.enabled = false;
+            }
         }
     }
 
@@ -356,16 +372,8 @@ public class ShopUIController : MonoBehaviour
     [Header("Náhľad útoku nepriateľa (v štvorci EnemyWeaponBg pod náhľadom zbrane)")]
     [Tooltip("Horný okraj náhľadu útoku je zarovnaný s horným okrajom tohto slotu zbraní (fallback ak chýba EnemyWeaponBg)")]
     [SerializeField] private int enemyAttackPreviewSlotIndex = 2;
-    [SerializeField] private float enemyAttackLabelOffset = 0.4f; // Fallback vzdialenosť názvu útoku nad gridom
-    [Tooltip("Vzdialenosť názvu útoku pod spodným okrajom štvorca EnemyWeaponBg")]
-    [SerializeField] private float enemyAttackLabelBelowOffset = 0.08f;
-    [Tooltip("Farba textu názvu útoku nepriateľa pod štvorcom")]
-    [SerializeField] private Color enemyAttackLabelColor = Color.white;
-    [Tooltip("Font názvu útoku (prázdne = predvolený TextMeshPro font)")]
-    [SerializeField] private TMP_FontAsset enemyAttackLabelFont;
 
     private GridManager enemyAttackPreviewGrid;
-    private TextMeshPro enemyAttackLabel;
 
     // Najvyšší slot zbraní (podľa Y) - podľa neho sa zarovnáva náhľad zbrane
     private Transform GetTopWeaponSlot()
@@ -416,33 +424,12 @@ public class ShopUIController : MonoBehaviour
             enemyAttackPreviewGrid.SetShowMaxHpOutline(false);
         }
 
-        if (enemyAttackLabel == null)
-        {
-            var labelGo = new GameObject("EnemyAttackLabel");
-            enemyAttackLabel = labelGo.AddComponent<TextMeshPro>();
-            if (enemyAttackLabelFont != null) enemyAttackLabel.font = enemyAttackLabelFont;
-            enemyAttackLabel.alignment = TextAlignmentOptions.Top;
-            enemyAttackLabel.fontSize = 3.2f;
-            enemyAttackLabel.color = enemyAttackLabelColor;
-            enemyAttackLabel.sortingOrder = 100;
-            enemyAttackLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            enemyAttackLabel.rectTransform.sizeDelta = new Vector2(2.4f, 1f);
-        }
-
         enemyAttackPreviewGrid.gameObject.SetActive(true);
         enemyAttackPreviewGrid.GenerateSingleGrid(attack.pattern);
 
-        enemyAttackLabel.gameObject.SetActive(true);
-        enemyAttackLabel.color = enemyAttackLabelColor;
-        enemyAttackLabel.text = attack.pattern.name;
-
         if (enemyWeaponBox != null)
         {
-            Bounds boxBounds = enemyWeaponBox.bounds;
-            enemyAttackPreviewGrid.FitInsideBounds(boxBounds, previewGridMaxScale, previewBoxInnerFillRatio);
-
-            Vector3 labelPos = new Vector3(boxBounds.center.x, boxBounds.min.y - enemyAttackLabelBelowOffset, 0f);
-            enemyAttackLabel.transform.position = labelPos;
+            enemyAttackPreviewGrid.FitInsideBounds(enemyWeaponBox.bounds, previewGridMaxScale, previewBoxInnerFillRatio);
         }
         else if (anchor != null)
         {
@@ -451,17 +438,12 @@ public class ShopUIController : MonoBehaviour
             if (anyWeaponBtn != null) tooltipOffset = anyWeaponBtn.tooltipOffset;
 
             WeaponButtonUI.PlaceGridTopAt(enemyAttackPreviewGrid, WeaponButtonUI.GetTopEdgeWorld(anchor) + tooltipOffset);
-
-            Vector3 labelPos = enemyAttackPreviewGrid.GetTopCenterWorld(enemyAttackLabelOffset);
-            labelPos.z = 0f;
-            enemyAttackLabel.transform.position = labelPos;
         }
     }
 
     public void HideEnemyAttackPreview()
     {
         if (enemyAttackPreviewGrid != null) enemyAttackPreviewGrid.gameObject.SetActive(false);
-        if (enemyAttackLabel != null) enemyAttackLabel.gameObject.SetActive(false);
     }
 
     public void UpdateEnemyPortraits(int attackingEnemyIndex = -1)

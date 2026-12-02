@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Journal na mape: JournalButton ho plynulo vysúva / zasúva (funguje stále dookola),
-// klik na prst (Prsticek) na vysunutom journale ho tiež zasunie.
+// Journal na mape: zatvorený vykúka kúskom z rohu obrazovky, klik naň ho plynulo vysunie,
+// klik na prst (Prsticek) na vysunutom journale ho zasunie späť.
 // V MapScene sa pridá sám (MapController). Ak ho chceš nastavovať v Inspectore, pridaj komponent
 // "Journal Slide" na ľubovoľný objekt v MapScene - potom sa automaticky nepridá ďalší.
 // Čo nie je priradené, nájde sa podľa mena objektu (Journal, JournalButton, Prsticek).
@@ -12,14 +12,16 @@ public class JournalSlide : MonoBehaviour
 {
     [Header("Objekty")]
     public RectTransform journal;
-    [Tooltip("Tlačidlo, ktoré journal vysunie / zasunie")]
+    [Tooltip("Voliteľné - samostatné tlačidlo, ktoré journal vysunie / zasunie (netreba, journal sa otvára klikom naň)")]
     public Button openButton;
     [Tooltip("Prst na journale - klik naň journal zasunie")]
     public Image closeFinger;
 
-    [Header("Pozície (Pos Y journalu)")]
-    public float closedY = -862f;
-    public float openY = -13f;
+    [Header("Pozície journalu (Pos X, Pos Y z RectTransformu)")]
+    [Tooltip("Zatvorený journal - napr. v rohu tak, aby vykúkal iba jeho kúsok")]
+    public Vector2 closedPosition = new Vector2(0f, -862f);
+    [Tooltip("Vysunutý journal")]
+    public Vector2 openPosition = new Vector2(0f, -13f);
 
     [Header("Animácia")]
     public float openDuration = 0.45f;
@@ -33,6 +35,7 @@ public class JournalSlide : MonoBehaviour
 
     private Coroutine slideRoutine;
     private GameObject openButtonRoot;
+    private Button journalButton; // Klik na zatvorený journal ho vysunie
 
     private void Start()
     {
@@ -47,9 +50,22 @@ public class JournalSlide : MonoBehaviour
             return;
         }
 
-        // Journal je stále zapnutý, len schovaný dole pod obrazovkou
+        // Journal je stále zapnutý, zatvorený len vykúka z rohu
         journal.gameObject.SetActive(true);
-        SetY(closedY);
+        SetPosition(closedPosition);
+
+        // Klik na zatvorený journal (jeho vykúkajúcu časť) ho vysunie
+        journalButton = journal.GetComponent<Button>();
+        if (journalButton == null)
+        {
+            journalButton = journal.gameObject.AddComponent<Button>();
+            journalButton.transition = Selectable.Transition.None;
+        }
+        journalButton.onClick.AddListener(Open);
+        // Zatvorený journal sa pri hoveri zväčší (rovnaká odozva ako prst a ostatné tlačidlá).
+        // Vysunutý journal je neaktívne tlačidlo, takže sa pod myšou nezväčšuje.
+        if (journal.GetComponent<ButtonFeedback>() == null) journal.gameObject.AddComponent<ButtonFeedback>();
+        journalButton.interactable = true;
 
         if (openButton != null)
         {
@@ -59,10 +75,6 @@ public class JournalSlide : MonoBehaviour
 
             DisableSetActiveCalls(openButton); // pôvodné SetActive v OnClick (zvuk kliknutia ostáva)
             openButton.onClick.AddListener(Toggle);
-        }
-        else
-        {
-            Debug.LogWarning("JournalSlide: nenašlo sa tlačidlo 'JournalButton'.", this);
         }
 
         if (closeFinger != null)
@@ -89,15 +101,16 @@ public class JournalSlide : MonoBehaviour
     {
         if (IsOpen) return;
         IsOpen = true;
+        if (journalButton != null) journalButton.interactable = false; // Vysunutý journal sa pod myšou nezväčšuje
         if (hideOpenButtonWhileOpen && openButtonRoot != null) openButtonRoot.SetActive(false);
-        StartSlide(openY, openDuration, opening: true);
+        StartSlide(openPosition, openDuration, opening: true);
     }
 
     public void Close()
     {
         if (!IsOpen) return;
         IsOpen = false;
-        StartSlide(closedY, closeDuration, opening: false);
+        StartSlide(closedPosition, closeDuration, opening: false);
     }
 
     private void OnDisable()
@@ -112,15 +125,15 @@ public class JournalSlide : MonoBehaviour
         else Open();
     }
 
-    private void StartSlide(float targetY, float duration, bool opening)
+    private void StartSlide(Vector2 target, float duration, bool opening)
     {
         if (slideRoutine != null) StopCoroutine(slideRoutine);
-        slideRoutine = StartCoroutine(SlideRoutine(targetY, duration, opening));
+        slideRoutine = StartCoroutine(SlideRoutine(target, duration, opening));
     }
 
-    private IEnumerator SlideRoutine(float targetY, float duration, bool opening)
+    private IEnumerator SlideRoutine(Vector2 target, float duration, bool opening)
     {
-        float startY = journal.anchoredPosition.y;
+        Vector2 start = journal.anchoredPosition;
         float elapsed = 0f;
 
         while (elapsed < duration)
@@ -128,21 +141,23 @@ public class JournalSlide : MonoBehaviour
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, duration));
             float eased = opening ? EaseOutBack(t, overshoot) : EaseInCubic(t);
-            SetY(Mathf.LerpUnclamped(startY, targetY, eased));
+            SetPosition(Vector2.LerpUnclamped(start, target, eased));
             yield return null;
         }
 
-        SetY(targetY);
+        SetPosition(target);
         slideRoutine = null;
 
-        // Tlačidlo sa ukáže až keď je journal celý dole
+        // Hover zväčšenie sa zapne až keď je journal celý zasunutý (nie počas zasúvania pod myšou)
+        if (!opening && journalButton != null) journalButton.interactable = true;
+
+        // Tlačidlo sa ukáže až keď je journal celý zasunutý
         if (!opening && hideOpenButtonWhileOpen && openButtonRoot != null) openButtonRoot.SetActive(true);
     }
 
-    private void SetY(float y)
+    private void SetPosition(Vector2 position)
     {
-        Vector2 p = journal.anchoredPosition;
-        journal.anchoredPosition = new Vector2(p.x, y);
+        journal.anchoredPosition = position;
     }
 
     // Rýchly štart, jemné spomalenie s malým prekmitom nad cieľ
