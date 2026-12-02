@@ -21,3 +21,5 @@ MonoBehaviour:
   startingWeapons:
   - {fileID: 11400000, guid: 689ce3c7e476b7c4bb030bb4aae9d171, type: 2}
   - {fileID: 11400000, guid: 18fca6787f2ae4243bc8e1b497a12c9f, type: 2}
+  mapHandSprite: {fileID: 358872970413521119, guid: 46228faa19dcb0e498b1d59b50ea4c8c, type: 3}
+  mapFingerSprite: {fileID: 7001229120562699580, guid: 51a5cf6ce0f44ae4cb2d05eb8f634e52, type: 3}
