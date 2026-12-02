@@ -49,6 +49,34 @@ public class PlayerStats : MonoBehaviour
 
     public int UniquePotionsCount => uniquePotions.Count;
     public int UniqueRelicsCount => uniqueRelics.Count;
+    public IEnumerable<ConsumableData> UniquePotions => uniquePotions;
+    public IEnumerable<ItemData> UniqueRelics => uniqueRelics;
+
+    // --- NAČÍTANIE ULOŽENEJ HRY (SaveSystem) ---
+
+    // HP grid zo save je už vlastná kópia (nie originálny asset)
+    public void SetRuntimeHealthPreset(GridPreset runtimeCopy)
+    {
+        playerHealthPreset = runtimeCopy;
+        isRuntimeHealthPresetInstance = runtimeCopy != null;
+    }
+
+    public void RestoreUniqueItems(IEnumerable<ConsumableData> potions, IEnumerable<ItemData> relicItems)
+    {
+        uniquePotions.Clear();
+        uniqueRelics.Clear();
+        foreach (ConsumableData p in potions) if (p != null) uniquePotions.Add(p);
+        foreach (ItemData r in relicItems) if (r != null) uniqueRelics.Add(r);
+    }
+
+    // Po načítaní save dá vedieť všetkým UI, že sa všetko zmenilo
+    public void NotifyAllChanged()
+    {
+        OnMoneyChanged?.Invoke();
+        OnWeaponsChanged?.Invoke();
+        OnConsumablesChanged?.Invoke();
+        OnRelicsChanged?.Invoke();
+    }
 
     public static PlayerStats EnsureInstance()
     {

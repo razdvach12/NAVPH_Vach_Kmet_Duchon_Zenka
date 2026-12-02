@@ -187,6 +187,9 @@ public class CharacterSelectionManager : MonoBehaviour
         // Mapa už bola vygenerovaná týmto klikom (dvojklik počas loadingu) - negenerujeme ju znova
         if (MapRunState.HasActiveMap && LoadingScene.IsBusy) return;
 
+        // Nová hra nahrádza starú uloženú hru
+        SaveSystem.DeleteSave();
+
         PlayerStats.EnsureInstance().InitializeCharacter(selectedCharacter);
 
         // Nová hra = nová mapa, ostane rovnaká až do konca hry.

@@ -589,6 +589,12 @@ public class TurnManager : MonoBehaviour
         {
             State = TurnState.Defeat;
             Debug.Log("Prehra - hráč prišiel o všetky životy.");
+
+            // Smrť ukončí run - uložená hra sa zmaže (len v skutočnom súboji, nie v tutoriáli)
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == SceneIds.Encounter)
+            {
+                SaveSystem.DeleteSave();
+            }
             if (MusicManager.Instance != null)
             {
                 MusicManager.Instance.StopMusic();
@@ -659,6 +665,7 @@ public class TurnManager : MonoBehaviour
             || (MapRunState.CurrentNode != null && MapRunState.CurrentNode.type == NodeType.Boss);
         if (wasBossFight)
         {
+            SaveSystem.DeleteSave(); // Hra dohraná
             MapRunState.Clear();
             LoadingScene.Load(SceneIds.Final);
             return;

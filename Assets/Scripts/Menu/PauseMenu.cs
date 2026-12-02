@@ -1,3 +1,5 @@
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -38,6 +40,8 @@ public class PauseMenu : MonoBehaviour
     public Button settingsButton;
     public Button mainMenuButton;
     public Button quitButton;
+    [Tooltip("Uložiť hru - funguje len na mape (inde je tlačidlo zašednuté)")]
+    public Button saveButton;
 
     [Header("Tlačidlá - nastavenia a potvrdenie")]
     public Button settingsBackButton;
@@ -51,11 +55,18 @@ public class PauseMenu : MonoBehaviour
     [Header("Ostatné")]
     [Tooltip("Hudba počas pauzy stíchne na túto časť hlasitosti (1 = bez zmeny)")]
     [Range(0f, 1f)] public float musicDuckDuringPause = 0.4f;
+    [Tooltip("Text na tlačidle Save po úspešnom uložení")]
+    public string savedText = "SAVED!";
+    [Tooltip("Ak je zapnuté, tlačidlo Save sa mimo mapy úplne skryje (inak je len zašednuté)")]
+    public bool hideSaveButtonOutsideMap = false;
 
     private bool isOpen;
     private float timeScaleBeforePause = 1f;
     private AudioSource duckedMusic;
     private float duckedMusicVolume;
+    private TMP_Text saveButtonLabel;
+    private string saveButtonOriginalText;
+    private Coroutine saveFeedbackRoutine;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoCreate()
@@ -108,6 +119,13 @@ public class PauseMenu : MonoBehaviour
         Hook(confirmYesButton, GoToMainMenu);
         Hook(confirmNoButton, () => ShowPanel(mainPanel));
         Hook(quitButton, QuitGame);
+        Hook(saveButton, OnSaveClicked);
+
+        if (saveButton != null)
+        {
+            saveButtonLabel = saveButton.GetComponentInChildren<TMP_Text>(true);
+            if (saveButtonLabel != null) saveButtonOriginalText = saveButtonLabel.text;
+        }
 
         if (musicSlider != null) musicSlider.onValueChanged.AddListener(OnMusicSliderChanged);
         if (soundSlider != null) soundSlider.onValueChanged.AddListener(OnSoundSliderChanged);
@@ -165,6 +183,42 @@ public class PauseMenu : MonoBehaviour
         LoadingScene.Load(SceneIds.Menu);
     }
 
+    private void OnSaveClicked()
+    {
+        if (!SaveSystem.Save()) return;
+
+        if (saveButtonLabel != null)
+        {
+            if (saveFeedbackRoutine != null) StopCoroutine(saveFeedbackRoutine);
+            saveFeedbackRoutine = StartCoroutine(SaveFeedbackRoutine());
+        }
+    }
+
+    // Na chvíľu zmení text tlačidla na "Uložené!" (beží v reálnom čase - hra je pauznutá)
+    private IEnumerator SaveFeedbackRoutine()
+    {
+        saveButtonLabel.text = savedText;
+        yield return new WaitForSecondsRealtime(1.5f);
+        saveButtonLabel.text = saveButtonOriginalText;
+        saveFeedbackRoutine = null;
+    }
+
+    private void RefreshSaveButton()
+    {
+        if (saveButton == null) return;
+
+        bool canSave = SaveSystem.CanSaveNow;
+        if (hideSaveButtonOutsideMap) saveButton.gameObject.SetActive(canSave);
+        saveButton.interactable = canSave;
+
+        if (saveFeedbackRoutine != null)
+        {
+            StopCoroutine(saveFeedbackRoutine);
+            saveFeedbackRoutine = null;
+        }
+        if (saveButtonLabel != null) saveButtonLabel.text = saveButtonOriginalText;
+    }
+
     private void QuitGame()
     {
 #if UNITY_EDITOR
@@ -190,6 +244,7 @@ public class PauseMenu : MonoBehaviour
             Time.timeScale = 0f;
             ShowPanel(mainPanel);
             RefreshSliders();
+            RefreshSaveButton();
             DuckMusic(true);
         }
         else if (!force)
@@ -281,6 +336,7 @@ public class PauseMenu : MonoBehaviour
         if (settingsButton == null) settingsButton = FindButton("SettingsButton", "MusicButton");
         if (mainMenuButton == null) mainMenuButton = FindButton("MainMenuButton", "ExitButton");
         if (quitButton == null) quitButton = FindButton("QuitButton");
+        if (saveButton == null) saveButton = FindButton("SaveButton");
         if (settingsBackButton == null) settingsBackButton = FindButton("BackButton");
         if (confirmYesButton == null) confirmYesButton = FindButton("YesButton");
         if (confirmNoButton == null) confirmNoButton = FindButton("NoButton");

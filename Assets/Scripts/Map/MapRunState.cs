@@ -33,6 +33,16 @@ public static class MapRunState
 		BossNode = map.bossNode;
 	}
 
+	// Obnoví mapu z uloženej hry (SaveSystem)
+	public static void RestoreRun(MapPreset preset, List<MapNodeData> nodes, MapNodeData bossNode, MapNodeData currentNode, bool introPlayed)
+	{
+		Preset = preset;
+		Nodes = nodes;
+		BossNode = bossNode;
+		CurrentNode = currentNode;
+		IntroPlayed = introPlayed;
+	}
+
 	public static void Clear()
 	{
 		Preset = null;

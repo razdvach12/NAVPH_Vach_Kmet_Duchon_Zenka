@@ -14,6 +14,47 @@ public class MenuController : MonoBehaviour
         Debug.Log("Hra sa zapla: Spúšťam 'Menu' hudbu cez Start metódu.");
 
         HookTutorialButton();
+        SetupContinueButton();
+    }
+
+    [Tooltip("Tlačidlo Pokračovať (uložená hra). Ak nie je priradené, hľadá sa objekt s menom ContinueButton.")]
+    public Button continueButton;
+
+    // Tlačidlo Pokračovať je vidieť len keď existuje uložená hra
+    private void SetupContinueButton()
+    {
+        if (continueButton == null)
+        {
+            foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))
+            {
+                if (button.name == "ContinueButton" || (button.transform.parent != null && button.transform.parent.name == "ContinueButton"))
+                {
+                    continueButton = button;
+                    break;
+                }
+            }
+        }
+        if (continueButton == null) return;
+
+        GameObject root = continueButton.transform.parent != null && continueButton.transform.parent.name == "ContinueButton"
+            ? continueButton.transform.parent.gameObject
+            : continueButton.gameObject;
+        root.SetActive(SaveSystem.HasSave);
+
+        continueButton.onClick.RemoveListener(ContinueGame);
+        continueButton.onClick.AddListener(ContinueGame);
+    }
+
+    // Tlačidlo POKRAČOVAŤ - načíta uloženú hru a pustí hráča na mapu
+    public void ContinueGame()
+    {
+        if (LoadingScene.IsBusy) return;
+
+        if (!SaveSystem.LoadAndContinue())
+        {
+            Debug.LogWarning("Uloženú hru sa nepodarilo načítať.");
+            if (continueButton != null) continueButton.interactable = false;
+        }
     }
 
     public void Play()

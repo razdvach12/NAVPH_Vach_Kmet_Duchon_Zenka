@@ -24,6 +24,20 @@ public class MapController : MonoBehaviour
 
 	private bool canPlayerClick = false;
 
+	// Aktuálna mapa v scéne (null mimo MapScene)
+	private static MapController active;
+
+	// Uložiť hru sa dá len keď hráč stojí na mape a vyberá ďalší uzol
+	// (nie počas intra, presunu na uzol ani po porazení bossa)
+	public static bool IsWaitingForPlayer => active != null && active.canPlayerClick;
+
+	private void Awake() => active = this;
+
+	private void OnDestroy()
+	{
+		if (active == this) active = null;
+	}
+
 	private List<MapNodeData> AllNodes => MapRunState.Nodes;
 
 	void Start()
@@ -249,6 +263,7 @@ public class MapController : MonoBehaviour
 		yield return new WaitForSeconds(1.5f);
 
 		Debug.Log("Boss porazený - koniec hry, návrat do menu.");
+		SaveSystem.DeleteSave();
 		MapRunState.Clear();
 		LoadingScene.Load(SceneIds.Menu);
 	}
