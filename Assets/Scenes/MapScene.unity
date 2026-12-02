@@ -631,10 +631,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 454c810bce1e93a4b9d8cc889ab09a15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JournalSlide
-  journal: {fileID: 0}
+  journal: {fileID: 2082407698}
   openButton: {fileID: 0}
   closeFinger: {fileID: 0}
-  closedPosition: {x: 995, y: -775}
+  closedPosition: {x: 990, y: -750}
   openPosition: {x: 525, y: -180}
   openDuration: 0.45
   closeDuration: 0.35
@@ -3812,7 +3812,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 955, y: -775}
+  m_AnchoredPosition: {x: 990, y: -750}
   m_SizeDelta: {x: 866.82, y: 808.73}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &2082407699
