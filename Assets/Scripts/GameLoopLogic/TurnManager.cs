@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 
 public enum TurnState { PlayerTurn, EnemyTurn, Victory, Defeat, Fled }
 
@@ -29,6 +30,16 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private float attackPreviewTime = 0.7f; // Ako dlho svieti cieľ útoku pred zásahom
     [SerializeField] private float delayBetweenAttacks = 0.4f;
     [SerializeField] private float lavaPreviewTime = 0.4f; // Ako dlho svieti cieľ lávového zásahu
+
+    [Header("Názov útoku nepriateľa (text v Canvase)")]
+    [Tooltip("Text, do ktorého sa vypíše názov útoku nepriateľa (vzhľad a pozícia sa nastavujú v Unity)")]
+    [SerializeField] private TMP_Text enemyAttackLabel;
+    [Tooltip("Ikonka pri názve útoku - ukazuje, či je útok mierený alebo náhodný")]
+    [SerializeField] private Image enemyAttackTargetingIcon;
+    [Tooltip("Ikonka pre mierený útok (BestHit)")]
+    [SerializeField] private Sprite targetedAttackIcon;
+    [Tooltip("Ikonka pre náhodný útok (Random)")]
+    [SerializeField] private Sprite randomAttackIcon;
 
     [Header("Udalosti (napr. pre UI obrazovky)")]
     public UnityEvent onPlayerTurnStart;
@@ -118,6 +129,9 @@ public class TurnManager : MonoBehaviour
 
     private void Awake()
     {
+        // Názov útoku nepriateľa sa zobrazí až počas jeho útoku
+        HideEnemyAttackLabel();
+
         // Ak playerGrid nie je priradený alebo je vo vypnutom objekte, nájdeme aktívny hráčov grid v scéne
         if (playerGrid == null || !playerGrid.gameObject.activeInHierarchy)
         {
@@ -513,6 +527,27 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    // Názov a ikonka sú v Canvase - skript iba vpíše text a vymení obrázok
+    private void ShowEnemyAttackLabel(EnemyAttack attack)
+    {
+        if (enemyAttackLabel != null)
+        {
+            enemyAttackLabel.gameObject.SetActive(true);
+            enemyAttackLabel.text = attack.pattern.name;
+        }
+        if (enemyAttackTargetingIcon != null)
+        {
+            Sprite icon = attack.targeting == EnemyTargeting.BestHit ? targetedAttackIcon : randomAttackIcon;
+            enemyAttackTargetingIcon.sprite = icon;
+            enemyAttackTargetingIcon.enabled = icon != null;
+        }
+    }
+
+    private void HideEnemyAttackLabel()
+    {
+        if (enemyAttackLabel != null) enemyAttackLabel.gameObject.SetActive(false);
+    }
+
     private IEnumerator EnemyTurnRoutine()
     {
         State = TurnState.EnemyTurn;
@@ -536,6 +571,7 @@ public class TurnManager : MonoBehaviour
 
             // Názov a tvar útoku sa ukáže v stĺpci vedľa zbraní (pod náhľadom zbrane)
             if (shopUI != null) shopUI.ShowEnemyAttackPreview(attack);
+            ShowEnemyAttackLabel(attack);
 
             playerGrid.ShowEnemyAttackPreview(target, attack.pattern);
             yield return new WaitForSeconds(attackPreviewTime);
@@ -548,6 +584,7 @@ public class TurnManager : MonoBehaviour
             enemyGrid.SetAttackingEnemy(-1);
             RefreshUpperPartEnemies(-1);
             if (shopUI != null) shopUI.HideEnemyAttackPreview();
+            HideEnemyAttackLabel();
 
             if (CheckCombatEnd()) yield break;
             yield return new WaitForSeconds(delayBetweenAttacks);

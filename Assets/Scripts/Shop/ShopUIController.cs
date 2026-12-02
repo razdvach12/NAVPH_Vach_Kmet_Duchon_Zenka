@@ -356,16 +356,8 @@ public class ShopUIController : MonoBehaviour
     [Header("Náhľad útoku nepriateľa (v štvorci EnemyWeaponBg pod náhľadom zbrane)")]
     [Tooltip("Horný okraj náhľadu útoku je zarovnaný s horným okrajom tohto slotu zbraní (fallback ak chýba EnemyWeaponBg)")]
     [SerializeField] private int enemyAttackPreviewSlotIndex = 2;
-    [SerializeField] private float enemyAttackLabelOffset = 0.4f; // Fallback vzdialenosť názvu útoku nad gridom
-    [Tooltip("Vzdialenosť názvu útoku pod spodným okrajom štvorca EnemyWeaponBg")]
-    [SerializeField] private float enemyAttackLabelBelowOffset = 0.08f;
-    [Tooltip("Farba textu názvu útoku nepriateľa pod štvorcom")]
-    [SerializeField] private Color enemyAttackLabelColor = Color.white;
-    [Tooltip("Font názvu útoku (prázdne = predvolený TextMeshPro font)")]
-    [SerializeField] private TMP_FontAsset enemyAttackLabelFont;
 
     private GridManager enemyAttackPreviewGrid;
-    private TextMeshPro enemyAttackLabel;
 
     // Najvyšší slot zbraní (podľa Y) - podľa neho sa zarovnáva náhľad zbrane
     private Transform GetTopWeaponSlot()
@@ -416,33 +408,12 @@ public class ShopUIController : MonoBehaviour
             enemyAttackPreviewGrid.SetShowMaxHpOutline(false);
         }
 
-        if (enemyAttackLabel == null)
-        {
-            var labelGo = new GameObject("EnemyAttackLabel");
-            enemyAttackLabel = labelGo.AddComponent<TextMeshPro>();
-            if (enemyAttackLabelFont != null) enemyAttackLabel.font = enemyAttackLabelFont;
-            enemyAttackLabel.alignment = TextAlignmentOptions.Top;
-            enemyAttackLabel.fontSize = 3.2f;
-            enemyAttackLabel.color = enemyAttackLabelColor;
-            enemyAttackLabel.sortingOrder = 100;
-            enemyAttackLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
-            enemyAttackLabel.rectTransform.sizeDelta = new Vector2(2.4f, 1f);
-        }
-
         enemyAttackPreviewGrid.gameObject.SetActive(true);
         enemyAttackPreviewGrid.GenerateSingleGrid(attack.pattern);
 
-        enemyAttackLabel.gameObject.SetActive(true);
-        enemyAttackLabel.color = enemyAttackLabelColor;
-        enemyAttackLabel.text = attack.pattern.name;
-
         if (enemyWeaponBox != null)
         {
-            Bounds boxBounds = enemyWeaponBox.bounds;
-            enemyAttackPreviewGrid.FitInsideBounds(boxBounds, previewGridMaxScale, previewBoxInnerFillRatio);
-
-            Vector3 labelPos = new Vector3(boxBounds.center.x, boxBounds.min.y - enemyAttackLabelBelowOffset, 0f);
-            enemyAttackLabel.transform.position = labelPos;
+            enemyAttackPreviewGrid.FitInsideBounds(enemyWeaponBox.bounds, previewGridMaxScale, previewBoxInnerFillRatio);
         }
         else if (anchor != null)
         {
@@ -451,17 +422,12 @@ public class ShopUIController : MonoBehaviour
             if (anyWeaponBtn != null) tooltipOffset = anyWeaponBtn.tooltipOffset;
 
             WeaponButtonUI.PlaceGridTopAt(enemyAttackPreviewGrid, WeaponButtonUI.GetTopEdgeWorld(anchor) + tooltipOffset);
-
-            Vector3 labelPos = enemyAttackPreviewGrid.GetTopCenterWorld(enemyAttackLabelOffset);
-            labelPos.z = 0f;
-            enemyAttackLabel.transform.position = labelPos;
         }
     }
 
     public void HideEnemyAttackPreview()
     {
         if (enemyAttackPreviewGrid != null) enemyAttackPreviewGrid.gameObject.SetActive(false);
-        if (enemyAttackLabel != null) enemyAttackLabel.gameObject.SetActive(false);
     }
 
     public void UpdateEnemyPortraits(int attackingEnemyIndex = -1)
