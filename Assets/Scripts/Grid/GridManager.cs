@@ -1324,21 +1324,37 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    private bool? forceWeaponVisual;
+
+    public void SetForceWeaponVisual(bool? forceWeapon)
+    {
+        forceWeaponVisual = forceWeapon;
+    }
+
     private GameObject GetVariantPrefab(BlockElement element)
     {
-        bool isWeapon = gameObject.name == "WeaponGrid"
-            || (singlePreset != null && singlePreset.actionType == CellSetup.Gridtype.Weapon);
+        bool isWeapon = forceWeaponVisual.HasValue
+            ? forceWeaponVisual.Value
+            : (gameObject.name == "WeaponGrid"
+                || (singlePreset != null && singlePreset.actionType == CellSetup.Gridtype.Weapon));
 
         if (isWeapon)
         {
 #if UNITY_EDITOR
             if (weaponHpPrefab == null)
             {
-                weaponHpPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Grid/Hp/SlotWeapon.prefab");
+                weaponHpPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Grid/SlotWeapon.prefab");
             }
 #endif
             if (weaponHpPrefab != null) return weaponHpPrefab;
         }
+
+#if UNITY_EDITOR
+        if (element == BlockElement.Basic && basicHpPrefab == null)
+        {
+            basicHpPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Grid/Hp/SlotBasic.prefab");
+        }
+#endif
 
         return element switch
         {

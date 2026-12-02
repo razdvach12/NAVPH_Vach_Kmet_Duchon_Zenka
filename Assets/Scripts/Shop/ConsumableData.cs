@@ -17,6 +17,10 @@ public class ConsumableData : ItemData
     public ConsumableEffect consumableEffect;
     public GridPreset[] consumableShapes; // Tvary zásahu - len pre DamageEnemy a HealPlayer, pri použití sa vyberie náhodný
 
+    // Pri kúpe potionu s pevne vybraným tvarom v shope odkazuje na originálny asset (pre štatistiky runu)
+    [HideInInspector]
+    public ConsumableData sourceAsset;
+
     // Náhodne vyberie jeden z tvarov (null, ak žiadny nie je nastavený)
     public GridPreset GetRandomShape()
     {
