@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IceElementInfo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Ice HP
-  description: Can dodge incoming hits (30% / 50% / 70% chance with 1 / 2 / 3 layers).
+  description: Can dodge incoming hits (20% / 35% / 50% chance with 1 / 2 / 3 layers).
   icon: {fileID: 0}
   price: 0
   priceIncreasePerPurchase: 0
