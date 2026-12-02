@@ -16,11 +16,21 @@ MonoBehaviour:
   description: Blasts a 2x2 area of the enemy grid for 3 damage per cell. Costs 1 stamina.
   icon: {fileID: 1589276796324118985, guid: f0aa2f33ae807e540b3bcdc624991557, type: 3}
   price: 20
+  priceIncreasePerPurchase: 0
   itemType: 1
   elementType: 0
   staminaCost: 1
   effectValue: 0
-  weaponGridPreset: {fileID: 0}
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  weaponGridPreset: {fileID: 11400000, guid: 267688351aae8a747a6a2206465578d0, type: 2}
   consumableEffect: 1
   consumableShapes:
   - {fileID: 11400000, guid: 267688351aae8a747a6a2206465578d0, type: 2}
+  sourceAsset: {fileID: 0}

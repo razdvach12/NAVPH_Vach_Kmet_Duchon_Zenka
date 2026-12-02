@@ -271,7 +271,7 @@ public class PlayerStats : MonoBehaviour
         if (consumable == null || consumables.Count >= maxConsumables) return false;
 
         consumables.Add(consumable);
-        uniquePotions.Add(consumable);
+        uniquePotions.Add(consumable.sourceAsset != null ? consumable.sourceAsset : consumable);
         OnConsumablesChanged?.Invoke();
         return true;
     }
