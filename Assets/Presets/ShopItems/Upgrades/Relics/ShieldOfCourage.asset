@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShieldOfCourage
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Shield Of Courage
-  description: 
+  description: Each turn one random living cell is protected for the whole round (needs 4+ living cells).
   icon: {fileID: 7791787286073988930, guid: 76a8dfdf08c6a3f4e8bb737782a7c18f, type: 3}
   price: 120
   priceIncreasePerPurchase: 0

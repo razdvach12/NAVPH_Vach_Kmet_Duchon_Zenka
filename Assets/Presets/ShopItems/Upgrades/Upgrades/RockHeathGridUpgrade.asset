@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RockHeathGridUpgrade
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Rock HP Grid
-  description: 
+  description: Turn one of your Max HP cells into Rock. Rock cells have a 50% chance to gain +1 layer every round (up to 3).
   icon: {fileID: -7226573138506784439, guid: b121c32a533b5d54ba963ccbff194492, type: 3}
   price: 50
   itemType: 3

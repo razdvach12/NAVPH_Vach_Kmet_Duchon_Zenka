@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: WeaponGridUpgrade
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Weapon size
-  description: 
+  description: Add a new 1 damage cell to one of your weapons, or +1 damage to an existing cell (up to 3).
   icon: {fileID: -4313814439551300985, guid: 7c88cc2b20de5d04682e96efd660f72f, type: 3}
   price: 80
   priceIncreasePerPurchase: 20

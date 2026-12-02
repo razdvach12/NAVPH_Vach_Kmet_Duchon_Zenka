@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SmokeBomb
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemName: Smoke Bomb
-  description: 
+  description: Escape from the current fight without a reward. Lost HP stays lost. Costs 1 stamina.
   icon: {fileID: -6449965642854024004, guid: be47f31fee42c0e479c82a405f7d1c62, type: 3}
   price: 50
   itemType: 1

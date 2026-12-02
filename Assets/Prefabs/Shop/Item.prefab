@@ -768,37 +768,18 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 646379427275082229, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1099103339047533425, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6819602572529778929}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
---- !u!1 &2268498831189058872 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1099103339047533425, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
-  m_PrefabInstance: {fileID: 1169703364023688777}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &6819602572529778929
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2268498831189058872}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 657a90b0d5be1044a92c80c334a9b159, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IgnoringAlphaPixels
 --- !u!114 &6912240178105399360 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5752973396741826057, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
   m_PrefabInstance: {fileID: 1169703364023688777}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2268498831189058872}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
@@ -1163,6 +1144,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4290516792842977152}
     m_Modifications:
+    - target: {fileID: 2330694057043195123, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+      propertyPath: m_Resource
+      value: 
+      objectReference: {fileID: 8300000, guid: 78de27a23504f1c4b85be75511f44006, type: 3}
     - target: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
       propertyPath: m_Name
       value: BuyButton2
@@ -1335,9 +1320,26 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8250093302366855414}
+        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!224 &3640580749949936987 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6963551457470558558, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+  m_PrefabInstance: {fileID: 5919543832848602117}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &8250093302366855414 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 2330694057043195123, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
   m_PrefabInstance: {fileID: 5919543832848602117}
   m_PrefabAsset: {fileID: 0}

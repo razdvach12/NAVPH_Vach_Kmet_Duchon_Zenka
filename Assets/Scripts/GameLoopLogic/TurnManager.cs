@@ -62,11 +62,34 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private float staminaPulseSpeed = 7f;
     [Tooltip("Minimálna hodnota alfy pri pulzovaní staminy")]
     [SerializeField] private float staminaMinPulseAlpha = 0.2f;
+    [Tooltip("Farba zvyšnej staminy, keď hráč už nemá dosť staminy na žiadnu zbraň")]
+    [SerializeField] private Color staminaUnusableColor = new Color(1f, 0.25f, 0.25f, 1f);
 
     // Cena zbrane, nad ktorou je myš (0 = nič sa nezobrazuje)
     private int previewStaminaCost;
     private float staminaPulseStartTime;
     private readonly List<SpriteRenderer[]> activeStaminaSlotRenderers = new List<SpriteRenderer[]>();
+    // Pôvodné farby políčok staminy (aby sa po zčervenaní dali vrátiť)
+    private readonly Dictionary<SpriteRenderer, Color> staminaOriginalColors = new Dictionary<SpriteRenderer, Color>();
+
+    // True, ak je ťah hráča, ešte mu ostala stamina, ale nestačí na žiadnu jeho zbraň
+    public bool NoWeaponAffordable
+    {
+        get
+        {
+            if (!CanPlayerAct || currentStamina <= 0) return false;
+            if (PlayerStats.Instance == null || PlayerStats.Instance.unlockedWeapons == null) return false;
+
+            bool hasAnyWeapon = false;
+            foreach (GridPreset weapon in PlayerStats.Instance.unlockedWeapons)
+            {
+                if (weapon == null) continue;
+                hasAnyWeapon = true;
+                if (currentStamina >= GetStaminaCost(weapon)) return false;
+            }
+            return hasAnyWeapon;
+        }
+    }
 
     // Mystický prášok - najbližší útok zbraňou je zadarmo (platí, kým sa nevyužije)
     private bool nextAttackFree;
@@ -113,8 +136,7 @@ public class TurnManager : MonoBehaviour
 
         if (stats != null)
         {
-            maxStamina = stats.maxStamina;
-            if (stats.HasRelic(RelicEffect.FastFeather)) maxStamina += 2;
+            maxStamina = stats.GetEffectiveMaxStamina();
         }
         currentStamina = maxStamina;
         UpdateStaminaUI();
@@ -256,11 +278,10 @@ public class TurnManager : MonoBehaviour
     {
         State = TurnState.PlayerTurn;
 
-        // Maximálna stamina patrí hráčovi - ak existuje PlayerStats, berieme ju odtiaľ
+        // Maximálna stamina patrí hráčovi - ak existuje PlayerStats, berieme ju odtiaľ (vrátane bonusov z relikvií)
         if (PlayerStats.Instance != null)
         {
-            maxStamina = PlayerStats.Instance.maxStamina;
-            if (PlayerStats.Instance.HasRelic(RelicEffect.FastFeather)) maxStamina += 2;
+            maxStamina = PlayerStats.Instance.GetEffectiveMaxStamina();
         }
         currentStamina = maxStamina;
         UpdateStaminaUI();
@@ -337,6 +358,7 @@ public class TurnManager : MonoBehaviour
     private void CacheStaminaSlotRenderers()
     {
         activeStaminaSlotRenderers.Clear();
+        staminaOriginalColors.Clear(); // políčka sa vytvorili nanovo
         if (staminaContainer == null) return;
 
         for (int i = 0; i < staminaContainer.childCount; i++)
@@ -463,6 +485,9 @@ public class TurnManager : MonoBehaviour
             pulseAlpha = Mathf.Lerp(staminaMinPulseAlpha, 1f, t);
         }
 
+        // Zvyšná stamina, za ktorú sa už nedá použiť žiadna zbraň, sa zafarbí na červeno
+        bool unusable = NoWeaponAffordable;
+
         for (int i = 0; i < filledCount; i++)
         {
             float targetAlpha = i >= pulseStartIndex ? pulseAlpha : 1f;
@@ -474,12 +499,16 @@ public class TurnManager : MonoBehaviour
                 SpriteRenderer sr = renderers[r];
                 if (sr == null) continue;
 
-                Color c = sr.color;
-                if (!Mathf.Approximately(c.a, targetAlpha))
+                if (!staminaOriginalColors.TryGetValue(sr, out Color original))
                 {
-                    c.a = targetAlpha;
-                    sr.color = c;
+                    original = sr.color;
+                    original.a = 1f;
+                    staminaOriginalColors[sr] = original;
                 }
+
+                Color c = unusable ? staminaUnusableColor * original : original;
+                c.a = targetAlpha;
+                if (sr.color != c) sr.color = c;
             }
         }
     }
@@ -488,6 +517,7 @@ public class TurnManager : MonoBehaviour
     {
         State = TurnState.EnemyTurn;
         HideStaminaCost();
+        ApplyStaminaPulseAlpha(); // počas ťahu nepriateľov stamina nie je červená
 
         for (int i = 0; i < enemyGrid.Enemies.Count; i++)
         {
@@ -599,6 +629,7 @@ public class TurnManager : MonoBehaviour
 
         if (PlayerStats.Instance != null)
         {
+            pendingGoldReward = PlayerStats.Instance.CalculateGoldReward(pendingGoldReward);
             PlayerStats.Instance.encountersDefeated++;
             PlayerStats.Instance.AddMoney(pendingGoldReward);
         }

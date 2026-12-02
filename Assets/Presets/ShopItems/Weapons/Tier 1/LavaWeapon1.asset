@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LavaWeapon1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Obsidian Sword
-  description: 
+  description: Hits 7 cells for 11 total damage. Costs 3 stamina.
   icon: {fileID: 1603154981907671658, guid: 092d170f9ec45484990e2104cc4860cf, type: 3}
   price: 180
   itemType: 0

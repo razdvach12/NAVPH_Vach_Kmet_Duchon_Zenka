@@ -23,6 +23,9 @@ public class CharacterSelectionManager : MonoBehaviour
 
     private void Start()
     {
+        // Výber postavy = začiatok novej hry, stará mapa (ak nejaká ostala) sa zahodí
+        MapRunState.Clear();
+
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.PlayMusic("CharacterSelBackground");
@@ -181,14 +184,17 @@ public class CharacterSelectionManager : MonoBehaviour
             return;
         }
 
+        // Mapa už bola vygenerovaná týmto klikom (dvojklik počas loadingu) - negenerujeme ju znova
+        if (MapRunState.HasActiveMap && LoadingScene.IsBusy) return;
+
         PlayerStats.EnsureInstance().InitializeCharacter(selectedCharacter);
 
-        if (LoadingScene.IsBusy) return; // Dvojklik počas loadingu by vygeneroval mapu znova
-
-        // Nová hra = nová mapa, ostane rovnaká až do konca hry
+        // Nová hra = nová mapa, ostane rovnaká až do konca hry.
+        // Generuje sa aj keď loading už beží (napr. ak tlačidlo volá v OnClick aj SwitchToScene pred týmto) -
+        // mapová scéna si mapu prečíta až po načítaní, takže stihne byť pripravená.
         MapRunState.StartNewRun(mapPreset);
 
-        LoadingScene.Load(SceneIds.Map);
+        LoadingScene.Load(SceneIds.Map); // ak loading už beží, toto volanie sa ignoruje
     }
 
     public void OnClickBackToMenuButton()

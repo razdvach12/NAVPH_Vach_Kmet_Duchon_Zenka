@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RockWeapon1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Pickaxe
-  description: 
+  description: Hits 9 cells for 9 total damage. Costs 3 stamina.
   icon: {fileID: -8619734295186668327, guid: dd9aa949783dc714897c31b002e6ef02, type: 3}
   price: 140
   itemType: 0
