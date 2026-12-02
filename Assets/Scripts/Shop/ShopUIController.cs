@@ -296,10 +296,11 @@ public class ShopUIController : MonoBehaviour
         return -1;
     }
 
-    private static readonly Color WeaponSlotChoiceColor = new Color(0.55f, 1f, 0.55f, 1f);
-    private static readonly Color WeaponSlotSelectedColor = new Color(1f, 0.9f, 0.3f, 1f);
+    // WeaponButtonUI, ktoré boli vypnuté (Shop / Chest) a zapli sa iba kvôli rozsvieteniu pri upgrade
+    private readonly HashSet<WeaponButtonUI> enabledForUpgradeHighlight = new HashSet<WeaponButtonUI>();
 
-    // Zvýrazní sloty zbraní, z ktorých sa dá vybrať (selectedIndex = práve vybraná zbraň, -1 = žiadna; highlight false = vráti pôvodné farby)
+    // Rozsvieti zbrane pri výbere na upgrade - rovnako ako pri výbere zbrane na použitie
+    // (selectedIndex = práve vybraná zbraň, -1 = ešte nevybral -> svietia všetky; highlight false = zhasne všetko)
     public void SetWeaponSlotsHighlight(bool highlight, int selectedIndex = -1)
     {
         if (weaponSlots == null) return;
@@ -309,12 +310,27 @@ public class ShopUIController : MonoBehaviour
         {
             if (weaponSlots[i] == null) continue;
 
-            Transform itemSlotTr = weaponSlots[i].transform.Find("ItemSlot");
-            Image slotImage = itemSlotTr != null ? itemSlotTr.GetComponent<Image>() : weaponSlots[i].GetComponentInChildren<Image>();
-            if (slotImage == null) continue;
+            bool lit = highlight && i < weaponCount && (selectedIndex < 0 || i == selectedIndex);
+            WeaponButtonUI weaponBtn = weaponSlots[i].GetComponent<WeaponButtonUI>();
 
-            if (!highlight || i >= weaponCount) slotImage.color = Color.white;
-            else slotImage.color = i == selectedIndex ? WeaponSlotSelectedColor : WeaponSlotChoiceColor;
+            if (lit)
+            {
+                if (weaponBtn == null) weaponBtn = weaponSlots[i].AddComponent<WeaponButtonUI>();
+                if (!weaponBtn.enabled)
+                {
+                    // Mimo súboja je WeaponButtonUI vypnutý - zapneme ho iba na rozsvietenie
+                    // (bez zbrane a targeting controllera nerobí nič iné; kliky počas upgradu ignoruje)
+                    weaponBtn.enabled = true;
+                    enabledForUpgradeHighlight.Add(weaponBtn);
+                }
+                if (weaponBtn.outlineMaterial == null) weaponBtn.outlineMaterial = weaponOutlineMaterial;
+                weaponBtn.upgradeHighlight = true;
+            }
+            else if (weaponBtn != null)
+            {
+                weaponBtn.upgradeHighlight = false;
+                if (enabledForUpgradeHighlight.Remove(weaponBtn)) weaponBtn.enabled = false;
+            }
         }
     }
 

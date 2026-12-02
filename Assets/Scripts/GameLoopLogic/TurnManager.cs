@@ -527,9 +527,30 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    // True, keď AttackText práve ukazuje damage hráčovej zbrane (nie názov útoku nepriateľa)
+    private bool showingPlayerDamage;
+
+    // Počas ťahu hráča: AttackText ukáže, koľko HP zbraň nepriateľovi uberie (bez ikonky)
+    public void ShowPlayerDamagePreview(int damage)
+    {
+        if (enemyAttackLabel == null) return;
+        showingPlayerDamage = true;
+        enemyAttackLabel.gameObject.SetActive(true);
+        enemyAttackLabel.text = damage.ToString();
+        if (enemyAttackTargetingIcon != null) enemyAttackTargetingIcon.enabled = false;
+    }
+
+    public void HidePlayerDamagePreview()
+    {
+        // Neskryjeme názov útoku nepriateľa, ak ho práve ukazuje
+        if (!showingPlayerDamage) return;
+        HideEnemyAttackLabel();
+    }
+
     // Názov a ikonka sú v Canvase - skript iba vpíše text a vymení obrázok
     private void ShowEnemyAttackLabel(EnemyAttack attack)
     {
+        showingPlayerDamage = false;
         if (enemyAttackLabel != null)
         {
             enemyAttackLabel.gameObject.SetActive(true);
@@ -545,6 +566,7 @@ public class TurnManager : MonoBehaviour
 
     private void HideEnemyAttackLabel()
     {
+        showingPlayerDamage = false;
         if (enemyAttackLabel != null) enemyAttackLabel.gameObject.SetActive(false);
     }
 

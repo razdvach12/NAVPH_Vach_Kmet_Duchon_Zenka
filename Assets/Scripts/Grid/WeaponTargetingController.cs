@@ -69,8 +69,19 @@ public class WeaponTargetingController : MonoBehaviour
     // Náhľad podľa toho, či je vybraná zbraň alebo potion
     private void ShowPreview(GridSlot slot)
     {
-        if (IsHealSelected) slot.parentGrid.ShowPotionPreview(slot, selectedWeapon);
-        else slot.parentGrid.ShowWeaponPreview(slot, selectedWeapon);
+        if (IsHealSelected)
+        {
+            slot.parentGrid.ShowPotionPreview(slot, selectedWeapon);
+            return;
+        }
+
+        slot.parentGrid.ShowWeaponPreview(slot, selectedWeapon);
+
+        // Nad gridom nepriateľa ukáže AttackText, koľko HP útok uberie
+        if (turnManager != null && !slot.parentGrid.isPlayerGrid)
+        {
+            turnManager.ShowPlayerDamagePreview(slot.parentGrid.GetWeaponDamagePreview(slot, selectedWeapon));
+        }
     }
 
     // Otočí vybranú zbraň o 90° v smere hodinových ručičiek a prekreslí náhľad
@@ -142,6 +153,7 @@ public class WeaponTargetingController : MonoBehaviour
                 {
                     if (MusicManager.Instance != null) MusicManager.Instance.PlaySound(IsHealSelected ? "Gulp" : "Boom");
 
+                    if (turnManager != null) turnManager.HidePlayerDamagePreview();
                     ConsumableButtonUI used = pendingConsumable;
                     int cost = used.consumable != null ? used.consumable.staminaCost : 0;
                     selectedWeapon = null;
@@ -164,6 +176,7 @@ public class WeaponTargetingController : MonoBehaviour
             if (attackSuccess)
             {
                 if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
+                if (turnManager != null) turnManager.HidePlayerDamagePreview();
 
                 GridPreset usedWeapon = selectedWeapon;
                 selectedWeapon = null;
@@ -180,5 +193,6 @@ public class WeaponTargetingController : MonoBehaviour
         {
             lastHoveredSlot.parentGrid.ClearPreview();
         }
+        if (turnManager != null) turnManager.HidePlayerDamagePreview();
     }
 }
