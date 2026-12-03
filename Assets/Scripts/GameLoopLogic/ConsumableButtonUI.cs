@@ -36,7 +36,11 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
     {
         Sprite icon = consumable != null ? consumable.icon : null;
         if (spriteRenderer != null) spriteRenderer.sprite = icon;
-        if (uiImage != null && icon != null) uiImage.sprite = icon;
+        if (uiImage != null && icon != null)
+        {
+            uiImage.sprite = icon;
+            uiImage.preserveAspect = true; // Ikona sa neroztiahne podľa tvaru slotu
+        }
     }
 
     // Pre UI objekty v Canvase (napr. PotionSlot v PlayerSection)
