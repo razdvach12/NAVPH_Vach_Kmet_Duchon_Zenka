@@ -837,6 +837,7 @@ public class ShopUIController : MonoBehaviour
                 if (slotImage != null && potion != null && potion.icon != null)
                 {
                     slotImage.sprite = potion.icon;
+                    slotImage.preserveAspect = true; // Zachová pomer strán ikony (nie roztiahnutá podľa slotu)
                     slotImage.raycastTarget = true;
                 }
 
@@ -937,7 +938,8 @@ public class ShopUIController : MonoBehaviour
                     slotImage.raycastTarget = true;
                     if (relic != null && relic.icon != null)
                     {
-                        slotImage.sprite = relic.icon;       
+                        slotImage.sprite = relic.icon;
+                        slotImage.preserveAspect = true;
                     }
                 }
 
