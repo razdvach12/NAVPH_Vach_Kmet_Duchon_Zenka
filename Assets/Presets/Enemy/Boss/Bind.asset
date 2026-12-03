@@ -10,29 +10,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7194fc99f2d95ee41b98d3ab8505c32b, type: 3}
-  m_Name: Ram
+  m_Name: Bind
   m_EditorClassIdentifier: Assembly-CSharp::GridPreset
-  width: 3
+  width: 4
   height: 3
   weaponIcon: {fileID: 0}
   actionType: 1
   staminaCost: 1
   cells:
+  - element: 0
+    thickness: 1
+  - element: 1
+    thickness: 1
+  - element: 1
+    thickness: 1
+  - element: 0
+    thickness: 2
+  - element: 1
+    thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 1
+    thickness: 2
   - element: 1
     thickness: 1
   - element: 0
     thickness: 1
   - element: 1
     thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 3
-  - element: 0
-    thickness: 1
   - element: 1
     thickness: 1
   - element: 0
-    thickness: 1
-  - element: 1
     thickness: 1
