@@ -5654,6 +5654,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9092e2082023aba40a25eef52be9658f, type: 2}
   - {fileID: 11400000, guid: e4eb80694f169474db985f2b1a5b73e2, type: 2}
   - {fileID: 11400000, guid: 0c4a3abf9e87ca943a04eef8150a4c73, type: 2}
+  - {fileID: 11400000, guid: fcaddc0f1d1d41ab820cfe6ce381a503, type: 2}
   allUpgradeItems:
   - {fileID: 11400000, guid: ea11e7f554b88264d86dc76b8b5ccb04, type: 2}
   - {fileID: 11400000, guid: aec65acdfca0e894ea313c418b704dc2, type: 2}

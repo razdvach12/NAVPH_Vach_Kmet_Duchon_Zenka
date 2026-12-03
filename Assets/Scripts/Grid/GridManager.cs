@@ -693,6 +693,39 @@ public class GridManager : MonoBehaviour
         return healedAny;
     }
 
+    // Vylieči percento z celkového Max HP po jednom HP do náhodných poškodených políčok (napr. relikvia Časa).
+    // Nikdy nepresiahne maximum - pri 85 % HP a liečení 20 % bude hráč na plnom HP. Vráti, koľko HP vyliečil.
+    public int HealPercentOfMaxHpRandomly(float percent)
+    {
+        if (!isPlayerGrid || slots == null || percent <= 0f) return 0;
+
+        int totalMaxHp = 0;
+        foreach (var slot in slots)
+        {
+            if (slot != null && slot.IsUnlockedMaxHp) totalMaxHp += slot.currentBlock.maxThickness;
+        }
+
+        int toHeal = Mathf.CeilToInt(totalMaxHp * percent);
+        int healed = 0;
+
+        var damaged = new List<GridSlot>();
+        while (healed < toHeal)
+        {
+            damaged.Clear();
+            foreach (var slot in slots)
+            {
+                if (slot != null && slot.CanBeHealed) damaged.Add(slot);
+            }
+            if (damaged.Count == 0) break; // Hráč je už na plnom HP
+
+            damaged[Random.Range(0, damaged.Count)].currentBlock.Heal(1);
+            healed++;
+        }
+
+        if (healed > 0) SavePlayerHpToStats();
+        return healed;
+    }
+
     // Doplní všetky odomknuté Max HP políčka v gride hráča na ich vlastné maximum (maxThickness, nie vždy 3)
     public void HealAllToMax()
     {

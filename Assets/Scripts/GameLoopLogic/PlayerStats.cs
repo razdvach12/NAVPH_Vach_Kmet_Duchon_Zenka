@@ -199,6 +199,8 @@ public class PlayerStats : MonoBehaviour
         }
         else if (item.itemType == ItemType.Relic)
         {
+            // Každú relikviu môže mať hráč najviac raz
+            if (HasRelicItem(item)) return;
             relics.Add(item);
             uniqueRelics.Add(item);
             OnRelicsChanged?.Invoke();
@@ -222,6 +224,35 @@ public class PlayerStats : MonoBehaviour
 
     public bool HasRelic(RelicEffect effect) => GetRelic(effect) != null;
 
+    // Či hráč už vlastní túto konkrétnu relikviu (každý druh relikvie sa dá mať len raz)
+    public bool HasRelicItem(ItemData relic)
+    {
+        if (relic == null) return false;
+        return relics.Exists(r => IsSameRelic(r, relic));
+    }
+
+    // Rovnaký asset, alebo rovnaká ikona (relikvie z truhlice vytvorené za behu sú nové inštancie)
+    public static bool IsSameRelic(ItemData a, ItemData b)
+    {
+        if (a == null || b == null) return false;
+        if (a == b) return true;
+        return a.icon != null && a.icon == b.icon;
+    }
+
+    // Zoznam relikvií bez tých, ktoré už hráč má (pre ponuku v obchode / truhlici)
+    public static List<ItemData> WithoutOwnedRelics(List<ItemData> source)
+    {
+        var result = new List<ItemData>();
+        if (source == null) return result;
+        foreach (ItemData item in source)
+        {
+            if (item == null) continue;
+            if (item.itemType == ItemType.Relic && Instance != null && Instance.HasRelicItem(item)) continue;
+            result.Add(item);
+        }
+        return result;
+    }
+
     // --- MODULÁRNE MODIFIKÁTORY Z RELIKVIÍ (sčítavajú sa cez všetky vlastnené relikvie) ---
 
     // Maximálna stamina vrátane pasívnych bonusov z relikvií
@@ -235,14 +266,24 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, total);
     }
 
-    // Trvalé zvýšenie max staminy (napr. Stamina upgrade v obchode)
-    public void AddMaxStamina(int amount)
-    {
-        if (amount == 0) return;
-        maxStamina += amount;
-        OnStaminaChanged?.Invoke();
     }
 
+        return Mathf.Clamp01(total);
+        }
+            if (relic != null) total += relic.GetHealAfterEncounter();
+        {
+        foreach (ItemData relic in relics)
+        float total = 0f;
+    {
+    public float GetHealAfterEncounter()
+
+    }
+        OnStaminaChanged?.Invoke();
+        maxStamina += amount;
+        if (amount == 0) return;
+    {
+    public void AddMaxStamina(int amount)
+    // Trvalé zvýšenie max staminy (napr. Stamina upgrade v obchode)
     // Celková zľava v obchode pre daný typ predmetu (stackuje sa, napr. 30 % + 50 % = 80 %, max 90 %)
     public float GetShopDiscount(ItemType itemType)
     {

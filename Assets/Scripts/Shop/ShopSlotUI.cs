@@ -550,7 +550,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
         if (stats != null)
         {
-            // --- KONTROLA LIMITOV (Zbrane, Potiony, Relikvie - max 4) ---
+            // --- KONTROLA LIMITOV (Zbrane, Potiony - max 4; Relikvie - každá len raz) ---
             if (assignedItem.itemType == ItemType.Weapon && stats.unlockedWeapons.Count >= 4)
             {
                 Debug.Log("Máš plný arzenál! Nemôžeš niesť viac ako 4 zbrane.");
@@ -563,9 +563,10 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 return;
             }
 
-            if (assignedItem.itemType == ItemType.Relic && stats.relics.Count >= 4)
+            // Relikvie: bez limitu počtu, ale každý druh len raz
+            if (assignedItem.itemType == ItemType.Relic && stats.HasRelicItem(assignedItem))
             {
-                Debug.Log("Máš plný počet relikvií! Nemôžeš ich niesť viac ako 4.");
+                Debug.Log($"Relikviu {assignedItem.itemName} už máš! Každú relikviu môžeš mať len raz.");
                 return;
             }
             // ------------------------------------------------

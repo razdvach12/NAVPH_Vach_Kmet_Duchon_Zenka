@@ -185,7 +185,8 @@ public class ChestRewardManager : MonoBehaviour
             }
         }
 
-        return pool;
+        // Relikvie, ktoré hráč už má, sa v truhlici neponúkajú (každú môže mať len raz)
+        return PlayerStats.WithoutOwnedRelics(pool);
     }
 
     private static string FormatRelicName(string rawName)

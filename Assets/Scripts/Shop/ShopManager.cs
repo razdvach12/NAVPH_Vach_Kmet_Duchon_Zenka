@@ -193,7 +193,7 @@ public class ShopManager : MonoBehaviour
     {
         FillSlotsRandomly(allWeaponItems, weaponSlots);
         FillSlotsRandomly(allConsumableItems, consumableSlots);
-        FillSlotsRandomly(allRelicItems, relicSlots);
+        FillSlotsRandomly(PlayerStats.WithoutOwnedRelics(allRelicItems), relicSlots);
         FillSlotsRandomly(allUpgradeItems, upgradeSlots);
 
         wasWeaponsEmpty = IsSectionEmpty(weaponSlots);
@@ -253,7 +253,7 @@ public class ShopManager : MonoBehaviour
                 wasConsumablesEmpty = IsSectionEmpty(consumableSlots);
                 break;
             case ShopSection.Relics:
-                RerollSlots(allRelicItems, relicSlots);
+                RerollSlots(PlayerStats.WithoutOwnedRelics(allRelicItems), relicSlots);
                 wasRelicsEmpty = IsSectionEmpty(relicSlots);
                 break;
             case ShopSection.Upgrades:
