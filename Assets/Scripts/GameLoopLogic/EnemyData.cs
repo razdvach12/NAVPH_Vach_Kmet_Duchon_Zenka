@@ -12,6 +12,9 @@ public class EnemyAttack
 {
     public GridPreset pattern;
     public EnemyTargeting targeting = EnemyTargeting.Random;
+    [Tooltip("Koľkokrát za sebou útok zasiahne (každý zásah si cieľ vyberá znova)")]
+    [Min(1)]
+    public int hitCount = 1;
 }
 
 [CreateAssetMenu(fileName = "NewEnemy", menuName = "Combat/Enemy Data")]

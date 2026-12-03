@@ -584,32 +584,37 @@ public class TurnManager : MonoBehaviour
             EnemyAttack attack = enemy.GetRandomAttack();
             if (attack == null || attack.pattern == null) continue;
 
-            GridSlot target = playerGrid.FindEnemyAttackTarget(attack.pattern, attack.targeting);
-            if (target == null) continue;
+            // Útok môže zasiahnuť viackrát - každý zásah si cieľ vyberá znova podľa aktuálneho stavu gridu
+            int hits = Mathf.Max(1, attack.hitCount);
+            for (int hit = 0; hit < hits; hit++)
+            {
+                GridSlot target = playerGrid.FindEnemyAttackTarget(attack.pattern, attack.targeting);
+                if (target == null) break;
 
-            // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP a červenou guličkou nad portrétom
-            enemyGrid.SetAttackingEnemy(i);
-            RefreshUpperPartEnemies(i);
+                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP a červenou guličkou nad portrétom
+                enemyGrid.SetAttackingEnemy(i);
+                RefreshUpperPartEnemies(i);
 
-            // Názov a tvar útoku sa ukáže v stĺpci vedľa zbraní (pod náhľadom zbrane)
-            if (shopUI != null) shopUI.ShowEnemyAttackPreview(attack);
-            ShowEnemyAttackLabel(attack);
+                // Názov a tvar útoku sa ukáže v stĺpci vedľa zbraní (pod náhľadom zbrane)
+                if (shopUI != null) shopUI.ShowEnemyAttackPreview(attack);
+                ShowEnemyAttackLabel(attack);
 
-            playerGrid.ShowEnemyAttackPreview(target, attack.pattern);
-            yield return new WaitForSeconds(attackPreviewTime);
+                playerGrid.ShowEnemyAttackPreview(target, attack.pattern);
+                yield return new WaitForSeconds(attackPreviewTime);
 
-            playerGrid.ApplyEnemyAttack(target, attack.pattern);
-            if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
-            Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name}");
+                playerGrid.ApplyEnemyAttack(target, attack.pattern);
+                if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
+                Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
 
-            // Po útoku vrátime obrys nepriateľa späť na bielo a skryjeme červenú guličku
-            enemyGrid.SetAttackingEnemy(-1);
-            RefreshUpperPartEnemies(-1);
-            if (shopUI != null) shopUI.HideEnemyAttackPreview();
-            HideEnemyAttackLabel();
+                // Po útoku vrátime obrys nepriateľa späť na bielo a skryjeme červenú guličku
+                enemyGrid.SetAttackingEnemy(-1);
+                RefreshUpperPartEnemies(-1);
+                if (shopUI != null) shopUI.HideEnemyAttackPreview();
+                HideEnemyAttackLabel();
 
-            if (CheckCombatEnd()) yield break;
-            yield return new WaitForSeconds(delayBetweenAttacks);
+                if (CheckCombatEnd()) yield break;
+                yield return new WaitForSeconds(delayBetweenAttacks);
+            }
         }
 
         // Živly hráča, potom živly nepriateľov
