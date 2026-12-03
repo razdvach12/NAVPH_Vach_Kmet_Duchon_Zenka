@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IcyTouch
   m_EditorClassIdentifier: Assembly-CSharp::GridPreset
   width: 3
-  height: 4
+  height: 3
   weaponIcon: {fileID: 0}
   actionType: 1
   staminaCost: 1
@@ -24,21 +24,15 @@ MonoBehaviour:
     thickness: 1
   - element: 1
     thickness: 1
-  - element: 0
-    thickness: 1
   - element: 1
+    thickness: 1
+  - element: 0
     thickness: 2
   - element: 0
     thickness: 1
-  - element: 1
+  - element: 0
     thickness: 2
-  - element: 0
-    thickness: 1
   - element: 1
+    thickness: 1
+  - element: 0
     thickness: 2
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1

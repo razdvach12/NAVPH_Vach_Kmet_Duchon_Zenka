@@ -509,6 +509,18 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 return;
             }
 
+            // Stamina upgrade sa aplikuje hneď, bez výberu políčka
+            if (assignedItem.upgradeEffect == UpgradeEffect.MaxStamina)
+            {
+                if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
+                {
+                    RewardTargetingController.Instance.CancelTargeting();
+                }
+                stats.AddMaxStamina(assignedItem.GetMaxStaminaUpgradeAmount());
+                CompleteUpgradePurchase();
+                return;
+            }
+
             RewardTargetingController targeting = RewardTargetingController.EnsureInstance();
             BlockElement targetElement = ConvertElementType(assignedItem.elementType);
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HeartOfMagna
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Heart of Magna
-  description: Turns all enemy Lava cells into Basic cells.
+  description: Enemy Lava cells no longer burn you at the end of the round.
   icon: {fileID: 1510457835409856077, guid: d65728af887997f498cacfb259dbe98a, type: 3}
   price: 120
   priceIncreasePerPurchase: 0

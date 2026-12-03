@@ -381,12 +381,6 @@ public class GridManager : MonoBehaviour
                     CellSetup cellData = body.GetCell(ex, ey);
                     if (cellData.element == BlockElement.None) continue;
 
-                    // Relikvie, ktoré neutralizujú konkrétny živel nepriateľa (napr. Heart of Magna: Lava -> Basic)
-                    if (Application.isPlaying && PlayerStats.Instance != null && PlayerStats.Instance.IsEnemyElementNeutralized(cellData.element))
-                    {
-                        cellData.element = BlockElement.Basic;
-                    }
-
                     int targetX = start.x + ex;
                     int targetY = start.y + ey;
                     if (targetX < 0 || targetX >= boardWidth || targetY < 0 || targetY >= boardHeight) continue;
@@ -1060,10 +1054,6 @@ public class GridManager : MonoBehaviour
             if (block == null || block.ownerEnemyIndex != enemyIndex) continue;
 
             BlockElement next = GetNextElement(block.element);
-            if (Application.isPlaying && PlayerStats.Instance != null && PlayerStats.Instance.IsEnemyElementNeutralized(next))
-            {
-                next = BlockElement.Basic;
-            }
             if (next == block.element) continue;
 
             ReplaceBlockElement(slot, next);
@@ -1111,6 +1101,7 @@ public class GridManager : MonoBehaviour
         {
             SlotValue block = slot.currentBlock;
             if (block == null || !block.IsAlive) continue;
+            if (block.IsPassiveNeutralized) continue; // Relikvia (napr. Heart of Magna) vypne pasívku živlu nepriateľa
 
             switch (block.element)
             {
@@ -1128,7 +1119,7 @@ public class GridManager : MonoBehaviour
         foreach (GridSlot slot in aliveSlots)
         {
             SlotValue block = slot.currentBlock;
-            if (block == null || !block.IsAlive || block.element != BlockElement.Nature) continue;
+            if (block == null || !block.IsAlive || block.element != BlockElement.Nature || block.IsPassiveNeutralized) continue;
 
             if (!natureByOwner.TryGetValue(block.ownerEnemyIndex, out var list))
             {

@@ -27,14 +27,15 @@ public enum RelicEffect
     LuckyBear,       // Bonus k goldom za vyhrané kolo (predvolene náhodne 30% až 60%)
     AlchemistAmulet, // Zľava na consumables v obchode (predvolene -30%)
     CursedCoin,      // Zľava v celom obchode (predvolene -50%, stackuje sa s ostatnými zľavami)
-    HeartOfMagna     // Premení živlové políčka nepriateľa (predvolene Lava) na normálne (Basic)
+    HeartOfMagna     // Vypne pasívku živlových políčok nepriateľa (predvolene Lava) - políčka ostanú, len nekonajú
 }
 
 // Čo robí upgrade (ItemType.Upgrade)
 public enum UpgradeEffect
 {
     HealthGrid, // Pridá Max HP políčko (elementType None) alebo zmení živel políčka (elementType Lava/Ice/...)
-    WeaponSize  // Pridá jedno políčko (1 damage) na zbraň, ktorú si hráč vyberie
+    WeaponSize, // Pridá jedno políčko (1 damage) na zbraň, ktorú si hráč vyberie
+    MaxStamina  // Trvalo zvýši max staminu o effectValue (0 = +1)
 }
 
 [CreateAssetMenu(fileName = "NewItem", menuName = "Shop/ItemData")]
@@ -77,7 +78,7 @@ public class ItemData : ScriptableObject
     [Tooltip("Maximálny percentuálny bonus ku goldom za kolo (0.6 = +60 %)")]
     [Min(0f)] public float relicGoldBonusMax = 0f;
 
-    [Tooltip("Živel nepriateľa, ktorý sa na začiatku boja a pri zmene živlov premení na normálne (Basic) políčko")]
+    [Tooltip("Živel nepriateľa, ktorého pasívka (napr. lávový zásah na konci kola) sa nepoužije - políčka si živel ponechajú")]
     public BlockElement relicNeutralizedEnemyElement = BlockElement.None;
 
     [Header("Prepojenie na PlayerStats")]
@@ -123,6 +124,11 @@ public class ItemData : ScriptableObject
 
         minPercent = 0f;
         maxPercent = 0f;
+    }
+
+    public int GetMaxStaminaUpgradeAmount()
+    {
+        return effectValue > 0 ? effectValue : 1;
     }
 
     public BlockElement GetNeutralizedEnemyElement()

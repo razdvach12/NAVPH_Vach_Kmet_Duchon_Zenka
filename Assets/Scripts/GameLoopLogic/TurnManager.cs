@@ -725,9 +725,7 @@ public class TurnManager : MonoBehaviour
         rewardChosen = true;
 
         // Po porazení bossa je hra dohraná - ide sa na záverečnú scénu namiesto mapy
-        bool wasBossFight = difficulty == RoomDifficulty.Boss
-            || (MapRunState.CurrentNode != null && MapRunState.CurrentNode.type == NodeType.Boss);
-        if (wasBossFight)
+        if (IsBossFight)
         {
             SaveSystem.DeleteSave(); // Hra dohraná
             MapRunState.Clear();
@@ -780,10 +778,17 @@ public class TurnManager : MonoBehaviour
         }
     }
 
+    // Finálny boss
+    public bool IsBossFight => difficulty == RoomDifficulty.Boss
+        || (MapRunState.CurrentNode != null && MapRunState.CurrentNode.type == NodeType.Boss);
+
+    // Z finálneho bossa sa utiecť nedá
+    public bool CanFlee => CanPlayerAct && !IsBossFight;
+
     // Smoke Bomb - hráč utečie zo súboja bez odmeny, stratené HP sa zachová
     public bool TryFlee()
     {
-        if (!CanPlayerAct) return false;
+        if (!CanFlee) return false;
 
         State = TurnState.Fled;
         SavePlayerHp();
