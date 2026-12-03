@@ -107,6 +107,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         && weaponPreset != null
         && targetingController.HighlightedWeapon == weaponPreset;
 
+    // Výber zbrane na upgrade (Victory / Shop) - zbraň svieti rovnako ako pri výbere na použitie
+    [HideInInspector] public bool upgradeHighlight;
+
     private void OnDisable()
     {
         lastClickTime = -10f;
@@ -129,8 +132,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private void LateUpdate()
     {
         bool shouldShow = IsSelected;
+        bool lit = shouldShow || upgradeHighlight; // Outline + žiara + zväčšenie
 
-        if (shouldShow != outlineShown) SetOutline(shouldShow);
+        if (lit != outlineShown) SetOutline(lit);
 
         // Vybraná zbraň: jej grid a blikajúca cena v stamine ostávajú zobrazené aj bez hoveru.
         // (Pri hoveri nad inou zbraňou sa dočasne ukáže tá, po odchode myši sa vráti vybraná.)
@@ -145,8 +149,8 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
 
         // Plynulé zväčšenie / zmenšenie ikonky a zobrazenie / skrytie žiary
-        float target = shouldShow ? 1f : 0f;
-        if (!Mathf.Approximately(highlightAmount, target) || shouldShow)
+        float target = lit ? 1f : 0f;
+        if (!Mathf.Approximately(highlightAmount, target) || lit)
         {
             highlightAmount = Mathf.MoveTowards(highlightAmount, target, highlightAnimSpeed * Time.unscaledDeltaTime);
             ApplyHighlightVisuals();

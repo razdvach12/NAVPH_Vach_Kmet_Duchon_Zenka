@@ -163,6 +163,8 @@ public class PauseMenu : MonoBehaviour
     private static bool CanPauseHere()
     {
         if (LoadingScene.IsBusy) return false;
+        // ESC vo Victory popupe (výber živlu / umiestňovanie odmeny) slúži ako "späť", nie pauza
+        if (VictoryRewardUI.WantsEscape || VictoryRewardUI.EscapeConsumedThisFrame) return false;
         return SceneManager.GetActiveScene().buildIndex != SceneIds.Menu;
     }
 
