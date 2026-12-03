@@ -270,7 +270,21 @@ public class ShopUIController : MonoBehaviour
     // Sloty a portréty (napr. pre zvýraznenie v tutoriáli)
     public GameObject[] WeaponSlotObjects => weaponSlots;
     public GameObject[] ConsumableSlotObjects => consumableSlots;
-    public GameObject[] RelicSlotObjects => relicSlots;
+    // Len obsadené sloty relikvií (prázdne sú síce zapnuté kvôli rozloženiu, ale neviditeľné)
+    public GameObject[] RelicSlotObjects
+    {
+        get
+        {
+            GameObject[] slots = GetRelicSlots();
+            int owned = PlayerStats.Instance != null ? PlayerStats.Instance.relics.Count : 0;
+            var filled = new List<GameObject>();
+            for (int i = 0; i < slots.Length && i < owned; i++)
+            {
+                if (slots[i] != null) filled.Add(slots[i]);
+            }
+            return filled.ToArray();
+        }
+    }
     public Image[] EnemyPortraitImages => enemyPortraits;
     public Image CharacterPortraitImage => characterPortrait;
 
@@ -874,17 +888,48 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
+    // Všetky sloty relikvií v poradí zľava doprava: deti objektu "Relics" (rodič slotov z Inspectora),
+    // takže stačí pridať ďalší RelicsSlot do Hierarchy a netreba ho priraďovať ručne
+    private GameObject[] GetRelicSlots()
+    {
+        Transform parent = null;
+        if (relicSlots != null)
+        {
+            foreach (GameObject s in relicSlots)
+            {
+                if (s != null) { parent = s.transform.parent; break; }
+            }
+        }
+        if (parent == null) return relicSlots ?? new GameObject[0];
+
+        var children = new List<GameObject>();
+        foreach (Transform child in parent) children.Add(child.gameObject);
+        return children.ToArray();
+    }
+
+    // Prázdny slot ostane zapnutý (Layout Group ho nechá na svojom mieste), len je neviditeľný a neklikateľný
+    private static void SetRelicSlotVisible(GameObject slot, bool visible)
+    {
+        if (!slot.activeSelf) slot.SetActive(true);
+        CanvasGroup group = slot.GetComponent<CanvasGroup>();
+        if (group == null) group = slot.AddComponent<CanvasGroup>();
+        group.alpha = visible ? 1f : 0f;
+        group.blocksRaycasts = visible;
+        group.interactable = visible;
+    }
+
     private void UpdateRelicSlots()
     {
         if (PlayerStats.Instance == null) return;
-        for (int i = 0; i < relicSlots.Length; i++)
+        GameObject[] slots = GetRelicSlots();
+        for (int i = 0; i < slots.Length; i++)
         {
-            if (relicSlots[i] == null) continue;
-            
+            if (slots[i] == null) continue;
+
             if (i < PlayerStats.Instance.relics.Count)
             {
-                relicSlots[i].SetActive(true); 
-                Image slotImage = relicSlots[i].GetComponent<Image>();
+                SetRelicSlotVisible(slots[i], true);
+                Image slotImage = slots[i].GetComponent<Image>();
                 ItemData relic = PlayerStats.Instance.relics[i];
                 
                 if (slotImage != null)
@@ -897,21 +942,21 @@ public class ShopUIController : MonoBehaviour
                 }
 
                 // Dvojklik na relikviu zobrazí jej popis v hráčovej bubline (v každej scéne)
-                DoubleClickInfoTrigger infoTrigger = relicSlots[i].GetComponent<DoubleClickInfoTrigger>();
-                if (infoTrigger == null) infoTrigger = relicSlots[i].AddComponent<DoubleClickInfoTrigger>();
+                DoubleClickInfoTrigger infoTrigger = slots[i].GetComponent<DoubleClickInfoTrigger>();
+                if (infoTrigger == null) infoTrigger = slots[i].AddComponent<DoubleClickInfoTrigger>();
                 infoTrigger.enabled = true;
                 infoTrigger.ignoreClicksOnButtons = false;
                 infoTrigger.SetItem(relic);
             }
-            else 
+            else
             {
-                DoubleClickInfoTrigger infoTrigger = relicSlots[i].GetComponent<DoubleClickInfoTrigger>();
+                DoubleClickInfoTrigger infoTrigger = slots[i].GetComponent<DoubleClickInfoTrigger>();
                 if (infoTrigger != null)
                 {
                     infoTrigger.Clear();
                     infoTrigger.enabled = false;
                 }
-                relicSlots[i].SetActive(false); 
+                SetRelicSlotVisible(slots[i], false);
             }
         }
 
