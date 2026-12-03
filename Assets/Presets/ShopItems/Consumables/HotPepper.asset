@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353f369517694b05b6c8d920ac5faeb0, type: 3}
+  m_Name: HotPepper
+  m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
+  itemName: Hot Pepper
+  description: 'Your weapon will do 1 more damage on each weapon cell during your next attack. '
+  icon: {fileID: 257842517660065055, guid: 616ff57cf95eafa43a5f71d682fcde49, type: 3}
+  price: 40
+  priceIncreasePerPurchase: 0
+  itemType: 1
+  elementType: 0
+  staminaCost: 1
+  effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  weaponGridPreset: {fileID: 0}
+  consumableEffect: 5
+  consumableShapes: []
+  sourceAsset: {fileID: 0}

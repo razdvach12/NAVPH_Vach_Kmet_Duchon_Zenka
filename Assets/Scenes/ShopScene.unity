@@ -5646,6 +5646,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c6d289b3ad20fc44da1e80e1c8293748, type: 2}
   - {fileID: 11400000, guid: a49a3236517e1324dbd986a2d83ea1bb, type: 2}
   - {fileID: 11400000, guid: 587157dfcab16bf4e9b2c24a4d628ee8, type: 2}
+  - {fileID: 11400000, guid: ef726fcb05c184a46bae14309033ccf5, type: 2}
   allRelicItems:
   - {fileID: 11400000, guid: 34f1ae455c83f0745aa0125941d4d8b5, type: 2}
   - {fileID: 11400000, guid: 5bb38027372780f4e96ae28533071ea9, type: 2}

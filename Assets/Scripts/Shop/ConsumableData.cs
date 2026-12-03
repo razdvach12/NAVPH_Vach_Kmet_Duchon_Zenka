@@ -6,7 +6,8 @@ public enum ConsumableEffect
     DamageEnemy,
     HealPlayer,
     Flee,
-    FreeNextAttack
+    FreeNextAttack,
+    HotPepper       // Najbližší útok zbraňou dá na každom políčku +1 damage (max 3)
 }
 
 

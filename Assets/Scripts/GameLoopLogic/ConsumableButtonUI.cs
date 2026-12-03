@@ -69,6 +69,7 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 
         // Okamžité consumables (Smoke Bomb, Mystic Powder) počkajú krátku chvíľu, aby dvojklik nespustil ich efekt
         bool isInstant = consumable.consumableEffect == ConsumableEffect.FreeNextAttack
+            || consumable.consumableEffect == ConsumableEffect.HotPepper
             || consumable.consumableEffect == ConsumableEffect.Flee;
 
         if (isInstant)
@@ -110,6 +111,14 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
                 turnManager.GrantFreeAttack();
                 ConsumeItem();
                 turnManager.SpendStamina(consumable.staminaCost);
+                break;
+
+            case ConsumableEffect.HotPepper:
+                if (!turnManager.HasStamina(consumable.staminaCost)) return;
+                turnManager.GrantNextAttackDamageBonus();
+                int pepperCost = consumable.staminaCost;
+                ConsumeItem();
+                turnManager.SpendStamina(pepperCost);
                 break;
 
             // Consumables s tvarom
