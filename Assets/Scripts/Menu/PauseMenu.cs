@@ -154,10 +154,38 @@ public class PauseMenu : MonoBehaviour
             if (inSubPanel) ShowPanel(mainPanel);
             else Resume();
         }
+        else if (TryCancelCurrentAction())
+        {
+            // ESC najprv zruší rozrobenú akciu - menu sa otvorí až ďalším ESC
+        }
         else if (CanPauseHere())
         {
             SetOpen(true);
         }
+    }
+
+    // Zruší výber zbrane / consumable v boji alebo umiestňovanie upgradu (Shop, Chest).
+    // Vráti true, ak bolo čo zrušiť.
+    private static bool TryCancelCurrentAction()
+    {
+        // Victory popup si ESC rieši sám (CanPauseHere ho potom nepustí ďalej)
+        if (VictoryRewardUI.WantsEscape || VictoryRewardUI.EscapeConsumedThisFrame) return false;
+
+        WeaponTargetingController weaponTargeting = FindAnyObjectByType<WeaponTargetingController>();
+        if (weaponTargeting != null && weaponTargeting.HasSelection)
+        {
+            weaponTargeting.CancelSelection();
+            return true;
+        }
+
+        RewardTargetingController rewardTargeting = RewardTargetingController.Instance;
+        if (rewardTargeting != null && rewardTargeting.IsTargeting)
+        {
+            rewardTargeting.CancelTargeting();
+            return true;
+        }
+
+        return false;
     }
 
     private static bool CanPauseHere()

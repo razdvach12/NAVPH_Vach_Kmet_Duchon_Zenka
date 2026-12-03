@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00cb3b41816447e08b453271704cab18, type: 3}
+  m_Name: FlamingBatData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  enemyName: Flaming Bat
+  enemySprite: {fileID: 0}
+  tier: 1
+  bodyPreset: {fileID: 11400000, guid: 27dc8617779c52042b6f7ec9f56ad7ca, type: 2}
+  attacks:
+  - pattern: {fileID: 11400000, guid: 877fabd4a695e584c9ec473fd0b6a088, type: 2}
+    targeting: 0
+    hitCount: 2
+  - pattern: {fileID: 11400000, guid: 62aaede267d350745ac97cedd3ac209f, type: 2}
+    targeting: 0
+    hitCount: 1
+  rotateGridEachRound: 0
+  cycleElementsEachRound: 0
+  goldReward: 30

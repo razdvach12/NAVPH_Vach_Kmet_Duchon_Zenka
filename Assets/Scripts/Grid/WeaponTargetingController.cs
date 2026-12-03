@@ -57,6 +57,9 @@ public class WeaponTargetingController : MonoBehaviour
         selectedOriginalWeapon = weaponPreset;
     }
 
+    // Je vybraná zbraň alebo consumable s tvarom (ESC ich najprv zruší, až potom otvorí pauza menu)
+    public bool HasSelection => selectedWeapon != null;
+
     public void CancelSelection()
     {
         ClearLastPreview();
@@ -75,14 +78,19 @@ public class WeaponTargetingController : MonoBehaviour
             return;
         }
 
-        slot.parentGrid.ShowWeaponPreview(slot, selectedWeapon);
+        int bonus = CurrentDamageBonus;
+        slot.parentGrid.ShowWeaponPreview(slot, selectedWeapon, bonus);
 
         // Nad gridom nepriateľa ukáže AttackText, koľko HP útok uberie
         if (turnManager != null && !slot.parentGrid.isPlayerGrid)
         {
-            turnManager.ShowPlayerDamagePreview(slot.parentGrid.GetWeaponDamagePreview(slot, selectedWeapon));
+            turnManager.ShowPlayerDamagePreview(slot.parentGrid.GetWeaponDamagePreview(slot, selectedWeapon, bonus));
         }
     }
+
+    // Hot Pepper platí iba pre útok zbraňou (nie pre Bombu ani iné consumables)
+    private int CurrentDamageBonus =>
+        pendingConsumable == null && turnManager != null ? turnManager.NextAttackDamageBonus : 0;
 
     // Otočí vybranú zbraň o 90° v smere hodinových ručičiek a prekreslí náhľad
     private void RotateSelectedWeapon()
@@ -172,7 +180,7 @@ public class WeaponTargetingController : MonoBehaviour
         // Ľavý klik myšou nad políčkom nepriateľa = ÚTOK (Damage)
         if (Mouse.current.leftButton.wasPressedThisFrame && currentSlot != null && currentSlot.parentGrid != null)
         {
-            bool attackSuccess = currentSlot.parentGrid.ApplyWeaponDamage(currentSlot, selectedWeapon);
+            bool attackSuccess = currentSlot.parentGrid.ApplyWeaponDamage(currentSlot, selectedWeapon, CurrentDamageBonus);
             if (attackSuccess)
             {
                 if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();

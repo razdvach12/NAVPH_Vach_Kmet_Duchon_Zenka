@@ -15,7 +15,8 @@ public enum ElementType
     Lava, 
     Ice, 
     Nature, 
-    Rock 
+    Rock,
+    Stamina // Iba pre Info - popis staminy (nie je to živel políčka)
 }
 
 // Efekt relikvie v súboji (None = bez špeciálneho efektu, prípadne riadené čisto cez Relic Modifiers nižšie)

@@ -42,6 +42,7 @@ public class PlayerInfoBubble : MonoBehaviour
     public static float InstantConsumableDelay => Instance != null ? Instance.instantConsumableDelay : 0.22f;
 
     private readonly Dictionary<BlockElement, ItemData> elementLookup = new Dictionary<BlockElement, ItemData>();
+    private ItemData staminaInfo; // Info preset s elementType Stamina (dvojklik na staminu)
     private readonly Dictionary<GridPreset, ItemData> weaponByPreset = new Dictionary<GridPreset, ItemData>();
     private readonly Dictionary<string, ItemData> weaponByName = new Dictionary<string, ItemData>();
 
@@ -100,12 +101,18 @@ public class PlayerInfoBubble : MonoBehaviour
         elementLookup.Clear();
         weaponByPreset.Clear();
         weaponByName.Clear();
+        staminaInfo = null;
 
         if (elementInfoItems != null)
         {
             foreach (ItemData item in elementInfoItems)
             {
                 if (item == null) continue;
+                if (item.elementType == ElementType.Stamina) // Stamina nie je živel políčka
+                {
+                    staminaInfo = item;
+                    continue;
+                }
                 BlockElement element = ToBlockElement(item.elementType);
                 elementLookup[element] = item;
             }
@@ -188,6 +195,16 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
+    public static bool ShowStamina()
+    {
+        PlayerInfoBubble bubble = EnsureInstance();
+        if (bubble == null) return false;
+
+        ItemData info = bubble.FindStaminaInfo();
+        if (info == null) return false;
+        return bubble.ShowInternal(info);
+    }
+
     public static void Hide()
     {
         if (Instance != null) Instance.HideInternal();
@@ -266,6 +283,31 @@ public class PlayerInfoBubble : MonoBehaviour
         return null;
     }
 
+    private ItemData FindStaminaInfo()
+    {
+        if (staminaInfo == null && elementInfoItems != null && elementInfoItems.Count > 0)
+        {
+            BuildLookupTables();
+        }
+        if (staminaInfo != null) return staminaInfo;
+
+#if UNITY_EDITOR
+        // Poistka v editore, ak Stamina info ešte nie je v zozname na UpperPart
+        string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Presets/Info" });
+        foreach (string guid in guids)
+        {
+            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+            ItemData candidate = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>(path);
+            if (candidate != null && candidate.itemType == ItemType.Info && candidate.elementType == ElementType.Stamina)
+            {
+                staminaInfo = candidate;
+                return candidate;
+            }
+        }
+#endif
+        return null;
+    }
+
     private ItemData FindElementInfo(BlockElement element)
     {
         if (elementLookup.Count == 0 && elementInfoItems != null && elementInfoItems.Count > 0)
@@ -281,7 +323,7 @@ public class PlayerInfoBubble : MonoBehaviour
         {
             string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
             ItemData candidate = UnityEditor.AssetDatabase.LoadAssetAtPath<ItemData>(path);
-            if (candidate == null || candidate.itemType != ItemType.Info) continue;
+            if (candidate == null || candidate.itemType != ItemType.Info || candidate.elementType == ElementType.Stamina) continue;
             BlockElement mapped = ToBlockElement(candidate.elementType);
             elementLookup[mapped] = candidate;
             if (mapped == element) return candidate;
@@ -349,6 +391,25 @@ public class PlayerInfoBubble : MonoBehaviour
         }
 
         Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
+
+        // Dvojklik na staminu (políčka staminy nemajú zapnutý collider, preto sa kontrolujú cez ich sprity)
+        if (IsOverStamina(worldPos))
+        {
+            lastClickedSlot = null;
+            float clickTime = Time.unscaledTime;
+            if ((clickTime - lastStaminaClickTime) <= doubleClickMaxDelay)
+            {
+                lastStaminaClickTime = -10f;
+                ShowStamina();
+            }
+            else
+            {
+                lastStaminaClickTime = clickTime;
+            }
+            return;
+        }
+        lastStaminaClickTime = -10f;
+
         RaycastHit2D hit = Physics2D.Raycast(worldPos, Vector2.zero);
         GridSlot slot = hit.collider != null ? hit.collider.GetComponentInParent<GridSlot>() : null;
 
@@ -371,6 +432,26 @@ public class PlayerInfoBubble : MonoBehaviour
             lastClickedSlot = slot;
             lastGridClickTime = now;
         }
+    }
+
+    private float lastStaminaClickTime = -10f;
+
+    // Je bod nad niektorým políčkom staminy (objekt "Stamina" v Encounter / Shop / Chest...)
+    private static bool IsOverStamina(Vector2 worldPos)
+    {
+        Transform container = TurnManager.FindStaminaContainer();
+        if (container == null || !container.gameObject.activeInHierarchy) return false;
+
+        foreach (SpriteRenderer sr in container.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!sr.enabled) continue;
+            Bounds b = sr.bounds;
+            if (worldPos.x >= b.min.x && worldPos.x <= b.max.x && worldPos.y >= b.min.y && worldPos.y <= b.max.y)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Zistí, či je kurzor nad interaktívnym UI prvkom alebo popupom (aby klik na tlačidlo neprešiel na grid pod ním)

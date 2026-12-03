@@ -243,6 +243,15 @@ public class TurnManager : MonoBehaviour
         UpdateStaminaUI();
     }
 
+    // Hot Pepper - najbližší útok zbraňou dá na každom políčku +1 damage
+    private bool nextAttackBoosted;
+    public int NextAttackDamageBonus => nextAttackBoosted ? 1 : 0;
+
+    public void GrantNextAttackDamageBonus()
+    {
+        nextAttackBoosted = true;
+    }
+
     // Pre consumables bez tvaru (napr. prášok) - cena je v ConsumableData.staminaCost
     public bool HasStamina(int cost)
     {
@@ -263,6 +272,7 @@ public class TurnManager : MonoBehaviour
     {
         currentStamina = Mathf.Max(0, currentStamina - GetStaminaCost(preset));
         nextAttackFree = false;
+        nextAttackBoosted = false;
         UpdateStaminaUI();
         WeaponUsed?.Invoke();
         if (CheckCombatEnd()) return;

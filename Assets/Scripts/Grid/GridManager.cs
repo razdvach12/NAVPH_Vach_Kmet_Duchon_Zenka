@@ -427,7 +427,8 @@ public class GridManager : MonoBehaviour
         return result;
     }
 
-    public void ShowWeaponPreview(GridSlot centerSlot, GridPreset weaponPreset)
+    // damageBonus = +damage na každé políčko zbrane (Hot Pepper), najviac do MaxWeaponCellDamage
+    public void ShowWeaponPreview(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         ClearPreview();
         if (isPlayerGrid) return;
@@ -443,7 +444,7 @@ public class GridManager : MonoBehaviour
             slot.SetHighlight(true, previewColor);
 
             // Na políčku sa ukáže, koľko damagu tam zbraň dá (iba ak viac ako 1)
-            slot.SetDamageLabel(GetDamage(weaponCell, slot));
+            slot.SetDamageLabel(GetDamage(weaponCell, slot, damageBonus));
         }
     }
 
@@ -458,26 +459,26 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    public bool ApplyWeaponDamage(GridSlot centerSlot, GridPreset weaponPreset)
+    public bool ApplyWeaponDamage(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         if (isPlayerGrid) return false;
 
         var overlapped = GetOverlappedSlots(centerSlot, weaponPreset);
         if (overlapped.Count == 0) return false;
 
-        DealDamage(overlapped);
+        DealDamage(overlapped, damageBonus);
         ClearPreview();
         return true;
     }
 
-    private void DealDamage(List<(GridSlot slot, CellSetup attackCell)> overlapped)
+    private void DealDamage(List<(GridSlot slot, CellSetup attackCell)> overlapped, int damageBonus = 0)
     {
         foreach (var (slot, attackCell) in overlapped)
         {
             // Zásah dostanú iba políčka, ktoré ešte nie sú zničené (HasAliveBlock) a nie sú chránené štítom
             if (slot.HasAliveBlock && slot != protectedSlot)
             {
-                int finalDamage = GetDamage(attackCell, slot);
+                int finalDamage = GetDamage(attackCell, slot, damageBonus);
                 if (finalDamage > 0)
                 {
                     slot.currentBlock.TakeDamage(finalDamage);
@@ -496,7 +497,7 @@ public class GridManager : MonoBehaviour
     }
 
     // Koľko HP by zbraň na tomto mieste reálne ubrala (iba živé políčka, nie viac ako ich HP, bez políčka so štítom)
-    public int GetWeaponDamagePreview(GridSlot centerSlot, GridPreset weaponPreset)
+    public int GetWeaponDamagePreview(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         if (isPlayerGrid || centerSlot == null || weaponPreset == null) return 0;
 
@@ -504,15 +505,24 @@ public class GridManager : MonoBehaviour
         foreach (var (slot, attackCell) in GetOverlappedSlots(centerSlot, weaponPreset))
         {
             if (!slot.HasAliveBlock || slot == protectedSlot) continue;
-            total += Mathf.Min(GetDamage(attackCell, slot), slot.currentBlock.thickness);
+            total += Mathf.Min(GetDamage(attackCell, slot, damageBonus), slot.currentBlock.thickness);
         }
         return total;
     }
 
+    // Najvyšší damage jedného políčka zbrane (rovnaký limit ako pri upgrade zbrane)
+    public const int MaxWeaponCellDamage = 3;
+
     // Zbrane a útoky nemajú živly - poškodenie je hrúbka políčka útoku
-    private static int GetDamage(CellSetup attackCell, GridSlot targetSlot)
+    // Bonus (Hot Pepper) zvýši damage políčka najviac do MaxWeaponCellDamage - políčko, ktoré už má max, sa nezmení
+    private static int GetDamage(CellSetup attackCell, GridSlot targetSlot, int damageBonus = 0)
     {
-        return Mathf.Max(0, attackCell.thickness);
+        int damage = Mathf.Max(0, attackCell.thickness);
+        if (damageBonus > 0 && damage < MaxWeaponCellDamage)
+        {
+            damage = Mathf.Min(damage + damageBonus, MaxWeaponCellDamage);
+        }
+        return damage;
     }
 
     // --- LOGIKA ÚTOKU NEPRIATEĽA NA HRÁČA ---

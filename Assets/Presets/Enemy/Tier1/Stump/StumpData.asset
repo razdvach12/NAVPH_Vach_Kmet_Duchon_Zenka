@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00cb3b41816447e08b453271704cab18, type: 3}
+  m_Name: StumpData
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  enemyName: Stump
+  enemySprite: {fileID: 0}
+  tier: 1
+  bodyPreset: {fileID: 11400000, guid: 093185aaa453bdb4e93f65c61e30b62b, type: 2}
+  attacks:
+  - pattern: {fileID: 11400000, guid: 46c8d77b3149dda42975cca4732c6e52, type: 2}
+    targeting: 1
+    hitCount: 1
+  - pattern: {fileID: 11400000, guid: e70255a13b91afd43960c984d2d840c7, type: 2}
+    targeting: 1
+    hitCount: 1
+  rotateGridEachRound: 0
+  cycleElementsEachRound: 0
+  goldReward: 10
