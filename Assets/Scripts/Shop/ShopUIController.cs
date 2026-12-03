@@ -136,7 +136,8 @@ public class ShopUIController : MonoBehaviour
             PlayerStats.Instance.OnMoneyChanged += UpdateMoneyText;
             PlayerStats.Instance.OnWeaponsChanged += UpdateWeaponSlots;
             PlayerStats.Instance.OnConsumablesChanged += UpdateConsumableSlots;
-            PlayerStats.Instance.OnRelicsChanged += UpdateRelicSlots; 
+            PlayerStats.Instance.OnRelicsChanged += UpdateRelicSlots;
+            PlayerStats.Instance.OnStaminaChanged += UpdateStaminaSlots;
         }
     }
 
@@ -259,7 +260,8 @@ public class ShopUIController : MonoBehaviour
             PlayerStats.Instance.OnMoneyChanged -= UpdateMoneyText;
             PlayerStats.Instance.OnWeaponsChanged -= UpdateWeaponSlots;
             PlayerStats.Instance.OnConsumablesChanged -= UpdateConsumableSlots;
-            PlayerStats.Instance.OnRelicsChanged -= UpdateRelicSlots; 
+            PlayerStats.Instance.OnRelicsChanged -= UpdateRelicSlots;
+            PlayerStats.Instance.OnStaminaChanged -= UpdateStaminaSlots;
         }
     }
 

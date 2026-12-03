@@ -10,7 +10,8 @@ public class PlayerStats : MonoBehaviour
     public event Action OnMoneyChanged;
     public event Action OnWeaponsChanged;
     public event Action OnConsumablesChanged; 
-    public event Action OnRelicsChanged; 
+    public event Action OnRelicsChanged;
+    public event Action OnStaminaChanged;
 
     [Header("Aktuálny stav hráča")]
     public int money = 0;
@@ -232,6 +233,14 @@ public class PlayerStats : MonoBehaviour
             if (relic != null) total += relic.GetMaxStaminaBonus();
         }
         return Mathf.Max(1, total);
+    }
+
+    // Trvalé zvýšenie max staminy (napr. Stamina upgrade v obchode)
+    public void AddMaxStamina(int amount)
+    {
+        if (amount == 0) return;
+        maxStamina += amount;
+        OnStaminaChanged?.Invoke();
     }
 
     // Celková zľava v obchode pre daný typ predmetu (stackuje sa, napr. 30 % + 50 % = 80 %, max 90 %)

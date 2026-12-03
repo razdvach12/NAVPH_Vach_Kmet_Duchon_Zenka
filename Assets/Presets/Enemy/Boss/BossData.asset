@@ -19,10 +19,13 @@ MonoBehaviour:
   attacks:
   - pattern: {fileID: 11400000, guid: 800d9c8fafdc4ddba652df1bf6dc0527, type: 2}
     targeting: 0
+    hitCount: 1
   - pattern: {fileID: 11400000, guid: a7a31380214b4e9ea8b353c2545e1c66, type: 2}
     targeting: 1
+    hitCount: 2
   - pattern: {fileID: 11400000, guid: 92848ca663ec491297a1a0b2c4dd3368, type: 2}
     targeting: 1
+    hitCount: 3
   rotateGridEachRound: 1
   cycleElementsEachRound: 1
   goldReward: 500

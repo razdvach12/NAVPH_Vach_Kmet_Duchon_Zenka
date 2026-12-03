@@ -18,9 +18,11 @@ MonoBehaviour:
   bodyPreset: {fileID: 11400000, guid: cb65fde20e644f7cb0adcb239bac7240, type: 2}
   attacks:
   - pattern: {fileID: 11400000, guid: cb9d4af0f7c3493f86853c945cfefd48, type: 2}
-    targeting: 0
+    targeting: 1
+    hitCount: 2
   - pattern: {fileID: 11400000, guid: 6c47bdfb5bae4961ba0b3c6fbe94f0af, type: 2}
     targeting: 0
+    hitCount: 1
   rotateGridEachRound: 0
   cycleElementsEachRound: 0
   goldReward: 30

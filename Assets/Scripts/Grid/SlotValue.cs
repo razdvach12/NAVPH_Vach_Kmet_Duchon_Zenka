@@ -63,11 +63,18 @@ public class SlotValue : MonoBehaviour
         };
     }
 
+    // Pasívka živlu nepriateľa je vypnutá relikviou (napr. Heart of Magna vypne lávu) - políčko si živel ponechá
+    public bool IsPassiveNeutralized =>
+        ownerEnemyIndex >= 0
+        && Application.isPlaying
+        && PlayerStats.Instance != null
+        && PlayerStats.Instance.IsEnemyElementNeutralized(element);
+
     public void TakeDamage(int damage)
     {
         if (!IsAlive || damage <= 0) return;
 
-        if (element == BlockElement.Ice && Random.value < GetIceDodgeChance(thickness)) return;
+        if (element == BlockElement.Ice && !IsPassiveNeutralized && Random.value < GetIceDodgeChance(thickness)) return;
 
         int before = thickness;
         thickness = Mathf.Max(0, thickness - damage);

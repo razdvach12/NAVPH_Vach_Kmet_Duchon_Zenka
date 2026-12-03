@@ -1106,6 +1106,10 @@ PrefabInstance:
       value: 'WEAPONS '
       objectReference: {fileID: 0}
     - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_margin.w
       value: 107.88862
       objectReference: {fileID: 0}
@@ -1124,6 +1128,14 @@ PrefabInstance:
     - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_fontColor.r
       value: 0.8196079
+      objectReference: {fileID: 0}
+    - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
+      propertyPath: m_overflowMode
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 217532460774665459, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -1203,7 +1215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5746841895109542846, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 266
+      value: 262
       objectReference: {fileID: 0}
     - target: {fileID: 5746841895109542846, guid: f396d084119a011468edad84cf6f1909, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5648,6 +5660,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b0e03544fae8d2a449f3b54124ad23ba, type: 2}
   - {fileID: 11400000, guid: 98c897d1e09285b4a8e36abeccbc33ae, type: 2}
   - {fileID: 11400000, guid: 382e73ec7d9be1d4299807ab14c54322, type: 2}
+  - {fileID: 11400000, guid: 497f5b1d1e3a57941a2c483f2653099d, type: 2}
   weaponSlots:
   - {fileID: 3970055334624767801}
   - {fileID: 2080651862}
@@ -7980,6 +7993,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 29571082}
     m_Modifications:
+    - target: {fileID: 90857520015497849, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -175
+      objectReference: {fileID: 0}
+    - target: {fileID: 90857520015497849, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -46
+      objectReference: {fileID: 0}
     - target: {fileID: 691569800028248588, guid: 6ceab5fc0a8de8e44a6b2290b77de26b, type: 3}
       propertyPath: m_LocalScale.x
       value: 97.9

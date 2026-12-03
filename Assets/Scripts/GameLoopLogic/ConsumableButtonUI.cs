@@ -130,7 +130,8 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 
             case ConsumableEffect.Flee:
                 if (!turnManager.HasStamina(consumable.staminaCost)) return;
-                ConsumeItem(); 
+                if (!turnManager.CanFlee) return; // Pri finálnom bossovi Smoke Bomb nič neurobí (ani sa nespotrebuje)
+                ConsumeItem();
                 turnManager.TryFlee();
                 break;
         }

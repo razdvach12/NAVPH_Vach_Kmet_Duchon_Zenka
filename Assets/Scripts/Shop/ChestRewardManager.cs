@@ -100,7 +100,7 @@ public class ChestRewardManager : MonoBehaviour
         List<ItemData> candidatePool = BuildRewardPool();
         if (candidatePool.Count == 0) return;
 
-        ItemData addMaxHpItem = candidatePool.Find(i => i != null && i.itemType == ItemType.Upgrade && i.elementType == ElementType.None && i.upgradeEffect != UpgradeEffect.WeaponSize);
+        ItemData addMaxHpItem = candidatePool.Find(i => i != null && i.itemType == ItemType.Upgrade && i.elementType == ElementType.None && i.upgradeEffect == UpgradeEffect.HealthGrid);
         List<ItemData> elementUpgrades = candidatePool.FindAll(i => i != null && i.itemType == ItemType.Upgrade && i.elementType != ElementType.None);
 
         List<ItemData> chosenRewards = new List<ItemData>();
