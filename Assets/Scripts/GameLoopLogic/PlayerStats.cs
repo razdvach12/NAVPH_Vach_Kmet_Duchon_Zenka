@@ -266,24 +266,25 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, total);
     }
 
-    }
-
-        return Mathf.Clamp01(total);
-        }
-            if (relic != null) total += relic.GetHealAfterEncounter();
-        {
-        foreach (ItemData relic in relics)
-        float total = 0f;
-    {
-    public float GetHealAfterEncounter()
-
-    }
-        OnStaminaChanged?.Invoke();
-        maxStamina += amount;
-        if (amount == 0) return;
-    {
-    public void AddMaxStamina(int amount)
     // Trvalé zvýšenie max staminy (napr. Stamina upgrade v obchode)
+    public void AddMaxStamina(int amount)
+    {
+        if (amount == 0) return;
+        maxStamina += amount;
+        OnStaminaChanged?.Invoke();
+    }
+
+    // Koľko percent Max HP sa vylieči po vyhranom encountri (Časa), sčítané cez všetky relikvie
+    public float GetHealAfterEncounter()
+    {
+        float total = 0f;
+        foreach (ItemData relic in relics)
+        {
+            if (relic != null) total += relic.GetHealAfterEncounter();
+        }
+        return Mathf.Clamp01(total);
+    }
+
     // Celková zľava v obchode pre daný typ predmetu (stackuje sa, napr. 30 % + 50 % = 80 %, max 90 %)
     public float GetShopDiscount(ItemType itemType)
     {

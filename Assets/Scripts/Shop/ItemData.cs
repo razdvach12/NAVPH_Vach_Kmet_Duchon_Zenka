@@ -28,8 +28,8 @@ public enum RelicEffect
     LuckyBear,       // Bonus k goldom za vyhrané kolo (predvolene náhodne 30% až 60%)
     AlchemistAmulet, // Zľava na consumables v obchode (predvolene -30%)
     CursedCoin,      // Zľava v celom obchode (predvolene -50%, stackuje sa s ostatnými zľavami)
-    Casa             // Po každom vyhranom encountri vylieči náhodné políčka hráča o 20 % Max HP
     HeartOfMagna,    // Premení živlové políčka nepriateľa (predvolene Lava) na normálne (Basic)
+    Casa             // Po každom vyhranom encountri vylieči náhodné políčka hráča o 20 % Max HP
 }
 
 // Čo robí upgrade (ItemType.Upgrade)
@@ -131,17 +131,18 @@ public class ItemData : ScriptableObject
         maxPercent = 0f;
     }
 
-
-    }
-        return relicEffect == RelicEffect.Casa ? 0.2f : 0f;
-        if (relicHealAfterEncounter > 0f) return relicHealAfterEncounter;
-    {
-    public float GetHealAfterEncounter()
-
-    }
-        return effectValue > 0 ? effectValue : 1;
-    {
+    // Koľko max staminy pridá Stamina upgrade (effectValue, predvolene 1)
     public int GetMaxStaminaUpgradeAmount()
+    {
+        return effectValue > 0 ? effectValue : 1;
+    }
+
+    public float GetHealAfterEncounter()
+    {
+        if (relicHealAfterEncounter > 0f) return relicHealAfterEncounter;
+        return relicEffect == RelicEffect.Casa ? 0.2f : 0f;
+    }
+
     public BlockElement GetNeutralizedEnemyElement()
     {
         if (relicNeutralizedEnemyElement != BlockElement.None) return relicNeutralizedEnemyElement;
