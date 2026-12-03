@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RockElementInfo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Rock HP
-  description: Has a 50% chance to gain +1 layer at the end of every round (up to 3).
+  description: Has a 50% chance to gain +1 layer at the end of its owner's turn (up to 3).
   icon: {fileID: 0}
   price: 0
   priceIncreasePerPurchase: 0

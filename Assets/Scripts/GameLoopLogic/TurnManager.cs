@@ -586,6 +586,17 @@ public class TurnManager : MonoBehaviour
         HideStaminaCost();
         ApplyStaminaPulseAlpha(); // počas ťahu nepriateľov stamina nie je červená
 
+        // Pasívne schopnosti živlov hráča sa aktivujú hneď po jeho ťahu (pred útokmi nepriateľov)
+        if (playerGrid != null && playerGrid.HasEndOfTurnElementEffects())
+        {
+            // Krátka pauza po poslednej akcii hráča (zároveň nechá WeaponTargetingController zrušiť prípadný náhľad)
+            yield return new WaitForSeconds(delayBetweenAttacks);
+
+            yield return playerGrid.ApplyElementEffects(enemyGrid, lavaPreviewTime);
+            if (CheckCombatEnd()) yield break;
+            yield return new WaitForSeconds(delayBetweenAttacks);
+        }
+
         for (int i = 0; i < enemyGrid.Enemies.Count; i++)
         {
             EnemyData enemy = enemyGrid.Enemies[i];
@@ -627,14 +638,13 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-        // Živly hráča, potom živly nepriateľov
-        yield return playerGrid.ApplyElementEffects(enemyGrid, lavaPreviewTime);
-        if (CheckCombatEnd()) yield break;
-        yield return new WaitForSeconds(delayBetweenAttacks);
-
-        yield return enemyGrid.ApplyElementEffects(playerGrid, lavaPreviewTime);
-        if (CheckCombatEnd()) yield break;
-        yield return new WaitForSeconds(delayBetweenAttacks);
+        // Pasívne schopnosti živlov nepriateľov sa aktivujú po ich ťahu
+        if (enemyGrid != null && enemyGrid.HasEndOfTurnElementEffects())
+        {
+            yield return enemyGrid.ApplyElementEffects(playerGrid, lavaPreviewTime);
+            if (CheckCombatEnd()) yield break;
+            yield return new WaitForSeconds(delayBetweenAttacks);
+        }
 
         ApplyEndOfRoundAbilities();
         StartPlayerTurn();

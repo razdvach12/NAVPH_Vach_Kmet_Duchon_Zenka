@@ -14,10 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Rock HP Grid
   description: Turn one of your Max HP cells into Rock. Rock cells have a 50% chance to gain +1 layer every round (up to 3).
-  icon: {fileID: -7226573138506784439, guid: b121c32a533b5d54ba963ccbff194492, type: 3}
+  icon: {fileID: 5064708842543680481, guid: 632d12bf48e8a294daefc52f9e1c3720, type: 3}
   price: 50
+  priceIncreasePerPurchase: 0
   itemType: 3
   elementType: 4
   staminaCost: 1
   effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}

@@ -57,12 +57,15 @@ MonoBehaviour:
     maxFloor: 10
   cooldownRules:
   - nodeType: 4
-    minDistanceBetween: 2
+    minDistanceBetween: 4
   - nodeType: 1
     minDistanceBetween: 2
   encounterDifficulty:
   - minFloor: 0
-    maxFloor: 99
+    maxFloor: 6
     difficulty: 0
+  - minFloor: 6
+    maxFloor: 99
+    difficulty: 1
   defaultEncounterDifficulty: 0
   bossRoom: {fileID: 11400000, guid: 493cee75308d42439a51510900f5370c, type: 2}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LavaElementInfo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Lava HP
-  description: Deals 1 damage to a random enemy cell at the end of every round.
+  description: Deals 1 damage to a random opponent cell at the end of its owner's turn.
   icon: {fileID: 0}
   price: 0
   priceIncreasePerPurchase: 0

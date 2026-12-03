@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus HP Grid
   description: Add a new Max HP cell next to your health grid, or raise the max of an existing cell by 1 (up to 3).
-  icon: {fileID: 6956665579318794515, guid: caaf220d3c276834e9cce960818aa476, type: 3}
+  icon: {fileID: 8401524682981336540, guid: cee28cb4cf35e9f48a433e486f859b29, type: 3}
   price: 20
   priceIncreasePerPurchase: 5
   itemType: 3
@@ -23,4 +23,11 @@ MonoBehaviour:
   effectValue: 0
   upgradeEffect: 0
   relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}

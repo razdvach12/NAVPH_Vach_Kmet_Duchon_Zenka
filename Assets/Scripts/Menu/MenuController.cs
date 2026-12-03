@@ -10,15 +10,22 @@ public class MenuController : MonoBehaviour
     // Táto metóda sa spustí automaticky hneď po načítaní scény
     private void Start()
     {
-        MusicManager.Instance.PlayMusic("MenuBackground");
+        if (MusicManager.Instance != null)
+        {
+            MusicManager.Instance.PlayMusic("MenuBackground");
+        }
         Debug.Log("Hra sa zapla: Spúšťam 'Menu' hudbu cez Start metódu.");
 
         HookTutorialButton();
+        HookExitButton();
         SetupContinueButton();
     }
 
     [Tooltip("Tlačidlo Pokračovať (uložená hra). Ak nie je priradené, hľadá sa objekt s menom ContinueButton.")]
     public Button continueButton;
+
+    [Tooltip("Tlačidlo Ukončiť hru. Ak nie je priradené, hľadá sa objekt s menom ExitButton v tejto scéne.")]
+    public Button exitButton;
 
     // Tlačidlo Pokračovať je vidieť len keď existuje uložená hra
     private void SetupContinueButton()
@@ -108,8 +115,59 @@ public class MenuController : MonoBehaviour
         return false;
     }
 
+    // Tlačidlo Exit v hlavnom menu vypne hru (v editore ukončí Play Mode, v builde zavrie aplikáciu).
+    // Hľadá iba v aktuálnej scéne (mimo PauseMenu), aby neovplyvnilo tlačidlo "END RUN" v pauze.
+    private void HookExitButton()
+    {
+        if (exitButton != null)
+        {
+            BindQuitButton(exitButton);
+            return;
+        }
+
+        foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))
+        {
+            if (button.gameObject.scene != gameObject.scene) continue;
+            if (button.GetComponentInParent<PauseMenu>(true) != null) continue;
+            if (!IsExitButton(button)) continue;
+
+            exitButton = button;
+            BindQuitButton(button);
+        }
+    }
+
+    private void BindQuitButton(Button button)
+    {
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+        {
+            string method = button.onClick.GetPersistentMethodName(i);
+            if (method == "SetActive" || method == "SwitchToScene")
+            {
+                button.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
+            }
+        }
+
+        button.onClick.RemoveListener(Quit);
+        button.onClick.AddListener(Quit);
+    }
+
+    private static bool IsExitButton(Button button)
+    {
+        Transform t = button.transform;
+        for (int depth = 0; t != null && depth < 3; depth++, t = t.parent)
+        {
+            if (t.name == "ExitButton") return true;
+        }
+        return false;
+    }
+
     public void Quit()
     {
+        Debug.Log("Ukončujem hru.");
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
+#endif
     }
 }

@@ -295,12 +295,12 @@ public class TutorialManager : MonoBehaviour
             onSkip: ForceEndTurn);
         WaitStep(C5, "Enemy turn",
             "Now the enemy attacks. Its attack name and shape appear next to your weapons and the <color=#FF5555>red cells</color> show where it will hit.\n" +
-            "After all attacks, the <b>elements</b> of both sides activate (orange cells = lava hits).",
+            "Your <b>elements</b> activate right after your turn, and the enemy's <b>elements</b> activate after its attacks (orange cells = lava hits).",
             PlayerGridRect, () => playerTurnsStarted >= 2);
 
         // 6. Živly
         InfoStep(C6, "Elements",
-            "Some cells have an <b>element</b>. Their abilities trigger at the <b>end of every round</b> – for your cells and for the enemy's cells.\n" +
+            "Some cells have an <b>element</b>. Their abilities trigger at the <b>end of their owner's turn</b> – yours after your turn, and the enemy's after their turn.\n" +
             "<b>Basic</b> cells have no ability.", PlayerGridRect);
         InfoStep(C6, "Lava",
             "Every Lava cell deals <b>1 damage</b> to a random cell of the opponent each round.\n" +

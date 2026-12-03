@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NatureElementInfo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Nature HP
-  description: Grows into a neighbouring cell at the end of every round.
+  description: Grows into a neighbouring cell at the end of its owner's turn.
   icon: {fileID: 0}
   price: 0
   priceIncreasePerPurchase: 0

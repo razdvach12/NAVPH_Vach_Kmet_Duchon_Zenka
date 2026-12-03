@@ -14,10 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Nature HP Grid
   description: Turn one of your Max HP cells into Nature. Nature cells grow into a neighbouring cell every round.
-  icon: {fileID: 6458643512563879596, guid: 97e097ebf55b1be4697bec04f0ecd4cf, type: 3}
+  icon: {fileID: 7508057638322933102, guid: 2a71320ef4211e749a3decdbdca94ab2, type: 3}
   price: 50
+  priceIncreasePerPurchase: 0
   itemType: 3
   elementType: 3
   staminaCost: 1
   effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}

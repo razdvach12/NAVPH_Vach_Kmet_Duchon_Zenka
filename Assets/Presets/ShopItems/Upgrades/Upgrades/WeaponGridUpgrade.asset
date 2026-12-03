@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bonus Weapon size
   description: Add a new 1 damage cell to one of your weapons, or +1 damage to an existing cell (up to 3).
-  icon: {fileID: -4313814439551300985, guid: 7c88cc2b20de5d04682e96efd660f72f, type: 3}
+  icon: {fileID: 8061987603202695705, guid: aaacc0b2a872db84bbdc4c3e59e8ee91, type: 3}
   price: 80
   priceIncreasePerPurchase: 20
   itemType: 3
@@ -23,4 +23,11 @@ MonoBehaviour:
   effectValue: 0
   upgradeEffect: 1
   relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}

@@ -1127,6 +1127,26 @@ public class GridManager : MonoBehaviour
     // Rock: so šancou +1 hodnota (max 3)
     // Nature: každé kolo sa pre každého vlastníka vyberie 1 Nature políčko a rozrastie sa na 1 náhodného suseda
     //         (prázdne -> nové Nature s 1 HP, Basic -> zmení sa na Nature, Nature -> +1 HP)
+    // Zistí, či má tento grid aspoň jedno živé, neneutralizované políčko s pasívkou po ťahu (Lava, Rock, Nature)
+    public bool HasEndOfTurnElementEffects()
+    {
+        if (slots == null) return false;
+
+        foreach (GridSlot slot in slots)
+        {
+            if (slot == null || !slot.HasAliveBlock) continue;
+            SlotValue block = slot.currentBlock;
+            if (block == null || block.IsPassiveNeutralized) continue;
+
+            if (block.element == BlockElement.Lava || block.element == BlockElement.Rock || block.element == BlockElement.Nature)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Ice: uhýbanie sa rieši priamo pri zásahu (SlotValue.TakeDamage)
     public IEnumerator ApplyElementEffects(GridManager opponentGrid, float lavaPreviewTime)
     {
