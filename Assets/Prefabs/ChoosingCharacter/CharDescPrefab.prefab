@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1175402927386636520}
   - component: {fileID: 2734067202954313672}
   m_Layer: 0
-  m_Name: IceWeapon1
+  m_Name: Weapon1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -182,12 +182,12 @@ RectTransform:
   m_LocalScale: {x: 1.00008, y: 1.00008, z: 1.00008}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 9038454338779074201}
   - {fileID: 3711246800555260963}
   - {fileID: 5541358549799963568}
   - {fileID: 1175402927386636520}
   - {fileID: 7361549502001828918}
   - {fileID: 1262844512912083491}
-  - {fileID: 9038454338779074201}
   - {fileID: 732888168881741600}
   - {fileID: 5307035213541762241}
   m_Father: {fileID: 0}
@@ -208,7 +208,7 @@ GameObject:
   - component: {fileID: 7361549502001828918}
   - component: {fileID: 3223334123593292293}
   m_Layer: 0
-  m_Name: IceWeapon2
+  m_Name: Weapon2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -301,7 +301,7 @@ GameObject:
   - component: {fileID: 9038454338779074201}
   - component: {fileID: 6347810259120151071}
   m_Layer: 0
-  m_Name: backgroundIce
+  m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -530,7 +530,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1099103339047533425, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
       propertyPath: m_Name
-      value: IceCharacker
+      value: Characker
       objectReference: {fileID: 0}
     - target: {fileID: 2592916570090476978, guid: ecf6b208acfd93f40951b3e2e7b432fe, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
