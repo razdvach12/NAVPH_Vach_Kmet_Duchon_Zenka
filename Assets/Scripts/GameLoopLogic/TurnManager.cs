@@ -684,6 +684,17 @@ public class TurnManager : MonoBehaviour
     // Po výhre hráč vždy dostane zlato za nepriateľov a popup mu ukáže, koľko získal
     private void OnVictory()
     {
+        // Relikvia Časa: po výhre vylieči 20 % Max HP do náhodných políčok (nie nad maximum)
+        if (PlayerStats.Instance != null && playerGrid != null)
+        {
+            float healPercent = PlayerStats.Instance.GetHealAfterEncounter();
+            if (healPercent > 0f)
+            {
+                int healed = playerGrid.HealPercentOfMaxHpRandomly(healPercent);
+                if (healed > 0) Debug.Log($"Časa: vyliečených {healed} HP po výhre.");
+            }
+        }
+
         SavePlayerHp();
 
         pendingGoldReward = 0;
