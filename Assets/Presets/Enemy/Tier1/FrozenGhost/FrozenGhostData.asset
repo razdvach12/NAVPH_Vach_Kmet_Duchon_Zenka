@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FrozenGhostData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Frozen ghost
-  enemySprite: {fileID: 0}
+  enemySprite: {fileID: 2690813157389828147, guid: 0a103e61f7ecff14482b3a833ccce7d0, type: 3}
   tier: 1
   bodyPreset: {fileID: 11400000, guid: d982f2d3f09355e429a0f89fd41a7a3d, type: 2}
   attacks:

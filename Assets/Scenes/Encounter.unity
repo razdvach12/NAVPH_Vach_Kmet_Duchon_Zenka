@@ -353,6 +353,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5b35a97e4f44467f9cb995c0680da531, type: 2}
   - {fileID: 11400000, guid: 3632e3a0aaee4a3985aa345d9834e231, type: 2}
   - {fileID: 11400000, guid: a364b9c0e3d94984a011ff5cd8d62e19, type: 2}
+  - {fileID: 11400000, guid: b47096814d638c54696f1c379e37c562, type: 2}
+  - {fileID: 11400000, guid: 792079b294c665d428ba66681e4756a8, type: 2}
   maxStamina: 5
   currentStamina: 0
   attackPreviewTime: 2

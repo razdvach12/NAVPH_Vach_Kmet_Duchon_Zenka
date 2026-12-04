@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StumpData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Stump
-  enemySprite: {fileID: 0}
+  enemySprite: {fileID: -8269153977468629018, guid: da6e366152087af499e3bfdfb3101f87, type: 3}
   tier: 1
   bodyPreset: {fileID: 11400000, guid: 093185aaa453bdb4e93f65c61e30b62b, type: 2}
   attacks:
