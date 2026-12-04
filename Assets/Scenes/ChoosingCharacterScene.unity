@@ -191,7 +191,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 387967862295497612, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: '7x '
+      value: 8x
+      objectReference: {fileID: 0}
+    - target: {fileID: 732888168881741600, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 1150
       objectReference: {fileID: 0}
     - target: {fileID: 2734067202954313672, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -211,11 +215,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3986724423770624014, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: '100 '
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 6347810259120151071, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -949,6 +953,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1749314879}
     m_Modifications:
+    - target: {fileID: 387967862295497612, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_text
+      value: '6x '
+      objectReference: {fileID: 0}
     - target: {fileID: 2734067202954313672, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -971,7 +979,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: '150 '
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 6347810259120151071, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -2795,6 +2803,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1749314879}
     m_Modifications:
+    - target: {fileID: 387967862295497612, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_text
+      value: '7x '
+      objectReference: {fileID: 0}
     - target: {fileID: 2734067202954313672, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -2813,11 +2825,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3986724423770624014, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: '120 '
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 6347810259120151071, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -3548,6 +3560,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1749314879}
     m_Modifications:
+    - target: {fileID: 387967862295497612, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_text
+      value: '7x '
+      objectReference: {fileID: 0}
     - target: {fileID: 3917293529577672194, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
       value: "Icicle\n "
@@ -3559,6 +3575,10 @@ PrefabInstance:
     - target: {fileID: 3986724423770624014, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_text
+      value: 120
       objectReference: {fileID: 0}
     - target: {fileID: 6881194708318228401, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text

@@ -577,13 +577,16 @@ public class GridManager : MonoBehaviour
         ClearPreview();
         if (!isPlayerGrid) return;
 
-        foreach (var (slot, _) in GetOverlappedSlots(centerSlot, attackPreset))
+        foreach (var (slot, attackCell) in GetOverlappedSlots(centerSlot, attackPreset))
         {
             Color previewColor = slot.HasAliveBlock
                 ? new Color(0.65f, 0.15f, 0.9f, 0.9f)
                 : new Color(0.65f, 0.45f, 0.9f, 0.45f);
 
             slot.SetHighlight(true, previewColor);
+
+            // Rovnako ako pri zbrani hráča: číslo damagu na políčku, iba ak je viac ako 1
+            slot.SetDamageLabel(GetDamage(attackCell, slot));
         }
     }
 
@@ -657,7 +660,7 @@ public class GridManager : MonoBehaviour
         if (!isPlayerGrid) return;
 
         var overlapped = GetOverlappedSlots(centerSlot, potionPreset);
-        foreach (var (slot, _) in overlapped)
+        foreach (var (slot, potionCell) in overlapped)
         {
             // Zelená ak bolo políčko v Max HP a je zničené (0) alebo poškodené
             Color previewColor = slot.CanBeHealed
@@ -665,6 +668,9 @@ public class GridManager : MonoBehaviour
                 : new Color(0.7f, 0.7f, 0.7f, 0.35f);
 
             slot.SetHighlight(true, previewColor);
+
+            // Rovnako ako pri zbraniach: koľko políčko vylieči, iba ak viac ako 1
+            slot.SetDamageLabel(potionCell.thickness);
         }
     }
 

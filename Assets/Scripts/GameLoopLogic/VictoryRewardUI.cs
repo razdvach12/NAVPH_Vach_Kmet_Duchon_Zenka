@@ -40,6 +40,9 @@ public class VictoryRewardUI : MonoBehaviour
     [Tooltip("Panel s tlačidlami Lava / Ice / Nature / Rock (On Click -> OnClickLava, OnClickIce, ...)")]
     [SerializeField] private GameObject elementChoicesPanel;
 
+    [Tooltip("Rodič odmien (VictoryRewards) - skryje sa celý aj s textom, keď si hráč odmenu vyberie a použije")]
+    [SerializeField] private GameObject rewardsGroup;
+
     private Canvas canvas;
     private bool rewardClaimed;
     private bool isTargeting;     // Hráč práve umiestňuje odmenu na grid (popup je skrytý)
@@ -72,6 +75,7 @@ public class VictoryRewardUI : MonoBehaviour
         rewardClaimed = false;
         isTargeting = false;
         maxHpCellsLeft = maxHpCellsReward;
+        if (rewardsGroup != null) rewardsGroup.SetActive(true);
         RewardTargetingController.EnsureInstance();
         ShowRewardChoices();
     }
@@ -211,6 +215,7 @@ public class VictoryRewardUI : MonoBehaviour
         isTargeting = false;
         rewardClaimed = true;
         HideAllChoices();
+        if (rewardsGroup != null) rewardsGroup.SetActive(false);
         SetPopupVisible(true);
     }
 

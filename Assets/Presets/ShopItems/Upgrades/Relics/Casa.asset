@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23e4aaed00e69b34f9887f5132b6217f, type: 3}
   m_Name: Casa
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Casa
+  itemName: Goblet
   description: After every won fight heals 20% of your max HP (random cells, never above max).
   icon: {fileID: 8061813350386338323, guid: 4623ea6922f99d2468c742bb991c4135, type: 3}
   price: 120
