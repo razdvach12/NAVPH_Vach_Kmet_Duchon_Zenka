@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: You won!
+  m_text: The End
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 52412df98f3b28d46b5306ac8a1bb062, type: 2}
   m_sharedMaterial: {fileID: 5958603249609311203, guid: 52412df98f3b28d46b5306ac8a1bb062, type: 2}
@@ -5327,7 +5327,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &971293477
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8387,7 +8387,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6944879631711811895, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
       propertyPath: m_text
@@ -10010,7 +10010,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 912345681}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5b676ae31c14066947d943742471886, type: 3}
   m_Name:

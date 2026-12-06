@@ -89,7 +89,7 @@ public class LoadingScene : MonoBehaviour
         "SwitchToScene", "SwitchToTargetScene", "OnClickStartButton", "OnClickBackToMenuButton",
         "OnClickPlay", "OnClickShop", "OnClickExitShop", "OnClickReturnToMap", "OnClickMenu",
         "OnClickTreasureScene", "OnClickMeadowScene", "OnClickNormalEncounter",
-        "OnClickChallengingEncounter", "OnClickRoomEncounter", "OpenTutorial"
+        "OnClickChallengingEncounter", "OnClickRoomEncounter", "OpenTutorial", "ChangeScene"
     };
 
     // Niektoré tlačidlá majú v OnClick okrem prechodu na scénu aj SetActive(false) na celom Canvase
@@ -146,6 +146,34 @@ public class LoadingScene : MonoBehaviour
     {
         if (Instance != null) Instance.SwitchToScene(buildIndex, !keepMusic);
         else SceneManager.LoadScene(buildIndex);
+    }
+
+    // Načíta scénu podľa mena (napr. z On Click tlačidla) - tiež cez loading obrazovku
+    public static void Load(string sceneName)
+    {
+        int index = GetBuildIndex(sceneName);
+        if (index < 0)
+        {
+            Debug.LogError($"LoadingScene: scéna '{sceneName}' nie je v Build Settings.");
+            return;
+        }
+        Load(index);
+    }
+
+    // Build index podľa mena scény (alebo cesty) z Build Settings, -1 = nenájdená
+    public static int GetBuildIndex(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return -1;
+        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        {
+            string path = SceneUtility.GetScenePathByBuildIndex(i);
+            if (path == sceneName
+                || string.Equals(System.IO.Path.GetFileNameWithoutExtension(path), sceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void SwitchToTargetScene()

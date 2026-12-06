@@ -2433,6 +2433,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
   continueButton: {fileID: 0}
+  exitButton: {fileID: 0}
 --- !u!1 &1667946669
 GameObject:
   m_ObjectHideFlags: 0
@@ -2654,6 +2655,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 6b95b7f4991b1844b93a88634ab584ff, type: 3}
   - trackName: CharacterSelBackground
     clip: {fileID: 8300000, guid: 63e48564c8ab59944916d546b0942746, type: 3}
+  - trackName: MeadowBackground
+    clip: {fileID: 8300000, guid: 8b4a895b005c34649b018be8d7f25b8a, type: 3}
+  - trackName: ChestBackground
+    clip: {fileID: 8300000, guid: 19c5274529aa3914080f6ad90dc45fc6, type: 3}
   - trackName: MapBackground
     clip: {fileID: 8300000, guid: d61212c78e1a47248b04fdf0604f16b5, type: 3}
   - trackName: EncounterBackground1
@@ -2676,8 +2681,6 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 6016a76da889c1b48b754e78ff052313, type: 3}
   - trackName: Boom
     clip: {fileID: 8300000, guid: e9994945e416fe74a8a9205258f0fb2e, type: 3}
-  - trackName: MeadowBackground
-    clip: {fileID: 8300000, guid: 8b4a895b005c34649b018be8d7f25b8a, type: 3}
 --- !u!1 &1878537982
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,11 +1,11 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class SceneController : MonoBehaviour
 {
     public void ChangeScene(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
+        if (LoadingScene.IsBusy) return;
+        LoadingScene.Load(sceneName); // Všetky prechody medzi scénami idú cez loading obrazovku
     }
 
 

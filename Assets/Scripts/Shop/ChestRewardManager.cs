@@ -50,6 +50,12 @@ public class ChestRewardManager : MonoBehaviour
 
     private void Start()
     {
+        // Hudba ChestScene z MusicLibrary (Track Name "ChestBackground")
+        if (MusicManager.Instance != null)
+        {
+            MusicManager.Instance.PlayMusic("ChestBackground");
+        }
+
         SetupTreasureUI();
         GenerateChestRewards();
     }

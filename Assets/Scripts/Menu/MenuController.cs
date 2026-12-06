@@ -66,14 +66,16 @@ public class MenuController : MonoBehaviour
 
     public void Play()
     {
-        SceneManager.LoadScene("MenuScene");
-        MusicManager.Instance.PlayMusic("Menu");
+        if (LoadingScene.IsBusy) return;
+        LoadingScene.Load(SceneIds.Menu);
+        if (MusicManager.Instance != null) MusicManager.Instance.PlayMusic("Menu");
         Debug.Log("Play button clicked. Loading MenuScene and playing 'Menu' music.");
     }
 
     public void ChangeScene(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
+        if (LoadingScene.IsBusy) return;
+        LoadingScene.Load(sceneName);
     }
 
     // Tlačidlo TUTORIAL - načíta TutorialScene cez loading obrazovku (rovnako ako ostatné scény)

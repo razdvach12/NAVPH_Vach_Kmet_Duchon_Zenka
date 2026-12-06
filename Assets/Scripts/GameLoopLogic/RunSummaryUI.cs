@@ -99,11 +99,13 @@ public class RunSummaryUI : MonoBehaviour
         FillStats();
     }
 
+    // Tlačidlo MENU - najprv ThanksScene (poďakovanie), odtiaľ sa ide do menu
     public void BackToMenu()
     {
         if (LoadingScene.IsBusy) return;
         LastRunWon = false;
-        LoadingScene.Load(SceneIds.Menu);
+        MapRunState.Clear();
+        LoadingScene.Load(SceneIds.Thanks);
     }
 
     // Tlačidlá z návrhu majú v OnClick iba prepínanie objektov (SetActive) - vypneme ho a dáme vlastnú akciu
