@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class CharacterSelectionManager : MonoBehaviour
 {
@@ -10,6 +12,12 @@ public class CharacterSelectionManager : MonoBehaviour
     [Header("Mapa")]
     [Tooltip("Z tohto presetu sa po stlačení Start vygeneruje mapa pre celú hru")]
     public MapPreset mapPreset;
+
+    [Header("Predvolená postava (zvolená hneď po vstupe do scény)")]
+    [Tooltip("Tlačidlo postavy, ktorého OnClick sa zavolá v Start (napr. IceCharacker). Prázdne = hľadá sa tlačidlo s menom začínajúcim na 'Ice'.")]
+    public Button defaultCharacterButton;
+    [Tooltip("Postava, ktorá sa zvolí, ak sa tlačidlo nenájde (IceCharacter).")]
+    public CharacterData defaultCharacter;
 
     private class WeaponHoverEntry
     {
@@ -32,6 +40,61 @@ public class CharacterSelectionManager : MonoBehaviour
         }
 
         SetupWeaponHoverPreviews();
+
+        SelectDefaultCharacter();
+    }
+
+    // Po vstupe do scény je už "zakliknutá" predvolená postava (Ice) - dá sa hneď stlačiť START GAME
+    private void SelectDefaultCharacter()
+    {
+        Button button = defaultCharacterButton;
+        if (button == null)
+        {
+            // Fallback: tlačidlo postavy, ktorého meno začína na "Ice"
+            foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include))
+            {
+                if (b != null && b.name.StartsWith("Ice", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    button = b;
+                    break;
+                }
+            }
+        }
+
+        if (button != null)
+        {
+            // Rovnaký efekt ako klik (panely, SelectCharacter...), ale bez zvuku kliknutia
+            InvokeWithoutSounds(button.onClick);
+
+            AvatarOutline outline = button.GetComponent<AvatarOutline>();
+            if (outline != null) outline.Select();
+        }
+
+        if (selectedCharacter == null && defaultCharacter != null)
+        {
+            SelectCharacter(defaultCharacter);
+        }
+    }
+
+    private static void InvokeWithoutSounds(UnityEvent evt)
+    {
+        int count = evt.GetPersistentEventCount();
+        List<int> muted = new List<int>();
+        for (int i = 0; i < count; i++)
+        {
+            if (evt.GetPersistentTarget(i) is AudioSource)
+            {
+                muted.Add(i);
+                evt.SetPersistentListenerState(i, UnityEventCallState.Off);
+            }
+        }
+
+        evt.Invoke();
+
+        foreach (int i in muted)
+        {
+            evt.SetPersistentListenerState(i, UnityEventCallState.RuntimeOnly);
+        }
     }
 
     private void Update()
@@ -171,8 +234,13 @@ public class CharacterSelectionManager : MonoBehaviour
     // Univerzálna metóda pre hociktorú postavu
     public void SelectCharacter(CharacterData character)
     {
+        if (character == null) return;
+
         selectedCharacter = character;
         Debug.Log($"Zvolený hrdina: {character.characterName}");
+
+        // Hodnoty postavy (goldy, HP grid, zbrane...) sú v PlayerStats uložené hneď po výbere
+        PlayerStats.EnsureInstance().InitializeCharacter(character);
     }
 
 
