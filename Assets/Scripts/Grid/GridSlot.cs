@@ -159,8 +159,12 @@ public class GridSlot : MonoBehaviour
         shieldIcon.gameObject.SetActive(true);
     }
 
-    // Číslo damagu na políčku pri náhľade zbrane (zobrazí sa iba pri damage > 1, 0 = skryť)
+    // Číslo damagu na políčku pri náhľade zbrane aj útoku nepriateľa (zobrazí sa iba pri damage > 1, 0 = skryť)
     private TMPro.TextMeshPro damageLabel;
+
+    // Rovnaký font ako väčšina hry (asset je v TextMesh Pro/Resources/Fonts & Materials)
+    private const string DamageLabelFontPath = "Fonts & Materials/PressStart2P-Regular SDF";
+    private static TMPro.TMP_FontAsset s_damageLabelFont;
 
     public void SetDamageLabel(int damage)
     {
@@ -176,8 +180,10 @@ public class GridSlot : MonoBehaviour
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0f, 0f, -0.1f);
             damageLabel = go.AddComponent<TMPro.TextMeshPro>();
+            if (s_damageLabelFont == null) s_damageLabelFont = Resources.Load<TMPro.TMP_FontAsset>(DamageLabelFontPath);
+            if (s_damageLabelFont != null) damageLabel.font = s_damageLabelFont;
             damageLabel.alignment = TMPro.TextAlignmentOptions.Center;
-            damageLabel.fontSize = 6;
+            damageLabel.fontSize = 3;
             damageLabel.fontStyle = TMPro.FontStyles.Bold;
             damageLabel.color = Color.white;
             damageLabel.outlineWidth = 0.25f;

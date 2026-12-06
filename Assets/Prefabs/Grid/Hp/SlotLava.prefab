@@ -65,6 +65,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 5682938899575502195, guid: c1d8c9b6d55fe1246a0b11764eaa21a3, type: 3}
     - target: {fileID: 7513674182713928493, guid: dda1b789bd690f44fabb1613b7273bc6, type: 3}
+      propertyPath: m_Size.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7513674182713928493, guid: dda1b789bd690f44fabb1613b7273bc6, type: 3}
+      propertyPath: m_Size.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7513674182713928493, guid: dda1b789bd690f44fabb1613b7273bc6, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -2989301033236174271, guid: b5f6cf62d49dec94791afebe34a9b854, type: 3}

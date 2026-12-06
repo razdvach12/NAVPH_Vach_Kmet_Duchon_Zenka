@@ -546,7 +546,7 @@ public class TurnManager : MonoBehaviour
         if (enemyAttackLabel == null) return;
         showingPlayerDamage = true;
         enemyAttackLabel.gameObject.SetActive(true);
-        enemyAttackLabel.text = damage.ToString();
+        enemyAttackLabel.text = $"{damage} dmg";
         if (enemyAttackTargetingIcon != null) enemyAttackTargetingIcon.enabled = false;
     }
 

@@ -13,16 +13,29 @@ MonoBehaviour:
   m_Name: HpPotion
   m_EditorClassIdentifier: Assembly-CSharp::ConsumableData
   itemName: 'Health Potion '
-  description: Heals up to 6 lost layers of your Max HP cells in a small random shape. Costs 1 stamina.
+  description: Heals up to 11 lost layers of your Max HP cells in a random shape. Costs 1 stamina.
   icon: {fileID: 3861579366159045020, guid: 304fd8dd945e76442adde34d24b01361, type: 3}
   price: 30
+  priceIncreasePerPurchase: 0
   itemType: 1
   elementType: 0
   staminaCost: 1
   effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}
   consumableEffect: 2
   consumableShapes:
   - {fileID: 11400000, guid: 98b309533fd00dc4b91751bc5d654ef2, type: 2}
   - {fileID: 11400000, guid: 4865e5e0dc7c8284aa46fda6f69adbbc, type: 2}
   - {fileID: 11400000, guid: 2a6896e08b4d1f44bacd35a484194192, type: 2}
+  - {fileID: 11400000, guid: 8cb8d5bf8f0394242bf4355b441431ae, type: 2}
+  - {fileID: 11400000, guid: 9f1a151c137fc6446b7edf17aca2c8e7, type: 2}
+  sourceAsset: {fileID: 0}

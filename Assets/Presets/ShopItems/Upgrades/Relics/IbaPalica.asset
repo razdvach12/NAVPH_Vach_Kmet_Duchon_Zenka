@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23e4aaed00e69b34f9887f5132b6217f, type: 3}
   m_Name: IbaPalica
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Iba Palica
+  itemName: Stick
   description: Just a stick. It does nothing... or does it?
   icon: {fileID: -2035053504618312489, guid: 7b0f9f37b535a054b817183961fa14a4, type: 3}
   price: 30
@@ -29,4 +29,5 @@ MonoBehaviour:
   relicGoldBonusMin: 0
   relicGoldBonusMax: 0
   relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 0}

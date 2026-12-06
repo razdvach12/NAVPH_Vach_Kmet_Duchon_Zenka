@@ -17,7 +17,7 @@ MonoBehaviour:
   backgroundSprite: {fileID: -6572040426436272992, guid: e914ec2279d8ef24b804159a21727275, type: 3}
   mapHandSprite: {fileID: 358872970413521119, guid: 46228faa19dcb0e498b1d59b50ea4c8c, type: 3}
   mapFingerSprite: {fileID: 7001229120562699580, guid: 51a5cf6ce0f44ae4cb2d05eb8f634e52, type: 3}
-  startingGold: 150
+  startingGold: 300
   startingStamina: 6
   healthGridPreset: {fileID: 11400000, guid: f40c38bf125f6b64b90cf077a011f983, type: 2}
   startingWeapons:
