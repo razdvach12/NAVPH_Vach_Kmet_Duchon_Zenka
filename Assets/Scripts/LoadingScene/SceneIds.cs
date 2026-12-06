@@ -9,6 +9,7 @@ public static class SceneIds
 	public const int Chest = 6;
 	public const int Encounter = 7;
 	public const int Meadow = 8;
-	public const int Final = 9;
+	public const int Thanks = 9;
 	public const int Tutorial = 10;
+	public const int Final = 11; // FinalScene - výhra nad bossom aj smrť (súhrn runu)
 }

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: Rock Tank
   characterSprite: {fileID: -3740522674909743370, guid: dd8b0d2d52836574a88fdbae5a854b76, type: 3}
+  characterAnimator: {fileID: 9100000, guid: a1e9412bb3010a84787b22efc12eec41, type: 2}
   backgroundSprite: {fileID: -9192180232408099017, guid: c75a6c5283d22fa4abb5a102e98f1efc, type: 3}
   mapHandSprite: {fileID: -7355260356784770557, guid: 81fa77baf719ea74da2e9abb403cbe71, type: 3}
   mapFingerSprite: {fileID: 1484025325969547760, guid: 4d2c4cde6ffd23444acc967c711467d5, type: 3}

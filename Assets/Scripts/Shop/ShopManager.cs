@@ -45,6 +45,10 @@ public class ShopManager : MonoBehaviour
     public Button relicTabButton;
     public Button upgradeTabButton;
 
+    [Header("Predaj zbraní (krížik pri zbrani hráča)")]
+    [Tooltip("Koľko z ceny zbrane dostane hráč späť pri predaji (0.7 = 70 %)")]
+    [Range(0f, 1f)] public float weaponSellRefundPercent = 0.7f;
+
     [Header("Reroll (znovu vygeneruje iba práve otvorenú sekciu)")]
     public Button rerollButton;
     [Tooltip("Cena za reroll v goldoch (0 = zadarmo)")]
@@ -191,7 +195,8 @@ public class ShopManager : MonoBehaviour
 
     public void GenerateShopStock() 
     {
-        FillSlotsRandomly(allWeaponItems, weaponSlots);
+        // Zbrane, ktoré už hráč má, sa v obchode neponúkajú
+        FillSlotsRandomly(PlayerStats.WithoutOwnedWeapons(allWeaponItems), weaponSlots);
         FillSlotsRandomly(allConsumableItems, consumableSlots);
         FillSlotsRandomly(PlayerStats.WithoutOwnedRelics(allRelicItems), relicSlots);
         FillSlotsRandomly(allUpgradeItems, upgradeSlots);
@@ -245,7 +250,7 @@ public class ShopManager : MonoBehaviour
         switch (currentSection)
         {
             case ShopSection.Weapons:
-                RerollSlots(allWeaponItems, weaponSlots);
+                RerollSlots(PlayerStats.WithoutOwnedWeapons(allWeaponItems), weaponSlots);
                 wasWeaponsEmpty = IsSectionEmpty(weaponSlots);
                 break;
             case ShopSection.Consumables:
@@ -368,6 +373,40 @@ public class ShopManager : MonoBehaviour
                 slot.SetItem(null);
             }
         }
+    }
+
+    // --- PREDAJ ZBRANÍ ---
+
+    // Predmet z obchodu, ktorý predáva danú zbraň (aj pre zväčšenú kópiu - porovnáva sa ikona)
+    public ItemData FindWeaponItem(GridPreset weapon)
+    {
+        if (weapon == null || allWeaponItems == null) return null;
+        foreach (ItemData item in allWeaponItems)
+        {
+            if (item == null || item.itemType != ItemType.Weapon) continue;
+            if (PlayerStats.IsSameWeapon(item.weaponGridPreset, weapon)) return item;
+            if (item.icon != null && item.icon == weapon.weaponIcon) return item;
+        }
+        return null;
+    }
+
+    // Koľko goldov hráč dostane za predaj zbrane (70 % plnej ceny; zbraň mimo databázy obchodu = 0)
+    public int GetWeaponSellPrice(GridPreset weapon)
+    {
+        ItemData item = FindWeaponItem(weapon);
+        if (item == null || item.price <= 0) return 0;
+        return Mathf.RoundToInt(item.price * weaponSellRefundPercent);
+    }
+
+    public void SellPlayerWeapon(int index)
+    {
+        PlayerStats stats = PlayerStats.Instance;
+        if (stats == null || index < 0 || index >= stats.unlockedWeapons.Count) return;
+
+        GridPreset weapon = stats.unlockedWeapons[index];
+        int refund = GetWeaponSellPrice(weapon);
+        stats.SellWeapon(index, refund);
+        Debug.Log($"Predaná zbraň {(weapon != null ? weapon.name : "?")} za {refund} goldov.");
     }
 
     // --- KONTROLA VYPREDANIA A ZNEFUNKČNENIE TLAČIDIEL ---

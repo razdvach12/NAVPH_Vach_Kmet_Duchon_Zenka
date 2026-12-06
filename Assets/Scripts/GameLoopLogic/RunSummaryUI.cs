@@ -2,58 +2,107 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Súhrn runu (FinalScene): prvá stránka (You won! + PROCEED), po kliknutí stránka so štatistikami,
-// HP gridom a zbraňami hráča. Rozloženie je prevzaté z DeathSceneNOTDONE (AllStatsSummary).
+// Súhrn runu (FinalScene) - sem sa dostane hráč po porazení bossa aj po smrti.
+//  - Smrť:  najprv FirstInteractionMessage ("YOU HAVE DIED" + PROCEED), po PROCEED stránka AllStatsSummary.
+//  - Výhra: rovno AllStatsSummary.
+// AllStatsSummary: štatistiky runu, HP grid, zbrane (sloty Weapon1..N, plnia sa po riadkoch zľava doprava),
+// relikvie (plnia sa sprava doľava) a animovaná postava, za ktorú hráč hral. Nevyplnené sloty sa skryjú.
+// Skript sa do FinalScene pridá sám (netreba ho ručne dávať na objekt), dá sa ale dať aj ručne.
 public class RunSummaryUI : MonoBehaviour
 {
-    [Tooltip("Stránka so štatistikami (AllStatsSummary) - na začiatku sa skryje")]
+    // Nastaví TurnManager pred načítaním FinalScene (true = porazený boss, false = smrť)
+    public static bool LastRunWon;
+
+    [Tooltip("Úvodná stránka po smrti (FirstInteractionMessage). Prázdne = nájde sa podľa mena")]
+    [SerializeField] private GameObject firstPage;
+
+    [Tooltip("Stránka so štatistikami (AllStatsSummary). Prázdne = nájde sa podľa mena")]
     [SerializeField] private GameObject statsPage;
 
-    [Tooltip("Názvy objektov pod Canvasom, ktoré ostávajú zobrazené na oboch stránkach")]
-    [SerializeField] private List<string> alwaysVisible = new List<string> { "Background" };
+    [Tooltip("Sloty relikvií (Image). Prázdne = nájdu sa objekty s 'Relic' v mene pod AllStatsSummary; ak žiadne nie sú, vytvoria sa vpravo hore")]
+    [SerializeField] private List<Image> relicSlots = new List<Image>();
+
+    [Header("Automaticky vytvorené sloty relikvií (ak v scéne žiadne nie sú)")]
+    [SerializeField] private int autoRelicSlotCount = 8;
+    [SerializeField] private float autoRelicSlotSize = 77f;
+    [SerializeField] private float autoRelicSlotSpacing = 24f;
+    [SerializeField] private Vector2 autoRelicMargin = new Vector2(28f, 24f);
 
     [Tooltip("HP grid v náhľade bol navrhnutý pre 4x4 - väčší grid sa zmenší, aby sa zmestil")]
     [SerializeField] private int designedGridSize = 4;
 
-    private Transform canvasRoot;
+    private bool filled;
+
+    // --- AUTOMATICKÉ PRIDANIE DO FinalScene ---
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneHook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.buildIndex != SceneIds.Final && scene.name != "FinalScene") return;
+        if (FindAnyObjectByType<RunSummaryUI>(FindObjectsInactive.Include) != null) return;
+
+        GameObject stats = FindSceneObject("AllStatsSummary");
+        if (stats == null)
+        {
+            Debug.LogWarning("RunSummaryUI: vo FinalScene chýba objekt AllStatsSummary.");
+            return;
+        }
+
+        // Na objekt, ktorý je vždy zapnutý (Canvas), aby sa Awake/Start určite zavolali
+        Transform host = stats.transform.parent != null ? stats.transform.parent : stats.transform;
+        host.gameObject.AddComponent<RunSummaryUI>();
+    }
+
+    // --- PRIEBEH ---
 
     private void Awake()
     {
+        if (statsPage == null) statsPage = FindSceneObject("AllStatsSummary");
+        if (firstPage == null) firstPage = FindSceneObject("FirstInteractionMessage");
+
         if (statsPage == null)
         {
-            Debug.LogWarning("RunSummaryUI: nie je priradená stránka so štatistikami.");
+            Debug.LogWarning("RunSummaryUI: nie je priradená stránka so štatistikami (AllStatsSummary).");
             enabled = false;
             return;
         }
 
-        canvasRoot = statsPage.transform.parent;
-        statsPage.SetActive(false);
+        HookButton(FindChild(firstPage != null ? firstPage.transform : null, "ProceedToStatsButton"), ShowStats);
+        HookButton(FindChild(statsPage.transform, "BackToMenuButton"), BackToMenu);
 
-        // Na prvej stránke nahradí tlačidlo MENU tlačidlo PROCEED (MENU je až pri štatistikách)
-        Transform firstPageMenu = canvasRoot.Find("BackToMenuButton");
-        if (firstPageMenu != null) firstPageMenu.gameObject.SetActive(false);
-
-        HookButton(canvasRoot.Find("ProceedToStatsButton"), ShowStats);
-        HookButton(statsPage.transform.Find("BackToMenuButton"), BackToMenu);
+        if (LastRunWon || firstPage == null)
+        {
+            // Výhra - rovno súhrn
+            ShowStats();
+        }
+        else
+        {
+            // Smrť - najprv správa "YOU HAVE DIED", súhrn až po PROCEED
+            statsPage.SetActive(false);
+            firstPage.SetActive(true);
+        }
     }
 
     public void ShowStats()
     {
-        FillStats();
-
-        foreach (Transform child in canvasRoot)
-        {
-            if (child.gameObject == statsPage || alwaysVisible.Contains(child.name)) continue;
-            child.gameObject.SetActive(false);
-        }
+        if (firstPage != null) firstPage.SetActive(false);
         statsPage.SetActive(true);
+        FillStats();
     }
 
     public void BackToMenu()
     {
         if (LoadingScene.IsBusy) return;
+        LastRunWon = false;
         LoadingScene.Load(SceneIds.Menu);
     }
 
@@ -71,10 +120,9 @@ public class RunSummaryUI : MonoBehaviour
                 button.onClick.SetPersistentListenerState(i, UnityEventCallState.Off);
             }
         }
+        button.onClick.RemoveListener(action);
         button.onClick.AddListener(action);
     }
-
-    private bool filled;
 
     private void FillStats()
     {
@@ -97,6 +145,7 @@ public class RunSummaryUI : MonoBehaviour
         }
 
         FillWeapons(stats);
+        FillRelics(stats);
         FillAvatar(stats);
         FitHealthGrid(stats);
     }
@@ -111,39 +160,201 @@ public class RunSummaryUI : MonoBehaviour
         return null;
     }
 
-    // Sloty Weapon1..WeaponN - ikony zbraní hráča, prázdne sloty sa skryjú
+    // --- ZBRANE: sloty Weapon1..N, plnia sa po riadkoch zhora nadol, v riadku zľava doprava ---
+
     private void FillWeapons(PlayerStats stats)
     {
         List<GridPreset> weapons = stats != null ? stats.unlockedWeapons : new List<GridPreset>();
 
+        var slots = new List<Image>();
         foreach (Transform t in statsPage.GetComponentsInChildren<Transform>(true))
         {
-            if (!t.name.StartsWith("Weapon") || !int.TryParse(t.name.Substring("Weapon".Length), out int number)) continue;
-
-            int index = number - 1;
-            GridPreset weapon = index >= 0 && index < weapons.Count ? weapons[index] : null;
+            if (!t.name.StartsWith("Weapon") || !int.TryParse(t.name.Substring("Weapon".Length), out _)) continue;
             Image image = t.GetComponent<Image>();
+            if (image != null) slots.Add(image);
+        }
 
-            bool show = weapon != null && weapon.weaponIcon != null && image != null;
-            t.gameObject.SetActive(show);
-            if (!show) continue;
+        slots.Sort((a, b) =>
+        {
+            Vector3 pa = a.rectTransform.position;
+            Vector3 pb = b.rectTransform.position;
+            float rowTolerance = Mathf.Max(a.rectTransform.rect.height, 1f) * Mathf.Abs(a.rectTransform.lossyScale.y) * 0.5f;
+            if (Mathf.Abs(pa.y - pb.y) > rowTolerance) return pb.y.CompareTo(pa.y); // vyšší riadok skôr
+            return pa.x.CompareTo(pb.x); // v riadku zľava doprava
+        });
 
-            image.sprite = weapon.weaponIcon;
-            image.preserveAspect = true;
-            image.enabled = true;
+        int next = 0;
+        foreach (GridPreset weapon in weapons)
+        {
+            if (weapon == null || weapon.weaponIcon == null) continue;
+            if (next >= slots.Count)
+            {
+                Debug.LogWarning("RunSummaryUI: hráč má viac zbraní, ako je slotov Weapon vo FinalScene.");
+                break;
+            }
+            SetSlot(slots[next++], weapon.weaponIcon);
+        }
+        for (int i = next; i < slots.Count; i++) SetSlot(slots[i], null);
+    }
+
+    // --- RELIKVIE: plnia sa sprava doľava (prvá relikvia v slote úplne vpravo) ---
+
+    private void FillRelics(PlayerStats stats)
+    {
+        List<ItemData> relics = stats != null ? stats.relics : new List<ItemData>();
+
+        List<Image> slots = GetRelicSlots();
+        slots.Sort((a, b) =>
+        {
+            Vector3 pa = a.rectTransform.position;
+            Vector3 pb = b.rectTransform.position;
+            float rowTolerance = Mathf.Max(a.rectTransform.rect.height, 1f) * Mathf.Abs(a.rectTransform.lossyScale.y) * 0.5f;
+            if (Mathf.Abs(pa.y - pb.y) > rowTolerance) return pb.y.CompareTo(pa.y);
+            return pb.x.CompareTo(pa.x); // sprava doľava
+        });
+
+        int next = 0;
+        foreach (ItemData relic in relics)
+        {
+            if (relic == null || relic.icon == null) continue;
+            if (next >= slots.Count)
+            {
+                Debug.LogWarning("RunSummaryUI: hráč má viac relikvií, ako je slotov vo FinalScene.");
+                break;
+            }
+            SetSlot(slots[next++], relic.icon);
+        }
+        for (int i = next; i < slots.Count; i++) SetSlot(slots[i], null);
+    }
+
+    private List<Image> GetRelicSlots()
+    {
+        var result = new List<Image>();
+        foreach (Image img in relicSlots)
+        {
+            if (img != null) result.Add(img);
+        }
+        if (result.Count > 0) return result;
+
+        foreach (Image img in statsPage.GetComponentsInChildren<Image>(true))
+        {
+            if (img.name.IndexOf("Relic", System.StringComparison.OrdinalIgnoreCase) >= 0
+                && img.GetComponent<TMP_Text>() == null)
+            {
+                result.Add(img);
+            }
+        }
+        if (result.Count > 0) return result;
+
+        return CreateRelicSlots();
+    }
+
+    // V scéne nie sú sloty relikvií - vytvoríme rad štvorčekov vpravo hore (rovnaký vzhľad ako sloty zbraní)
+    private List<Image> CreateRelicSlots()
+    {
+        var result = new List<Image>();
+
+        Image template = null;
+        foreach (Transform t in statsPage.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name.StartsWith("Weapon") && int.TryParse(t.name.Substring("Weapon".Length), out _))
+            {
+                template = t.GetComponent<Image>();
+                if (template != null) break;
+            }
+        }
+
+        GameObject container = new GameObject("RelicsSection", typeof(RectTransform));
+        RectTransform crt = (RectTransform)container.transform;
+        crt.SetParent(statsPage.transform, false);
+        crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(1f, 1f);
+        crt.anchoredPosition = new Vector2(-autoRelicMargin.x, -autoRelicMargin.y);
+        crt.sizeDelta = Vector2.zero;
+
+        for (int i = 0; i < autoRelicSlotCount; i++)
+        {
+            Image img;
+            if (template != null)
+            {
+                img = Instantiate(template, crt);
+                img.gameObject.SetActive(true);
+            }
+            else
+            {
+                img = new GameObject("Image", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                img.transform.SetParent(crt, false);
+            }
+            img.name = "RelicSlot" + (i + 1);
+
+            RectTransform rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+            rt.localScale = Vector3.one;
+            rt.sizeDelta = new Vector2(autoRelicSlotSize, autoRelicSlotSize);
+            rt.anchoredPosition = new Vector2(-i * (autoRelicSlotSize + autoRelicSlotSpacing), 0f);
+            result.Add(img);
+        }
+        return result;
+    }
+
+    // Vyplnený slot = ikona; prázdny slot sa skryje (ostáva na mieste, aby sa rozloženie nepohlo)
+    private static void SetSlot(Image slot, Sprite icon)
+    {
+        if (!slot.gameObject.activeSelf) slot.gameObject.SetActive(true);
+
+        CanvasGroup group = slot.GetComponent<CanvasGroup>();
+        if (group == null) group = slot.gameObject.AddComponent<CanvasGroup>();
+
+        bool visible = icon != null;
+        group.alpha = visible ? 1f : 0f;
+        group.blocksRaycasts = visible;
+        group.interactable = visible;
+
+        if (visible)
+        {
+            slot.sprite = icon;
+            slot.color = Color.white;
+            slot.preserveAspect = false;
+            slot.enabled = true;
+            slot.SetNativeSize(); // Pôvodná veľkosť ikony - nie roztiahnutá podľa slotu
         }
     }
 
+    // --- POSTAVA: obrázok + rovnaký animator ako v ChoosingCharacterScene ---
+
     private void FillAvatar(PlayerStats stats)
     {
-        if (stats == null || stats.playerSprite == null) return;
-
         Transform avatar = FindChild(statsPage.transform, "PlayerAvatar");
         Image image = avatar != null ? avatar.GetComponent<Image>() : null;
         if (image == null) return;
 
-        image.sprite = stats.playerSprite;
-        image.preserveAspect = true;
+        // Natívna veľkosť (aj pri každom snímku animácie), nohy ostávajú na podstavci.
+        // Nastaví sa vždy - aj keď sa FinalScene spustí priamo v editore bez PlayerStats.
+        NativeSizeImage nativeSize = avatar.GetComponent<NativeSizeImage>();
+        if (nativeSize == null) nativeSize = avatar.gameObject.AddComponent<NativeSizeImage>();
+
+        if (stats == null)
+        {
+            nativeSize.Apply();
+            return;
+        }
+
+        CharacterData character = stats.selectedCharacter;
+        Sprite sprite = character != null && character.characterSprite != null ? character.characterSprite : stats.playerSprite;
+        if (sprite != null) image.sprite = sprite;
+        nativeSize.Apply();
+
+        RuntimeAnimatorController controller = character != null ? character.characterAnimator : null;
+        Animator animator = avatar.GetComponent<Animator>();
+        if (controller != null)
+        {
+            if (animator == null) animator = avatar.gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.enabled = true;
+        }
+        else if (animator != null && animator.runtimeAnimatorController == null)
+        {
+            animator.enabled = false;
+        }
     }
 
     // HP grid sa vygeneruje sám z PlayerStats (GridManager.Start); väčší grid zmenšíme, aby sa zmestil do rámika
@@ -162,11 +373,24 @@ public class RunSummaryUI : MonoBehaviour
         }
     }
 
+    // --- POMOCNÉ ---
+
     private static Transform FindChild(Transform root, string childName)
     {
+        if (root == null) return null;
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == childName) return t;
+        }
+        return null;
+    }
+
+    // Objekt v aktívnej scéne podľa mena (aj vypnutý)
+    private static GameObject FindSceneObject(string objectName)
+    {
+        foreach (Transform t in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+        {
+            if (t.name == objectName && t.gameObject.scene.IsValid()) return t.gameObject;
         }
         return null;
     }

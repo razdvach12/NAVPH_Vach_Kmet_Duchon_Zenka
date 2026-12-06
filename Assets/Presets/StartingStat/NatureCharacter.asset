@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: Nature Rouge
   characterSprite: {fileID: 2930444497125460637, guid: 8f98357b66e61c441a8fc8a9431df156, type: 3}
+  characterAnimator: {fileID: 9100000, guid: a98263362618a934baa1f34247bb94d1, type: 2}
   backgroundSprite: {fileID: -6572040426436272992, guid: e914ec2279d8ef24b804159a21727275, type: 3}
   mapHandSprite: {fileID: 358872970413521119, guid: 46228faa19dcb0e498b1d59b50ea4c8c, type: 3}
   mapFingerSprite: {fileID: 7001229120562699580, guid: 51a5cf6ce0f44ae4cb2d05eb8f634e52, type: 3}

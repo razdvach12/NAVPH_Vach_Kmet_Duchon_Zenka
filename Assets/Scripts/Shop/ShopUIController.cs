@@ -779,7 +779,12 @@ public class ShopUIController : MonoBehaviour
                         removeWeaponButtons[i].gameObject.SetActive(true); 
                         removeWeaponButtons[i].onClick.RemoveAllListeners();
                         int slotIndex = i; 
-                        removeWeaponButtons[i].onClick.AddListener(() => PlayerStats.Instance.RemoveWeapon(slotIndex));
+                        // Krížik = predaj zbrane (hráč dostane späť 70 % ceny, nastaviteľné v ShopManager)
+                        removeWeaponButtons[i].onClick.AddListener(() =>
+                        {
+                            if (ShopManager.Instance != null) ShopManager.Instance.SellPlayerWeapon(slotIndex);
+                            else PlayerStats.Instance.RemoveWeapon(slotIndex);
+                        });
                     }
                     else
                     {

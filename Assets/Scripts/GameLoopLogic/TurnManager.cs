@@ -55,8 +55,8 @@ public class TurnManager : MonoBehaviour
     [Tooltip("Popup s výberom odmeny po výhre - ak nie je priradený, nájde sa automaticky")]
     [SerializeField] private VictoryRewardUI victoryReward;
 
-    [Tooltip("Popup po prehre (návrat do menu) - ak nie je priradený, nájde sa automaticky")]
-    [SerializeField] private DefeatPopupUI defeatPopup;
+    [Tooltip("Po smrti sa hráč po tomto čase (sekundy) presunie do FinalScene so súhrnom runu")]
+    [SerializeField] private float defeatToFinalSceneDelay = 2f;
 
     // Zlato za porazených nepriateľov - pridá sa iba ak si ho hráč vyberie v popupe
     private int pendingGoldReward;
@@ -760,6 +760,7 @@ public class TurnManager : MonoBehaviour
         {
             SaveSystem.DeleteSave(); // Hra dohraná
             MapRunState.Clear();
+            RunSummaryUI.LastRunWon = true;
             LoadingScene.Load(SceneIds.Final);
             return;
         }
@@ -767,31 +768,34 @@ public class TurnManager : MonoBehaviour
         ReturnToMap();
     }
 
-    // Po prehre sa zobrazí death popup s tlačidlom späť do menu
+    // Po prehre sa hráč (po krátkej pauze) presunie do FinalScene - tam vidí "YOU HAVE DIED" a po PROCEED súhrn runu
     private void OnDefeat()
     {
         rewardChosen = false;
-
-        if (defeatPopup == null) defeatPopup = FindAnyObjectByType<DefeatPopupUI>(FindObjectsInactive.Include); // Nájde ho aj vo vypnutom Canvase
-        if (defeatPopup != null)
-        {
-            defeatPopup.Show();
-        }
-        else
-        {
-            Debug.LogWarning("V scéne chýba DefeatPopupUI - hráč ostáva v scéne.");
-            rewardChosen = true;
-        }
+        StartCoroutine(GoToFinalSceneAfterDefeat());
     }
 
-    // Tlačidlo "Menu" v death popupe - ukončí run a vráti hráča do menu
-    public void ReturnToMenuAfterDefeat()
+    private IEnumerator GoToFinalSceneAfterDefeat()
+    {
+        yield return new WaitForSeconds(defeatToFinalSceneDelay);
+        GoToFinalSceneAfterDefeatNow();
+    }
+
+    private void GoToFinalSceneAfterDefeatNow()
     {
         if (State != TurnState.Defeat || rewardChosen) return;
         rewardChosen = true;
 
+        SavePlayerHp();
         MapRunState.Clear();
-        LoadingScene.Load(SceneIds.Menu);
+        RunSummaryUI.LastRunWon = false;
+        LoadingScene.Load(SceneIds.Final);
+    }
+
+    // Tlačidlo "Menu" v starom death popupe (DefeatPopupUI) - teraz tiež vedie do FinalScene
+    public void ReturnToMenuAfterDefeat()
+    {
+        GoToFinalSceneAfterDefeatNow();
     }
 
     private void ReturnToMap()

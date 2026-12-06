@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: Lava Nieco
   characterSprite: {fileID: -214115308120325660, guid: 9086c70e9500c1442bca513465485cae, type: 3}
+  characterAnimator: {fileID: 9100000, guid: 7de0521715cfc03458a88b890338a1ac, type: 2}
   backgroundSprite: {fileID: -6718982759097330439, guid: b546ed405fd39ae4e866d4afa44ae647, type: 3}
   mapHandSprite: {fileID: 8536919343350526417, guid: 2d9e5b27a75773c4785bdaa37e6942e0, type: 3}
   mapFingerSprite: {fileID: 2138170147932801674, guid: e426e06f394c18e4885f43403370f29c, type: 3}

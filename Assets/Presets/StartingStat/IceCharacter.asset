@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterData
   characterName: Ice Wizard
   characterSprite: {fileID: 1352138580808267697, guid: 25639fd04c6cfd14aab70f2a0eec02e8, type: 3}
+  characterAnimator: {fileID: 9100000, guid: 75d810dffd65c324bb60f9145a2ed3d4, type: 2}
   backgroundSprite: {fileID: -5871446934112263681, guid: f9ef832e0ef583e40bc937470fd4e6c2, type: 3}
   mapHandSprite: {fileID: 7431326172941685952, guid: 60c122af59bdda04e87dac5f29102ee0, type: 3}
   mapFingerSprite: {fileID: 6852912460109702244, guid: 0ee63bc9c78a93346a1e89990f8b6277, type: 3}

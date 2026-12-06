@@ -253,6 +253,46 @@ public class PlayerStats : MonoBehaviour
         return result;
     }
 
+    // Rovnaká zbraň: rovnaký asset, alebo rovnaká ikona (zväčšená/otočená zbraň je kópia s rovnakou ikonou)
+    public static bool IsSameWeapon(GridPreset a, GridPreset b)
+    {
+        if (a == null || b == null) return false;
+        if (a == b) return true;
+        return a.weaponIcon != null && a.weaponIcon == b.weaponIcon;
+    }
+
+    // Či hráč už má zbraň, ktorú predáva tento predmet z obchodu
+    public bool HasWeaponItem(ItemData weaponItem)
+    {
+        if (weaponItem == null || weaponItem.itemType != ItemType.Weapon) return false;
+        GridPreset preset = weaponItem.weaponGridPreset;
+        if (preset == null) return false;
+        return unlockedWeapons.Exists(w => IsSameWeapon(w, preset)
+            || (weaponItem.icon != null && w != null && w.weaponIcon == weaponItem.icon));
+    }
+
+    // Zoznam zbraní bez tých, ktoré už hráč má (pre ponuku v obchode)
+    public static List<ItemData> WithoutOwnedWeapons(List<ItemData> source)
+    {
+        var result = new List<ItemData>();
+        if (source == null) return result;
+        foreach (ItemData item in source)
+        {
+            if (item == null) continue;
+            if (Instance != null && Instance.HasWeaponItem(item)) continue;
+            result.Add(item);
+        }
+        return result;
+    }
+
+    // Predaj zbrane (krížik v obchode) - zbraň sa odstráni a hráč dostane späť refund goldov
+    public void SellWeapon(int index, int refund)
+    {
+        if (index < 0 || index >= unlockedWeapons.Count) return;
+        RemoveWeapon(index);
+        if (refund > 0) AddMoney(refund);
+    }
+
     // --- MODULÁRNE MODIFIKÁTORY Z RELIKVIÍ (sčítavajú sa cez všetky vlastnené relikvie) ---
 
     // Maximálna stamina vrátane pasívnych bonusov z relikvií

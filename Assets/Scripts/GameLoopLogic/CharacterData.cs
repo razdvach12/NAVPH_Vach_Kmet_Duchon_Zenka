@@ -7,6 +7,9 @@ public class CharacterData : ScriptableObject
     public string characterName;
     public Sprite characterSprite;
 
+    [Tooltip("Animator postavy (rovnaký ako v ChoosingCharacterScene) - použije sa aj vo FinalScene")]
+    public RuntimeAnimatorController characterAnimator;
+
     [Tooltip("Pozadie ľavého panelu hráča (PlayerSection -> backgroundLeft)")]
     public Sprite backgroundSprite;
 

@@ -583,7 +583,8 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 PlayPurchaseSound();
 
                 // Opakovateľný predmet ostane v obchode a zdražie
-                if (TryKeepAfterPurchase(free)) return;
+                // (zbraň nie - tú už hráč má, takže v obchode viac nemá byť)
+                if (assignedItem.itemType != ItemType.Weapon && TryKeepAfterPurchase(free)) return;
 
                 SetItem(null);
 
