@@ -31,6 +31,13 @@ public class RunSummaryUI : MonoBehaviour
     [SerializeField] private float autoRelicSlotSpacing = 24f;
     [SerializeField] private Vector2 autoRelicMargin = new Vector2(28f, 24f);
 
+    [Header("Veľkosť ikon zbraní a relikvií")]
+    [Tooltip("Koľko zo slotu ikona zaberie (1 = celý slot). Ikona sa zväčší na veľkosť slotu so zachovaným pomerom strán - nie je roztiahnutá")]
+    [Range(0.2f, 1.5f)] [SerializeField] private float iconFill = 1f;
+
+    // Pôvodná veľkosť slotu zo scény (aby sa ikona vždy prispôsobila slotu, nie predošlej ikone)
+    private readonly Dictionary<Image, Vector2> slotSizes = new Dictionary<Image, Vector2>();
+
     [Tooltip("HP grid v náhľade bol navrhnutý pre 4x4 - väčší grid sa zmenší, aby sa zmestil")]
     [SerializeField] private int designedGridSize = 4;
 
@@ -66,6 +73,17 @@ public class RunSummaryUI : MonoBehaviour
 
     private void Awake()
     {
+        // Awake sa volá aj na vypnutom komponente - vypnutý RunSummaryUI (napr. v ThanksScene) nesmie nič zobraziť
+        if (!enabled) return;
+
+        // Súhrn runu patrí iba do FinalScene
+        Scene scene = gameObject.scene;
+        if (scene.buildIndex != SceneIds.Final && scene.name != "FinalScene")
+        {
+            enabled = false;
+            return;
+        }
+
         if (statsPage == null) statsPage = FindSceneObject("AllStatsSummary");
         if (firstPage == null) firstPage = FindSceneObject("FirstInteractionMessage");
 
@@ -298,8 +316,8 @@ public class RunSummaryUI : MonoBehaviour
         return result;
     }
 
-    // Vyplnený slot = ikona; prázdny slot sa skryje (ostáva na mieste, aby sa rozloženie nepohlo)
-    private static void SetSlot(Image slot, Sprite icon)
+    // Vyplnený slot = ikona (prispôsobená slotu bez deformácie); prázdny slot sa skryje (ostáva na mieste, aby sa rozloženie nepohlo)
+    private void SetSlot(Image slot, Sprite icon)
     {
         if (!slot.gameObject.activeSelf) slot.gameObject.SetActive(true);
 
@@ -315,9 +333,16 @@ public class RunSummaryUI : MonoBehaviour
         {
             slot.sprite = icon;
             slot.color = Color.white;
-            slot.preserveAspect = false;
             slot.enabled = true;
-            slot.SetNativeSize(); // Pôvodná veľkosť ikony - nie roztiahnutá podľa slotu
+
+            // Ikona vyplní slot, ale so zachovaným pomerom strán (natívna veľkosť pixel-art ikon je príliš malá)
+            if (!slotSizes.TryGetValue(slot, out Vector2 size))
+            {
+                size = slot.rectTransform.sizeDelta;
+                slotSizes[slot] = size;
+            }
+            slot.rectTransform.sizeDelta = size * iconFill;
+            slot.preserveAspect = true;
         }
     }
 
