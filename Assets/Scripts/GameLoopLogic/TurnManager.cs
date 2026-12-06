@@ -183,7 +183,8 @@ public class TurnManager : MonoBehaviour
     // Bossfight má vlastnú hudbu, bežný súboj náhodne jeden z dvoch trackov
     private void PlayEncounterMusic()
     {
-        if (MusicManager.Instance == null) return;
+        // V tutoriáli hrá vlastná hudba (TutorialManager) - súboj ju nemení
+        if (MusicManager.Instance == null || HandleCombatEndExternally) return;
 
         if (difficulty == RoomDifficulty.Boss)
         {
@@ -681,7 +682,7 @@ public class TurnManager : MonoBehaviour
             }
             if (MusicManager.Instance != null)
             {
-                MusicManager.Instance.StopMusic();
+                if (!HandleCombatEndExternally) MusicManager.Instance.StopMusic(); // Tutoriál: hudba hrá ďalej
                 MusicManager.Instance.PlaySound("Loss");
             }
             if (!HandleCombatEndExternally) OnDefeat();
@@ -696,7 +697,8 @@ public class TurnManager : MonoBehaviour
             if (MusicManager.Instance != null)
             {
                 MusicManager.Instance.PlaySound("Win");
-                MusicManager.Instance.PlayMusic("MapBackground"); // Pokračuje plynulo aj po návrate na mapu
+                // Pokračuje plynulo aj po návrate na mapu (v tutoriáli hrá ďalej hudba tutoriálu)
+                if (!HandleCombatEndExternally) MusicManager.Instance.PlayMusic("MapBackground");
             }
             if (!HandleCombatEndExternally) OnVictory();
             onVictory?.Invoke();

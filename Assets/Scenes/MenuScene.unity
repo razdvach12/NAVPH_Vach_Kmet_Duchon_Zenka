@@ -2661,6 +2661,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 19c5274529aa3914080f6ad90dc45fc6, type: 3}
   - trackName: MapBackground
     clip: {fileID: 8300000, guid: d61212c78e1a47248b04fdf0604f16b5, type: 3}
+  - trackName: TutorialBackground
+    clip: {fileID: 8300000, guid: 99cb58a451e96a240a36a1595eb397aa, type: 3}
   - trackName: EncounterBackground1
     clip: {fileID: 8300000, guid: cb7c38da93692a848809b24db3435fba, type: 3}
   - trackName: EncounterBackground2

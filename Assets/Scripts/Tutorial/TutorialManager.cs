@@ -7,8 +7,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Interaktívny tutoriál v TutorialScene (kópia Encounter scény).
-// Pripraví ľahký súboj, krok po kroku vysvetlí hru (zvýrazní, o čom sa práve hovorí) a na konci vráti hráča do menu.
-// Každý krok, celú kapitolu aj celý tutoriál sa dá preskočiť.
+// Pripraví ľahký súboj a v krátkych krokoch vysvetlí hru (zvýrazní, o čom sa práve hovorí). Na konci vráti hráča do menu.
+// Akčný krok sa dá preskočiť (SKIP), celý tutoriál ukončiť (EXIT). Vzhľad: kamenný rámik + pixelový font ako zvyšok hry.
 // Awake musí bežať PRED TurnManagerom a ShopUIControllerom - pripraví PlayerStats a tréningovú room.
 [DefaultExecutionOrder(-1000)]
 public class TutorialManager : MonoBehaviour
@@ -26,16 +26,25 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private string enemyName = "Training Golem";
     [SerializeField] private Sprite enemySprite;
 
-    [Header("Vzhľad")]
-    [Tooltip("Font textov tutoriálu (prázdne = predvolený TextMeshPro font)")]
+    [Header("Vzhľad (štýl hry)")]
+    [Tooltip("Font textov tutoriálu (prázdne = PressStart2P, pixelový font hry)")]
     [SerializeField] private TMP_FontAsset font;
+    [Tooltip("Kamenný rámik panelu (prázdne = big_UI_anebo_weapon_select_pozadi)")]
+    [SerializeField] private Sprite panelSprite;
+    [Tooltip("Kamenné tlačidlo (prázdne = blank, ako tlačidlo MENU)")]
+    [SerializeField] private Sprite buttonSprite;
     [SerializeField] private Color highlightColor = new Color(1f, 0.85f, 0.2f, 1f);
+
+    [Header("Hudba")]
+    [Tooltip("Track z MusicLibrary, ktorý hrá počas celého tutoriálu dokola")]
+    [SerializeField] private string musicTrack = "TutorialBackground";
+
+    private const string DefaultFontPath = "Fonts & Materials/PressStart2P-Regular SDF";
 
     // --- KROKY TUTORIÁLU ---
 
     private class Step
     {
-        public string chapter;
         public string title;
         public string text;
         public Func<Rect?> target;   // Čo zvýrazniť (obdĺžnik na obrazovke), null = nič
@@ -50,7 +59,6 @@ public class TutorialManager : MonoBehaviour
     private readonly List<Step> steps = new List<Step>();
     private int currentIndex = -1;
     private bool advanceRequested;
-    private bool chapterSkipRequested;
     private bool exiting;
 
     private TurnManager turnManager;
@@ -67,13 +75,13 @@ public class TutorialManager : MonoBehaviour
     private RectTransform panel;
     private RectTransform frame;
     private Image[] frameBars;
-    private TextMeshProUGUI chapterLabel;
+    private TextMeshProUGUI progressLabel;
     private TextMeshProUGUI titleLabel;
     private TextMeshProUGUI bodyLabel;
+    private TextMeshProUGUI hintLabel;
     private Button nextButton;
     private TextMeshProUGUI nextButtonLabel;
     private Button skipStepButton;
-    private Button skipChapterButton;
     private Button exitButton;
 
     private void Awake()
@@ -107,6 +115,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator Start()
     {
         shopUI = FindAnyObjectByType<ShopUIController>();
+        PlayTutorialMusic();
         BuildUI();
         BuildSteps();
 
@@ -233,151 +242,91 @@ public class TutorialManager : MonoBehaviour
         return preset;
     }
 
-    // --- OBSAH TUTORIÁLU ---
+    // --- HUDBA ---
+
+    // TutorialBackground hrá dokola počas celého tutoriálu (TurnManager v tutoriáli hudbu nemení)
+    private void PlayTutorialMusic()
+    {
+        if (MusicManager.Instance == null || string.IsNullOrEmpty(musicTrack)) return;
+        if (MusicManager.Instance.MusicSource != null) MusicManager.Instance.MusicSource.loop = true;
+        MusicManager.Instance.PlayMusic(musicTrack);
+    }
+
+    // --- OBSAH TUTORIÁLU (krátke kroky, málo textu) ---
 
     private void BuildSteps()
     {
-        const string C1 = "Welcome", C2 = "Battlefield", C3 = "Attacking", C4 = "Items", C5 = "Enemy turn",
-                     C6 = "Elements", C7 = "Healing", C8 = "Win the fight", C9 = "After the fight";
+        InfoStep("Welcome!",
+            "Learn the basics in one quick fight.\nGoal of the game: reach the end of the map and beat the <b>Boss</b>.");
 
-        // 1. Cieľ hry
-        InfoStep(C1, "Welcome to Reticulum!",
-            "This short tutorial teaches you everything you need for your first run.\n" +
-            "Use <b>Next</b> to continue, <b>Skip chapter</b> to jump over a topic you already know, or <b>Exit tutorial</b> at any time.");
-        InfoStep(C1, "Goal of the game",
-            "Travel across the map from the start to the very end and <b>defeat the Boss</b>.\n" +
-            "On the way you fight enemies, buy gear in shops, open chests and rest in meadows.\n" +
-            "If you lose <b>all</b> your health cells, the run is over and you start again.");
+        InfoStep("This is you",
+            "Every cell is a piece of your health. Lose them all and the run is over.", PlayerGridRect);
+        InfoStep("The enemy",
+            "Destroy <b>all</b> enemy cells to win the fight.", EnemyGridRect);
+        InfoStep("Stamina",
+            "Weapons and items cost stamina. It refills every turn.", StaminaRect);
 
-        // 2. Bojisko
-        InfoStep(C2, "Your health grid",
-            "This is <b>you</b>. Every cell is a piece of your health. Cells have <b>1–3 layers</b> – every point of damage removes one layer.\n" +
-            "The white outline marks your <b>Max HP</b>. A destroyed Max HP cell can be healed back later.\n" +
-            "Damage stays with you between fights!", PlayerGridRect);
-        InfoStep(C2, "The enemy",
-            "This is your enemy's health grid. Destroy <b>every</b> cell of all enemies to win the fight.\n" +
-            "Enemies use the same cells and elements as you do.", EnemyGridRect);
-        InfoStep(C2, "Portraits",
-            "At the top you see your character and the enemies in this fight.\n" +
-            "During the enemy turn a <color=#FF5555>red dot</color> shows which enemy is attacking.", PortraitsRect);
-        InfoStep(C2, "Stamina",
-            "Every turn you get full <b>Stamina</b>. Weapons and items cost stamina.\n" +
-            "When you run out, your turn ends automatically.", StaminaRect);
-
-        // 3. Útok
-        InfoStep(C3, "Weapons",
-            "These are your weapons. <b>Hover</b> over a weapon to see its <b>shape</b> and its <b>stamina cost</b> (the stamina it would use blinks).\n" +
-            "Every cell of the shape deals damage equal to its layers.", WeaponsRect);
-        ActionStep(C3, "Attack!",
-            "Click a weapon (or press <b>1–4</b>), move the mouse over the enemy and <b>left click</b> to attack.\n" +
-            "<b>Right click</b> rotates the weapon by 90°, <b>Esc</b> cancels the selection.",
+        ActionStep("Attack!",
+            "Click a weapon, aim at the enemy and <b>left click</b>.\n<b>Right click</b> rotates the weapon.",
             WeaponsAndEnemyRect, () => weaponsUsed > weaponsAtStepStart, onEnter: () => weaponsAtStepStart = weaponsUsed);
-
-        // 4. Predmety
-        InfoStep(C4, "Potions & items",
-            "Items are used once and also cost stamina. You can carry up to <b>4</b>:\n" +
-            "• <b>Bomb</b> – hits the enemy with a random shape\n" +
-            "• <b>Health Potion</b> – heals your own cells\n" +
-            "• <b>Smoke Bomb</b> – escape from a fight (no reward)\n" +
-            "• <b>Mystic Powder</b> – your next weapon attack is free", ConsumablesRect);
-        ActionStep(C4, "Throw the Bomb",
-            "Click the <b>Bomb</b> and place it on the enemy with a left click (right click rotates it).",
+        ActionStep("Throw the Bomb",
+            "Items are used once. Click the <b>Bomb</b> and place it on the enemy.",
             ConsumablesAndEnemyRect, () => bomb == null || !stats.consumables.Contains(bomb));
-        InfoStep(C4, "Relics",
-            "Relics are permanent passive bonuses:\n" +
-            "• <b>Shield of Courage</b> – at the start of your turn one random cell is protected for the whole round (needs at least 4 living cells)\n" +
-            "• <b>Fast Feather</b> – +2 maximum stamina in every fight", RelicsRect);
+        InfoStep("Relics",
+            "Relics give you a passive bonus for the whole run.", RelicsRect);
 
-        // 5. Ťah nepriateľa
-        ActionStep(C5, "End your turn",
-            "You can still attack, but when you are done, click <b>End Turn</b>.",
+        ActionStep("End your turn",
+            "Done? Click <b>End Turn</b>.",
             EndTurnRect, () => playerTurnsStarted >= 2 || turnManager.State == TurnState.EnemyTurn,
             onSkip: ForceEndTurn);
-        WaitStep(C5, "Enemy turn",
-            "Now the enemy attacks. Its attack name and shape appear next to your weapons and the <color=#FF5555>red cells</color> show where it will hit.\n" +
-            "Your <b>elements</b> activate right after your turn, and the enemy's <b>elements</b> activate after its attacks (orange cells = lava hits).",
+        WaitStep("Enemy turn",
+            "<color=#FF5555>Red cells</color> show where the enemy hits.",
             PlayerGridRect, () => playerTurnsStarted >= 2);
 
-        // 6. Živly
-        InfoStep(C6, "Elements",
-            "Some cells have an <b>element</b>. Their abilities trigger at the <b>end of their owner's turn</b> – yours after your turn, and the enemy's after their turn.\n" +
-            "<b>Basic</b> cells have no ability.", PlayerGridRect);
-        InfoStep(C6, "Lava",
-            "Every Lava cell deals <b>1 damage</b> to a random cell of the opponent each round.\n" +
-            "Lava deals <b>+1</b> damage to <b>Ice</b> but <b>nothing</b> to <b>Rock</b>.", () => ElementRect(BlockElement.Lava));
-        InfoStep(C6, "Ice",
-            "Ice cells can <b>dodge</b> any hit. The more layers, the better: 1 layer = 30 %, 2 layers = 50 %, 3 layers = 70 %.",
-            () => ElementRect(BlockElement.Ice));
-        InfoStep(C6, "Nature",
-            "Each round one Nature cell <b>grows</b> to a random neighbour:\n" +
-            "• empty space -> new Nature cell with 1 layer\n" +
-            "• Basic cell -> turns into Nature\n" +
-            "• Nature cell -> +1 layer", () => ElementRect(BlockElement.Nature));
-        InfoStep(C6, "Rock",
-            "Each round every Rock cell has a <b>50 %</b> chance to gain <b>+1 layer</b> (up to 3) – even above its original maximum.",
-            () => ElementRect(BlockElement.Rock));
-        InfoStep(C6, "Tough enemies",
-            "Some enemies (like the Boss) <b>rotate</b> or <b>change their elements</b> every round: Lava -> Ice -> Nature -> Rock -> Lava.\n" +
-            "Tip: destroy enemy <b>Lava</b> cells early – they hurt you every round!", EnemyGridRect);
+        InfoStep("Elements",
+            "Colored cells have powers that trigger after their owner's turn:\n" +
+            "<color=#FF8A3D>Lava</color> burns  <color=#7FD4FF>Ice</color> dodges  " +
+            "<color=#7CD66B>Nature</color> grows  <color=#C9B79C>Rock</color> hardens", PlayerGridRect);
 
-        // 7. Liečenie
-        ActionStep(C7, "Drink the Health Potion",
-            "You took some damage. Click the <b>Health Potion</b> and place it on <b>your own</b> grid to restore lost layers.",
+        ActionStep("Heal up",
+            "Use the <b>Health Potion</b> on <b>your own</b> cells.",
             ConsumablesAndPlayerRect, () => healthPotion == null || !stats.consumables.Contains(healthPotion));
 
-        // 8. Dokonči súboj
-        ActionStep(C8, "Finish the fight",
-            "Destroy every enemy cell to win. Use your weapons, end your turn when you run out of stamina and keep going!",
+        ActionStep("Finish it!",
+            "Destroy the golem. End your turn when you run out of stamina.",
             EnemyGridRect, () => combatOver);
 
-        // 9. Po súboji
-        InfoStep(C9, "Rewards",
-            "After winning you get <b>gold</b> and choose one reward:\n" +
-            "• <b>+Max HP</b> – add new cells to your health grid\n" +
-            "• <b>Element cell</b> – turn one of your cells into Lava, Ice, Nature or Rock\n" +
-            "• <b>+1 Weapon cell</b> – make one of your weapons bigger");
-        InfoStep(C9, "The map",
-            "Choose your path on the map:\n" +
-            "• <b>Encounter</b> – a fight (medium encounters are harder)\n" +
-            "• <b>Shop</b> – spend gold on weapons, potions, relics and upgrades\n" +
-            "• <b>Treasure</b> – a chest with loot\n" +
-            "• <b>Rest (Meadow)</b> – heal all your cells to full\n" +
-            "• <b>?</b> – a random fight, treasure or rest\n" +
-            "• <b>Boss</b> – the final fight");
-        InfoStep(C9, "Tips",
-            "• Your health does <b>not</b> refill between fights – plan your rests.\n" +
-            "• Hover over weapons to compare cost and damage before attacking.\n" +
-            "• Ice and Rock cells make great armour, Lava and Nature make great attackers.");
+        InfoStep("After a fight",
+            "Pick a reward, then choose your path on the map: fights, shops, chests and rests.");
         steps.Add(new Step
         {
-            chapter = C9,
             title = "You are ready!",
-            text = "That's everything. Good luck on your first run!",
+            text = "Good luck on your first run!",
             isFinal = true
         });
     }
 
     private int weaponsAtStepStart;
 
-    private void InfoStep(string chapter, string title, string text, Func<Rect?> target = null)
+    private void InfoStep(string title, string text, Func<Rect?> target = null)
     {
-        steps.Add(new Step { chapter = chapter, title = title, text = text, target = target });
+        steps.Add(new Step { title = title, text = text, target = target });
     }
 
-    private void ActionStep(string chapter, string title, string text, Func<Rect?> target, Func<bool> isDone,
+    private void ActionStep(string title, string text, Func<Rect?> target, Func<bool> isDone,
         Action onEnter = null, Action onSkip = null)
     {
         steps.Add(new Step
         {
-            chapter = chapter, title = title, text = text, target = target, isDone = isDone,
+            title = title, text = text, target = target, isDone = isDone,
             onEnter = onEnter, onSkip = onSkip, needsCombat = true, playerActs = true
         });
     }
 
     // Krok bez akcie hráča - čaká, kým sa niečo v hre stane (napr. ťah nepriateľa)
-    private void WaitStep(string chapter, string title, string text, Func<Rect?> target, Func<bool> isDone)
+    private void WaitStep(string title, string text, Func<Rect?> target, Func<bool> isDone)
     {
-        steps.Add(new Step { chapter = chapter, title = title, text = text, target = target, isDone = isDone, needsCombat = true });
+        steps.Add(new Step { title = title, text = text, target = target, isDone = isDone, needsCombat = true });
     }
 
     // --- PRIEBEH ---
@@ -390,11 +339,10 @@ public class TutorialManager : MonoBehaviour
             if (step.needsCombat && combatOver) continue;
 
             advanceRequested = false;
-            chapterSkipRequested = false;
             step.onEnter?.Invoke();
             ShowStep(step);
 
-            while (!advanceRequested && !chapterSkipRequested)
+            while (!advanceRequested)
             {
                 if (playerDefeated)
                 {
@@ -410,14 +358,8 @@ public class TutorialManager : MonoBehaviour
 
             turnManager.InputLocked = true;
 
-            if (chapterSkipRequested)
-            {
-                string chapter = step.chapter;
-                while (currentIndex + 1 < steps.Count && steps[currentIndex + 1].chapter == chapter) currentIndex++;
-            }
-
             // Krátka pauza, aby hráč videl výsledok svojej akcie
-            if (step.isDone != null && !advanceRequested && !chapterSkipRequested) yield return new WaitForSeconds(0.6f);
+            if (step.isDone != null && !advanceRequested) yield return new WaitForSeconds(0.6f);
         }
     }
 
@@ -426,9 +368,8 @@ public class TutorialManager : MonoBehaviour
         turnManager.InputLocked = true;
         ShowStep(new Step
         {
-            chapter = "Defeat",
-            title = "You were defeated",
-            text = "Don't worry – this was only practice. Head back to the menu and start a real run!",
+            title = "Defeated!",
+            text = "Only practice. Now try a real run!",
             isFinal = true
         });
         yield break;
@@ -455,12 +396,6 @@ public class TutorialManager : MonoBehaviour
     {
         CurrentStep?.onSkip?.Invoke();
         advanceRequested = true;
-    }
-
-    private void OnSkipChapterClicked()
-    {
-        CurrentStep?.onSkip?.Invoke();
-        chapterSkipRequested = true;
     }
 
     private void ExitTutorial()
@@ -495,27 +430,19 @@ public class TutorialManager : MonoBehaviour
     {
         displayedStep = step;
 
-        int chapterNumber = 0;
-        int chapterCount = 0;
-        string lastChapter = null;
-        foreach (Step s in steps)
-        {
-            if (s.chapter == lastChapter) continue;
-            lastChapter = s.chapter;
-            chapterCount++;
-            if (s.chapter == step.chapter) chapterNumber = chapterCount;
-        }
-
-        chapterLabel.text = chapterNumber > 0 ? $"{chapterNumber}/{chapterCount}  ·  {step.chapter.ToUpper()}" : step.chapter.ToUpper();
+        int number = steps.IndexOf(step) + 1;
+        progressLabel.text = number > 0 ? $"{number}/{steps.Count}" : "";
         titleLabel.text = step.title;
         bodyLabel.text = step.text;
 
         bool waitsForGame = step.isDone != null;
         nextButton.gameObject.SetActive(!waitsForGame);
-        nextButtonLabel.text = step.isFinal ? "Back to menu" : "Next";
+        nextButtonLabel.text = step.isFinal ? "MENU" : "NEXT";
         skipStepButton.gameObject.SetActive(waitsForGame);
-        skipChapterButton.gameObject.SetActive(!step.isFinal);
         exitButton.gameObject.SetActive(!step.isFinal);
+
+        // Krátka nápoveda, či hráč má niečo urobiť, alebo počkať
+        hintLabel.text = step.playerActs ? "YOUR MOVE" : (waitsForGame ? "WAIT..." : "");
 
         UpdateHighlight();
     }
@@ -530,18 +457,27 @@ public class TutorialManager : MonoBehaviour
         bool targetInLowerHalf = hasTarget && target.Value.center.y < Screen.height * 0.5f;
         SetPanelAtTop(targetInLowerHalf);
 
+        // Pixelové "skokové" blikanie (nie plynulé) - sedí k pixel-art štýlu
+        bool blinkOn = Mathf.Repeat(Time.unscaledTime * 2f, 1f) < 0.5f;
+
+        if (hintLabel != null && hintLabel.text.Length > 0)
+        {
+            Color hc = highlightColor;
+            hc.a = blinkOn ? 1f : 0.55f;
+            hintLabel.color = hc;
+        }
+
         if (!hasTarget) return;
 
-        const float padding = 12f;
+        const float padding = 14f;
         Rect r = target.Value;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.min, null, out Vector2 min);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.max, null, out Vector2 max);
         frame.anchoredPosition = (min + max) * 0.5f;
         frame.sizeDelta = new Vector2(Mathf.Abs(max.x - min.x) + padding * 2f, Mathf.Abs(max.y - min.y) + padding * 2f);
 
-        float alpha = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f);
         Color c = highlightColor;
-        c.a = alpha;
+        c.a = blinkOn ? 1f : 0.45f;
         foreach (Image bar in frameBars) bar.color = c;
     }
 
@@ -551,11 +487,13 @@ public class TutorialManager : MonoBehaviour
         panel.anchorMin = new Vector2(0.5f, y);
         panel.anchorMax = new Vector2(0.5f, y);
         panel.pivot = new Vector2(0.5f, y);
-        panel.anchoredPosition = new Vector2(0f, top ? -24f : 24f);
+        panel.anchoredPosition = new Vector2(0f, top ? -20f : 20f);
     }
 
     private void BuildUI()
     {
+        ResolveStyleAssets();
+
         var canvasGo = new GameObject("TutorialCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.transform.SetParent(transform, false);
         Canvas canvas = canvasGo.GetComponent<Canvas>();
@@ -567,10 +505,10 @@ public class TutorialManager : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
         canvasRect = canvasGo.GetComponent<RectTransform>();
 
-        // Rámik zvýraznenia (4 pásiky okolo cieľa)
+        // Rámik zvýraznenia (4 hrubé pixelové pásiky okolo cieľa)
         frame = CreateRect("Highlight", canvasRect);
         frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0.5f);
-        const float t = 6f;
+        const float t = 8f;
         frameBars = new[]
         {
             CreateBar(frame, new Vector2(0, 1), new Vector2(1, 1), new Vector2(-t, 0), new Vector2(t, t)),
@@ -579,37 +517,81 @@ public class TutorialManager : MonoBehaviour
             CreateBar(frame, new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 0), new Vector2(t, 0))
         };
 
-        // Panel s textom
+        // Panel: kamenný rámik ako ostatné panely v hre
         panel = CreateRect("Panel", canvasRect);
-        panel.sizeDelta = new Vector2(1240f, 300f);
+        panel.sizeDelta = new Vector2(1180f, 250f);
         Image panelBg = panel.gameObject.AddComponent<Image>();
-        panelBg.color = new Color(0.05f, 0.05f, 0.08f, 0.92f);
-        AddOutline(panel, new Color(1f, 1f, 1f, 0.35f));
+        ApplyStoneSprite(panelBg, panelSprite, 0.22f, new Color(0.16f, 0.15f, 0.17f, 0.97f));
 
-        chapterLabel = CreateText(panel, "Chapter", 20, highlightColor, TextAlignmentOptions.TopLeft);
-        SetRect(chapterLabel.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -46), new Vector2(-28, -16));
+        titleLabel = CreateText(panel, "Title", 30, Color.white, TextAlignmentOptions.TopLeft);
+        SetRect(titleLabel.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(44, -84), new Vector2(-170, -40));
 
-        titleLabel = CreateText(panel, "Title", 34, Color.white, TextAlignmentOptions.TopLeft);
-        titleLabel.fontStyle = FontStyles.Bold;
-        SetRect(titleLabel.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -92), new Vector2(-28, -46));
+        progressLabel = CreateText(panel, "Progress", 16, new Color(1f, 1f, 1f, 0.45f), TextAlignmentOptions.TopRight);
+        SetRect(progressLabel.rectTransform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-170, -70), new Vector2(-44, -44));
 
-        bodyLabel = CreateText(panel, "Body", 24, new Color(0.9f, 0.9f, 0.9f), TextAlignmentOptions.TopLeft);
+        bodyLabel = CreateText(panel, "Body", 19, new Color(0.92f, 0.92f, 0.92f), TextAlignmentOptions.TopLeft);
         bodyLabel.textWrappingMode = TextWrappingModes.Normal;
-        SetRect(bodyLabel.rectTransform, new Vector2(0, 0), new Vector2(1, 1), new Vector2(28, 74), new Vector2(-28, -98));
+        bodyLabel.lineSpacing = 22f;
+        SetRect(bodyLabel.rectTransform, new Vector2(0, 0), new Vector2(1, 1), new Vector2(44, 96), new Vector2(-44, -100));
 
-        // Tlačidlá: vľavo ukončenie, vpravo preskočenie a Next
-        exitButton = CreateButton(panel, "Exit tutorial", new Color(0.45f, 0.15f, 0.15f), ExitTutorial);
-        PlaceButton(exitButton, left: true, offset: 28f, width: 200f);
+        hintLabel = CreateText(panel, "Hint", 16, highlightColor, TextAlignmentOptions.BottomLeft);
+        SetRect(hintLabel.rectTransform, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(44, 36), new Vector2(0, 66));
 
-        nextButton = CreateButton(panel, "Next", new Color(0.2f, 0.55f, 0.25f), OnNextClicked);
+        // Tlačidlá v štýle MENU: vpravo NEXT / SKIP, vedľa nich EXIT
+        nextButton = CreateButton(panel, "NEXT", OnNextClicked);
         nextButtonLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>();
-        PlaceButton(nextButton, left: false, offset: 28f, width: 210f);
+        PlaceButton(nextButton, offset: 40f, width: 200f);
 
-        skipStepButton = CreateButton(panel, "Skip step", new Color(0.3f, 0.3f, 0.35f), OnSkipStepClicked);
-        PlaceButton(skipStepButton, left: false, offset: 28f, width: 210f);
+        skipStepButton = CreateButton(panel, "SKIP", OnSkipStepClicked);
+        PlaceButton(skipStepButton, offset: 40f, width: 200f);
 
-        skipChapterButton = CreateButton(panel, "Skip chapter", new Color(0.3f, 0.3f, 0.35f), OnSkipChapterClicked);
-        PlaceButton(skipChapterButton, left: false, offset: 256f, width: 210f);
+        exitButton = CreateButton(panel, "EXIT", ExitTutorial);
+        PlaceButton(exitButton, offset: 256f, width: 170f);
+    }
+
+    // Font a sprity v štýle hry - ak nie sú priradené v Inspectore, nájdu sa samé
+    private void ResolveStyleAssets()
+    {
+        if (font == null) font = Resources.Load<TMP_FontAsset>(DefaultFontPath);
+#if UNITY_EDITOR
+        if (panelSprite == null) panelSprite = LoadEditorSprite("Assets/UI/Buttons/big_UI_anebo_weapon_select_pozadi.png");
+        if (buttonSprite == null) buttonSprite = LoadEditorSprite("Assets/UI/Buttons/blank.png");
+#endif
+    }
+
+#if UNITY_EDITOR
+    private static Sprite LoadEditorSprite(string path)
+    {
+        foreach (UnityEngine.Object asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
+        {
+            if (asset is Sprite sprite) return sprite;
+        }
+        return null;
+    }
+#endif
+
+    // Kamenný sprite roztiahnutý ako 9-slice (okraje sa nedeformujú, ostanú pixelové)
+    private static void ApplyStoneSprite(Image image, Sprite source, float borderFraction, Color fallbackColor)
+    {
+        if (source == null)
+        {
+            image.color = fallbackColor;
+            return;
+        }
+
+        Rect r = source.rect;
+        float bx = Mathf.Round(r.width * borderFraction);
+        float by = Mathf.Round(r.height * borderFraction);
+        Sprite sliced = Sprite.Create(source.texture, r, new Vector2(0.5f, 0.5f), source.pixelsPerUnit, 0,
+            SpriteMeshType.FullRect, new Vector4(bx, by, bx, by));
+        sliced.name = source.name + "_Sliced";
+
+        image.sprite = sliced;
+        image.type = Image.Type.Sliced;
+        image.fillCenter = true;
+        image.color = Color.white;
+        // Pixely rámika sa zväčšia ~4x - hrúbka ako na kamenných tlačidlách v hre
+        image.pixelsPerUnitMultiplier = 0.25f;
     }
 
     private static RectTransform CreateRect(string objectName, Transform parent)
@@ -636,13 +618,6 @@ public class TutorialManager : MonoBehaviour
         return img;
     }
 
-    private static void AddOutline(RectTransform rect, Color color)
-    {
-        Outline outline = rect.gameObject.AddComponent<Outline>();
-        outline.effectColor = color;
-        outline.effectDistance = new Vector2(2f, -2f);
-    }
-
     private TextMeshProUGUI CreateText(Transform parent, string objectName, float size, Color color, TextAlignmentOptions alignment)
     {
         RectTransform rect = CreateRect(objectName, parent);
@@ -656,29 +631,36 @@ public class TutorialManager : MonoBehaviour
         return text;
     }
 
-    private Button CreateButton(Transform parent, string label, Color color, UnityEngine.Events.UnityAction onClick)
+    // Tlačidlo ako MENU v hre: kamenný rámik, čierny pixelový text, odozva cez ButtonFeedback
+    private Button CreateButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect(label + "Button", parent);
         Image img = rect.gameObject.AddComponent<Image>();
-        img.color = color;
+        ApplyStoneSprite(img, buttonSprite, 0.2f, new Color(0.45f, 0.45f, 0.47f));
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = img;
+        ColorBlock colors = button.colors;
+        colors.highlightedColor = new Color(0.9f, 0.9f, 0.9f);
+        colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
+        button.colors = colors;
         button.onClick.AddListener(onClick);
 
-        TextMeshProUGUI text = CreateText(rect, "Text", 22, Color.white, TextAlignmentOptions.Center);
+        TextMeshProUGUI text = CreateText(rect, "Text", 20, Color.black, TextAlignmentOptions.Center);
         text.text = label;
         SetRect(text.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+
+        ButtonFeedbackInstaller.Attach(button);
         return button;
     }
 
-    private static void PlaceButton(Button button, bool left, float offset, float width)
+    // Tlačidlá sú vpravo dole v paneli (offset = vzdialenosť od pravého okraja)
+    private static void PlaceButton(Button button, float offset, float width)
     {
         RectTransform rect = (RectTransform)button.transform;
-        float x = left ? 0f : 1f;
-        rect.anchorMin = rect.anchorMax = new Vector2(x, 0f);
-        rect.pivot = new Vector2(x, 0f);
-        rect.sizeDelta = new Vector2(width, 50f);
-        rect.anchoredPosition = new Vector2(left ? offset : -offset, 18f);
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(1f, 0f);
+        rect.sizeDelta = new Vector2(width, 64f);
+        rect.anchoredPosition = new Vector2(-offset, 26f);
     }
 
     // --- ZVÝRAZNENIE: obdĺžnik na obrazovke ---
