@@ -288,7 +288,8 @@ public class PlayerStats : MonoBehaviour
     // Predaj zbrane (krížik v obchode) - zbraň sa odstráni a hráč dostane späť refund goldov
     public void SellWeapon(int index, int refund)
     {
-        if (index < 0 || index >= unlockedWeapons.Count) return;
+        // Hráč musí mať vždy aspoň jednu zbraň
+        if (index < 0 || index >= unlockedWeapons.Count || unlockedWeapons.Count <= 1) return;
         RemoveWeapon(index);
         if (refund > 0) AddMoney(refund);
     }

@@ -402,6 +402,12 @@ public class ShopManager : MonoBehaviour
     {
         PlayerStats stats = PlayerStats.Instance;
         if (stats == null || index < 0 || index >= stats.unlockedWeapons.Count) return;
+        // Poslednú zbraň predať nejde
+        if (stats.unlockedWeapons.Count <= 1)
+        {
+            Debug.Log("Poslednú zbraň nemôžeš predať.");
+            return;
+        }
 
         GridPreset weapon = stats.unlockedWeapons[index];
         int refund = GetWeaponSellPrice(weapon);

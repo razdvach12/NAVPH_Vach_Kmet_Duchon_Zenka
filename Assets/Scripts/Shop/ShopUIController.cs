@@ -70,6 +70,7 @@ public class ShopUIController : MonoBehaviour
 
     private void Awake()
     {
+        NormalizeWeaponSlotRoots();
         ResolveCombatReferences();
         ResolveUpperPartReferences();
 
@@ -666,6 +667,21 @@ public class ShopUIController : MonoBehaviour
             coinText.text = PlayerStats.Instance.money.ToString();
     }
 
+    // V niektorých scénach (napr. ShopScene) sú vo weaponSlots priradené vnútorné "ItemSlot" obrázky namiesto
+    // celých WeaponSlot objektov. Potom sa prázdny slot nevedel skryť (ikonka predanej zbrane ostala).
+    // Tu ich prepneme na rodiča (WeaponSlotX), aby všetky scény fungovali rovnako.
+    private void NormalizeWeaponSlotRoots()
+    {
+        if (weaponSlots == null) return;
+        for (int i = 0; i < weaponSlots.Length; i++)
+        {
+            GameObject slot = weaponSlots[i];
+            if (slot == null || slot.name != "ItemSlot") continue;
+            Transform parent = slot.transform.parent;
+            if (parent != null) weaponSlots[i] = parent.gameObject;
+        }
+    }
+
     private void UpdateWeaponSlots()
     {
         bool isInShopScene = (SceneManager.GetActiveScene().buildIndex == 2 || SceneManager.GetActiveScene().name == "ShopScene");
@@ -774,7 +790,8 @@ public class ShopUIController : MonoBehaviour
 
                 if (removeWeaponButtons != null && i < removeWeaponButtons.Length && removeWeaponButtons[i] != null)
                 {
-                    if (isInShopScene) 
+                    // Poslednú zbraň predať nejde (hráč musí mať aspoň jednu) - krížik sa vtedy nezobrazí
+                    if (isInShopScene && PlayerStats.Instance.unlockedWeapons.Count > 1)
                     {
                         removeWeaponButtons[i].gameObject.SetActive(true); 
                         removeWeaponButtons[i].onClick.RemoveAllListeners();
