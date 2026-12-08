@@ -72,6 +72,7 @@ public class TutorialManager : MonoBehaviour
 
     // UI
     private RectTransform canvasRect;
+    private Canvas tutorialCanvas;
     private RectTransform panel;
     private RectTransform frame;
     private Image[] frameBars;
@@ -453,8 +454,10 @@ public class TutorialManager : MonoBehaviour
         bool hasTarget = target.HasValue && target.Value.width > 1f && target.Value.height > 1f;
         frame.gameObject.SetActive(hasTarget);
 
-        // Panel dáme na opačnú stranu obrazovky, ako je zvýraznená vec
-        bool targetInLowerHalf = hasTarget && target.Value.center.y < Screen.height * 0.5f;
+        // Panel dáme na opačnú stranu obrazovky, ako je zvýraznená vec (stred 16:9 obrazu, nie celej obrazovky)
+        Camera uiCam = tutorialCanvas != null && tutorialCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? tutorialCanvas.worldCamera : null;
+        float middleY = uiCam != null ? uiCam.pixelRect.center.y : Screen.height * 0.5f;
+        bool targetInLowerHalf = hasTarget && target.Value.center.y < middleY;
         SetPanelAtTop(targetInLowerHalf);
 
         // Pixelové "skokové" blikanie (nie plynulé) - sedí k pixel-art štýlu
@@ -471,8 +474,8 @@ public class TutorialManager : MonoBehaviour
 
         const float padding = 14f;
         Rect r = target.Value;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.min, null, out Vector2 min);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.max, null, out Vector2 max);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.min, uiCam, out Vector2 min);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, r.max, uiCam, out Vector2 max);
         frame.anchoredPosition = (min + max) * 0.5f;
         frame.sizeDelta = new Vector2(Mathf.Abs(max.x - min.x) + padding * 2f, Mathf.Abs(max.y - min.y) + padding * 2f);
 
@@ -497,12 +500,25 @@ public class TutorialManager : MonoBehaviour
         var canvasGo = new GameObject("TutorialCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.transform.SetParent(transform, false);
         Canvas canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 500; // Nad hrou, pod loading obrazovkou (999)
+        tutorialCanvas = canvas;
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            // Camera canvas - ostane vo vnútri 16:9 obrazu (ResolutionManager robí čierne pásy na iných pomeroch strán)
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = Mathf.Max(cam.nearClipPlane + 0.05f, 0.5f);
+        }
+        else
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        }
+        canvas.sortingOrder = 1500; // Nad hrou aj nad ostatným UI (prepnuté Overlay canvasy majú +1000)
         CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 1f; // Podľa výšky - rovnako ako kamera a ostatné canvasy
         canvasRect = canvasGo.GetComponent<RectTransform>();
 
         // Rámik zvýraznenia (4 hrubé pixelové pásiky okolo cieľa)
