@@ -463,6 +463,9 @@ public class ShopUIController : MonoBehaviour
         if (enemyAttackPreviewGrid != null) enemyAttackPreviewGrid.gameObject.SetActive(false);
     }
 
+    [Header("Rozbitie portrétu nepriateľa pri smrti (Particle System)")]
+    [SerializeField] private PortraitShatter.Settings portraitShatter = new PortraitShatter.Settings();
+
     public void UpdateEnemyPortraits(int attackingEnemyIndex = -1)
     {
         ResolveCombatReferences();
@@ -538,6 +541,12 @@ public class ShopUIController : MonoBehaviour
                 else
                 {
                     SetAttackIndicator(portrait, false);
+
+                    // Nepriateľ práve zomrel (portrét ešte svieti) - rozbije sa ako sklo a vytratí
+                    if (portrait.gameObject.activeSelf)
+                    {
+                        PortraitShatter.Play(portrait, portraitShatter);
+                    }
                     portrait.gameObject.SetActive(false);
                 }
             }

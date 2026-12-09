@@ -15,6 +15,10 @@ public class MapController : MonoBehaviour
 	public UnityEngine.UI.Image handImage;
 	[Tooltip("Prst ukazujúci na mapu. Ak nie je priradený, hľadá sa objekt s menom Prsticek.")]
 	public UnityEngine.UI.Image fingerImage;
+	[Tooltip("Ľavá ruka za mapou. Ak nie je priradená, hľadá sa LeftHand/Hand.")]
+	public UnityEngine.UI.Image leftHandImage;
+	[Tooltip("Palec ľavej ruky cez mapu. Ak nie je priradený, hľadá sa LeftHand/Finger.")]
+	public UnityEngine.UI.Image leftThumbImage;
 
 	[Header("Visibility & Scroll Settings")]
 	[Tooltip("How many steps ahead the player can see (2 or 3)")]
@@ -96,6 +100,61 @@ public class MapController : MonoBehaviour
 
 		if (handImage != null && character.mapHandSprite != null) handImage.sprite = character.mapHandSprite;
 		if (fingerImage != null && character.mapFingerSprite != null) fingerImage.sprite = character.mapFingerSprite;
+
+		// Ľavá ruka (dlaň za mapou + palec cez mapu)
+		if (leftHandImage == null) leftHandImage = FindChildImage("LeftHand", "Hand");
+		if (leftThumbImage == null) leftThumbImage = FindChildImage("LeftHand", "Finger");
+
+		SwapSpriteKeepingPlacement(leftHandImage, character.mapLeftHandSprite);
+		SwapSpriteKeepingPlacement(leftThumbImage, character.mapLeftThumbSprite);
+	}
+
+	// Sprity rúk sú orezané z rovnako veľkých obrázkov (512x512), ale každá postava má iný výrez.
+	// Aby ruka nebola roztiahnutá ani posunutá, prepočítame veľkosť a pozíciu Image podľa toho,
+	// kde nový výrez leží v pôvodnom obrázku (vzhľadom na sprite, ktorý je nastavený v scéne).
+	private static void SwapSpriteKeepingPlacement(UnityEngine.UI.Image image, Sprite newSprite)
+	{
+		if (image == null || newSprite == null || image.sprite == newSprite) return;
+
+		Sprite oldSprite = image.sprite;
+		RectTransform rt = image.rectTransform;
+		if (oldSprite == null || oldSprite.rect.width <= 0f || oldSprite.rect.height <= 0f)
+		{
+			image.sprite = newSprite;
+			return;
+		}
+
+		Rect oldTex = oldSprite.rect;
+		Rect newTex = newSprite.rect;
+		Rect current = rt.rect;
+
+		// Koľko lokálnych jednotiek UI pripadá na jeden pixel textúry
+		float sx = current.width / oldTex.width;
+		float sy = current.height / oldTex.height;
+
+		// Nová oblasť v lokálnych súradniciach Image (počiatok = pivot)
+		Vector2 newMin = new Vector2(
+			current.xMin + (newTex.x - oldTex.x) * sx,
+			current.yMin + (newTex.y - oldTex.y) * sy);
+		Vector2 newSize = new Vector2(newTex.width * sx, newTex.height * sy);
+
+		// Posun pivotu do novej oblasti (v súradniciach rodiča)
+		Vector2 newPivotLocal = newMin + Vector2.Scale(rt.pivot, newSize);
+		Vector3 shift = rt.localRotation * Vector3.Scale(newPivotLocal, rt.localScale);
+
+		rt.anchoredPosition += new Vector2(shift.x, shift.y);
+		rt.sizeDelta += newSize - current.size;
+		image.sprite = newSprite;
+	}
+
+	private static UnityEngine.UI.Image FindChildImage(string parentName, string childName)
+	{
+		foreach (UnityEngine.UI.Image image in FindObjectsByType<UnityEngine.UI.Image>(FindObjectsInactive.Include))
+		{
+			if (image.name == childName && image.transform.parent != null && image.transform.parent.name == parentName) return image;
+		}
+		Debug.LogWarning($"MapController: v scéne sa nenašiel objekt '{parentName}/{childName}' pre ľavú ruku postavy.");
+		return null;
 	}
 
 	private static UnityEngine.UI.Image FindImageByName(string objectName)

@@ -18,6 +18,8 @@ MonoBehaviour:
   backgroundSprite: {fileID: -9192180232408099017, guid: c75a6c5283d22fa4abb5a102e98f1efc, type: 3}
   mapHandSprite: {fileID: -7355260356784770557, guid: 81fa77baf719ea74da2e9abb403cbe71, type: 3}
   mapFingerSprite: {fileID: 1484025325969547760, guid: 4d2c4cde6ffd23444acc967c711467d5, type: 3}
+  mapLeftHandSprite: {fileID: 7076928104210139120, guid: 0d83d43a5f735cb46845b83148ffec8f, type: 3}
+  mapLeftThumbSprite: {fileID: -2515370503586096595, guid: 48686535301a29540abe1b40ad8eeebd, type: 3}
   startingGold: 150
   startingStamina: 7
   healthGridPreset: {fileID: 11400000, guid: a4f5a8ee37acbd847a482221365835f3, type: 2}

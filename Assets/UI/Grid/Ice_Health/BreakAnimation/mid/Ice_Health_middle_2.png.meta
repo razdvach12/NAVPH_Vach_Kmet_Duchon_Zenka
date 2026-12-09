@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 81fa77baf719ea74da2e9abb403cbe71
+guid: 608fb90e3e8432a45a1f1d502b09383a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7355260356784770557
-    second: ruky_mapa_earth_0
+      213: 4323145538749525126
+    second: Ice_Health_middle_2_0
+  - first:
+      213: 8252957509277226501
+    second: Ice_Health_middle_2_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +49,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -115,13 +118,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: ruky_mapa_earth_0
+      name: Ice_Health_middle_2_0
       rect:
         serializedVersion: 2
-        x: 14
-        y: 0
-        width: 339
-        height: 440
+        x: 25
+        y: 35
+        width: 39
+        height: 40
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +133,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 302b453ecaddce990800000000000000
-      internalID: -7355260356784770557
+      spriteID: 68cea7566f5eefb30800000000000000
+      internalID: 4323145538749525126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_middle_2_1
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 25
+        width: 39
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5069cdee025688270800000000000000
+      internalID: 8252957509277226501
       vertices: []
       indices: 
       edges: []
@@ -140,7 +165,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +175,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      ruky_mapa_earth_0: -7355260356784770557
+      Ice_Health_middle_2_0: 4323145538749525126
+      Ice_Health_middle_2_1: 8252957509277226501
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

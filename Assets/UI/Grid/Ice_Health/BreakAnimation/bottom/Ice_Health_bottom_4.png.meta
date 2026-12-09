@@ -1,0 +1,834 @@
+fileFormatVersion: 2
+guid: 217916e1abd3de44083b050e932cbf18
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3561254829360104398
+    second: Ice_Health_bottom_4_0
+  - first:
+      213: 1287676540995776707
+    second: Ice_Health_bottom_4_1
+  - first:
+      213: -6610386156733902158
+    second: Ice_Health_bottom_4_2
+  - first:
+      213: 1692449167108318341
+    second: Ice_Health_bottom_4_3
+  - first:
+      213: 6183207798685974519
+    second: Ice_Health_bottom_4_4
+  - first:
+      213: -4523180084969790894
+    second: Ice_Health_bottom_4_5
+  - first:
+      213: 3619150604808809936
+    second: Ice_Health_bottom_4_6
+  - first:
+      213: -1503889564268121883
+    second: Ice_Health_bottom_4_7
+  - first:
+      213: -4644869166010131508
+    second: Ice_Health_bottom_4_8
+  - first:
+      213: -3935089762288520256
+    second: Ice_Health_bottom_4_9
+  - first:
+      213: 9034722828994323948
+    second: Ice_Health_bottom_4_10
+  - first:
+      213: 6540714317503430041
+    second: Ice_Health_bottom_4_11
+  - first:
+      213: 5123836064494994804
+    second: Ice_Health_bottom_4_12
+  - first:
+      213: -5707358192458336667
+    second: Ice_Health_bottom_4_13
+  - first:
+      213: 1632313563772944381
+    second: Ice_Health_bottom_4_14
+  - first:
+      213: -1505238968616770896
+    second: Ice_Health_bottom_4_15
+  - first:
+      213: -6977453757044715918
+    second: Ice_Health_bottom_4_16
+  - first:
+      213: -6268262010831509156
+    second: Ice_Health_bottom_4_17
+  - first:
+      213: 4052278901350733526
+    second: Ice_Health_bottom_4_18
+  - first:
+      213: 80380080211233454
+    second: Ice_Health_bottom_4_19
+  - first:
+      213: 2059440448960568293
+    second: Ice_Health_bottom_4_20
+  - first:
+      213: 4159656775571817073
+    second: Ice_Health_bottom_4_21
+  - first:
+      213: 4776344055788003590
+    second: Ice_Health_bottom_4_22
+  - first:
+      213: 4696290629919498989
+    second: Ice_Health_bottom_4_23
+  - first:
+      213: -3789169957968238
+    second: Ice_Health_bottom_4_24
+  - first:
+      213: -289571282374477578
+    second: Ice_Health_bottom_4_25
+  - first:
+      213: -6458277385022798739
+    second: Ice_Health_bottom_4_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_0
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 73
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec347a2266e1c6130800000000000000
+      internalID: 3561254829360104398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_1
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 83
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c038abddfebed110800000000000000
+      internalID: 1287676540995776707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_2
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 76
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b257b350d03344a0800000000000000
+      internalID: -6610386156733902158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_3
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 87
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 584a5edec89cc7710800000000000000
+      internalID: 1692449167108318341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_4
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 80
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ff3a1d9bba2fc550800000000000000
+      internalID: 6183207798685974519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_5
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 86
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25221447daf6a31c0800000000000000
+      internalID: -4523180084969790894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_6
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 78
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dde44ccc4ec93230800000000000000
+      internalID: 3619150604808809936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_7
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 74
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e0b164c86c112be0800000000000000
+      internalID: -1503889564268121883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_8
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 56
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb1dc36a1c1a8fb0800000000000000
+      internalID: -4644869166010131508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_9
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 75
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c3348fc5b0c369c0800000000000000
+      internalID: -3935089762288520256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_10
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 69
+        width: 15
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce5a1528b88c16d70800000000000000
+      internalID: 9034722828994323948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_11
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 60
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99d7a10840945ca50800000000000000
+      internalID: 6540714317503430041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_12
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 52
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4754f8fd0c58b1740800000000000000
+      internalID: 5123836064494994804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_13
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 59
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 566fa9c76f36bc0b0800000000000000
+      internalID: -5707358192458336667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_14
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 43
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfffcb2b98427a610800000000000000
+      internalID: 1632313563772944381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_15
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 43
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b2a58512215c1be0800000000000000
+      internalID: -1505238968616770896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_16
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 31
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27e82aea6ca1b2f90800000000000000
+      internalID: -6977453757044715918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_17
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 19
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c59ef4d69e8a209a0800000000000000
+      internalID: -6268262010831509156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_18
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 25
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d612ddd0369c3830800000000000000
+      internalID: 4052278901350733526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_19
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 13
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaa0200d1419d1100800000000000000
+      internalID: 80380080211233454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_20
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 8
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eb9d5c4d2a949c10800000000000000
+      internalID: 2059440448960568293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_21
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 14
+        width: 23
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 172418f6cc11ab930800000000000000
+      internalID: 4159656775571817073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_22
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 19
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 601ea42dc9bf84240800000000000000
+      internalID: 4776344055788003590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_23
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 8
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de2e85622739c2140800000000000000
+      internalID: 4696290629919498989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_24
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 13
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29669ae15c982fff0800000000000000
+      internalID: -3789169957968238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_25
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 13
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f83ae0f37c3bfbf0800000000000000
+      internalID: -289571282374477578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Health_bottom_4_26
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 8
+        width: 18
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6407cc8fe69f56a0800000000000000
+      internalID: -6458277385022798739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ice_Health_bottom_4_0: 3561254829360104398
+      Ice_Health_bottom_4_1: 1287676540995776707
+      Ice_Health_bottom_4_10: 9034722828994323948
+      Ice_Health_bottom_4_11: 6540714317503430041
+      Ice_Health_bottom_4_12: 5123836064494994804
+      Ice_Health_bottom_4_13: -5707358192458336667
+      Ice_Health_bottom_4_14: 1632313563772944381
+      Ice_Health_bottom_4_15: -1505238968616770896
+      Ice_Health_bottom_4_16: -6977453757044715918
+      Ice_Health_bottom_4_17: -6268262010831509156
+      Ice_Health_bottom_4_18: 4052278901350733526
+      Ice_Health_bottom_4_19: 80380080211233454
+      Ice_Health_bottom_4_2: -6610386156733902158
+      Ice_Health_bottom_4_20: 2059440448960568293
+      Ice_Health_bottom_4_21: 4159656775571817073
+      Ice_Health_bottom_4_22: 4776344055788003590
+      Ice_Health_bottom_4_23: 4696290629919498989
+      Ice_Health_bottom_4_24: -3789169957968238
+      Ice_Health_bottom_4_25: -289571282374477578
+      Ice_Health_bottom_4_26: -6458277385022798739
+      Ice_Health_bottom_4_3: 1692449167108318341
+      Ice_Health_bottom_4_4: 6183207798685974519
+      Ice_Health_bottom_4_5: -4523180084969790894
+      Ice_Health_bottom_4_6: 3619150604808809936
+      Ice_Health_bottom_4_7: -1503889564268121883
+      Ice_Health_bottom_4_8: -4644869166010131508
+      Ice_Health_bottom_4_9: -3935089762288520256
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

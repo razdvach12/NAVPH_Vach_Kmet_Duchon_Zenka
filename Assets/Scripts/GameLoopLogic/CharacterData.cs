@@ -18,6 +18,10 @@ public class CharacterData : ScriptableObject
     public Sprite mapHandSprite;
     [Tooltip("Prst ukazujúci na mapu (MapScene -> Prsticek), napr. prst_lava")]
     public Sprite mapFingerSprite;
+    [Tooltip("Ľavá ruka za mapou (MapScene -> LeftHand/Hand), napr. ruky_mapa_lava_back")]
+    public Sprite mapLeftHandSprite;
+    [Tooltip("Palec ľavej ruky cez mapu (MapScene -> LeftHand/Finger), napr. ruky_mapa_lava_palec")]
+    public Sprite mapLeftThumbSprite;
 
     [Header("Počiatočné hodnoty")]
     public int startingGold = 100;
