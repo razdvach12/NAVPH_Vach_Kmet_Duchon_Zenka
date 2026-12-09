@@ -12,6 +12,8 @@ public class JournalSlide : MonoBehaviour
 {
     [Header("Objekty")]
     public RectTransform journal;
+    [Tooltip("Tlačidlo, ktorým sa journal vysunie (objekt Journal, On Click -> JournalSlide.Open)")]
+    public Button journalButton;
     [Tooltip("Voliteľné - samostatné tlačidlo, ktoré journal vysunie / zasunie (netreba, journal sa otvára klikom naň)")]
     public Button openButton;
     [Tooltip("Prst na journale - klik naň journal zasunie")]
@@ -35,7 +37,6 @@ public class JournalSlide : MonoBehaviour
 
     private Coroutine slideRoutine;
     private GameObject openButtonRoot;
-    private Button journalButton; // Klik na zatvorený journal ho vysunie
 
     private void Start()
     {
@@ -50,22 +51,40 @@ public class JournalSlide : MonoBehaviour
             return;
         }
 
+        // Klik na zatvorený journal ho vysunie - Button je priamo v scéne (Journal, On Click -> JournalSlide.Open).
+        // Vysunutý journal je neaktívne tlačidlo, takže sa pod myšou nezväčšuje (ButtonFeedback).
+        if (journalButton == null) journalButton = journal.GetComponent<Button>();
+        if (journalButton != null)
+        {
+            journalButton.interactable = true;
+        }
+        else
+        {
+            Debug.LogWarning("JournalSlide: nie je priradený Journal Button (objekt Journal, On Click -> JournalSlide.Open).", this);
+        }
+
+        // Ak prst nie je vo vnútri journalu (má vlastný Canvas kvôli poradiu vykresľovania),
+        // zapamätáme si jeho polohu voči journalu a budeme ho s journalom posúvať.
+        // Sledujeme objekt s tlačidlom (Journal) - ten sa pri hoveri zväčšuje, prst sa zväčší s ním.
+        followTarget = journalButton != null ? journalButton.transform : journal;
+        if (closeFinger != null && !closeFinger.transform.IsChildOf(followTarget))
+        {
+            fingerFollower = closeFinger.rectTransform;
+            fingerLocalOffset = followTarget.InverseTransformPoint(fingerFollower.position);
+            fingerBaseScale = fingerFollower.localScale;
+            journalBaseScale = followTarget.localScale;
+        }
+
         // Journal je stále zapnutý, zatvorený len vykúka z rohu
         journal.gameObject.SetActive(true);
         SetPosition(closedPosition);
 
-        // Klik na zatvorený journal (jeho vykúkajúcu časť) ho vysunie
-        journalButton = journal.GetComponent<Button>();
-        if (journalButton == null)
+        // Tlačidlá vo vnútri journalu (záložky) zachytia klik skôr ako journal -
+        // klik na ne, keď je journal zatvorený, ho preto tiež vysunie
+        foreach (Button inner in journal.GetComponentsInChildren<Button>(true))
         {
-            journalButton = journal.gameObject.AddComponent<Button>();
-            journalButton.transition = Selectable.Transition.None;
+            if (inner != journalButton) inner.onClick.AddListener(Open);
         }
-        journalButton.onClick.AddListener(Open);
-        // Zatvorený journal sa pri hoveri zväčší (rovnaká odozva ako prst a ostatné tlačidlá).
-        // Vysunutý journal je neaktívne tlačidlo, takže sa pod myšou nezväčšuje.
-        if (journal.GetComponent<ButtonFeedback>() == null) journal.gameObject.AddComponent<ButtonFeedback>();
-        journalButton.interactable = true;
 
         if (openButton != null)
         {
@@ -77,23 +96,14 @@ public class JournalSlide : MonoBehaviour
             openButton.onClick.AddListener(Toggle);
         }
 
-        if (closeFinger != null)
-        {
-            closeFinger.raycastTarget = true;
-            Button fingerButton = closeFinger.GetComponent<Button>();
-            if (fingerButton == null)
-            {
-                fingerButton = closeFinger.gameObject.AddComponent<Button>();
-                fingerButton.transition = Selectable.Transition.None;
-                fingerButton.targetGraphic = closeFinger;
-            }
-            // Rovnaká odozva (zväčšenie pri hoveri, cvaknutie) ako ostatné tlačidlá v hre
-            if (closeFinger.GetComponent<ButtonFeedback>() == null) closeFinger.gameObject.AddComponent<ButtonFeedback>();
-            fingerButton.onClick.AddListener(Close);
-        }
-        else
+        // Prst zasúva journal - Button je priamo v scéne (Prsticek, On Click -> JournalSlide.Close)
+        if (closeFinger == null)
         {
             Debug.LogWarning("JournalSlide: nenašiel sa prst 'Prsticek' - journal sa nebude dať zasunúť.", this);
+        }
+        else if (closeFinger.GetComponent<Button>() == null)
+        {
+            Debug.LogWarning("JournalSlide: na prste 'Prsticek' chýba Button (On Click -> JournalSlide.Close).", closeFinger);
         }
     }
 
@@ -158,6 +168,42 @@ public class JournalSlide : MonoBehaviour
     private void SetPosition(Vector2 position)
     {
         journal.anchoredPosition = position;
+        UpdateFingerFollower();
+    }
+
+    // Prst mimo journalu: rovnaká poloha voči journalu ako v scéne (ako keby bol jeho dieťa)
+    private RectTransform fingerFollower;
+    private Transform followTarget; // Objekt, voči ktorému prst drží polohu (Journal s tlačidlom)
+    private Vector3 fingerLocalOffset;
+    private Vector3 fingerBaseScale = Vector3.one;
+    private Vector3 journalBaseScale = Vector3.one;
+    private bool fingerScaledByJournal;
+
+    // Po ButtonFeedback (ten v Update zväčšuje journal pri hoveri), aby prst sedel aj počas zväčšenia
+    private void LateUpdate()
+    {
+        UpdateFingerFollower();
+    }
+
+    private void UpdateFingerFollower()
+    {
+        if (fingerFollower == null || followTarget == null) return;
+
+        fingerFollower.position = followTarget.TransformPoint(fingerLocalOffset);
+
+        // Zväčšenie journalu (hover) sa prenesie aj na prst. Inak mierku prsta necháme
+        // na jeho vlastný ButtonFeedback (zväčšenie pri hoveri nad prstom).
+        float ratio = journalBaseScale.x != 0f ? followTarget.localScale.x / journalBaseScale.x : 1f;
+        if (Mathf.Abs(ratio - 1f) > 0.0005f)
+        {
+            fingerFollower.localScale = fingerBaseScale * ratio;
+            fingerScaledByJournal = true;
+        }
+        else if (fingerScaledByJournal)
+        {
+            fingerFollower.localScale = fingerBaseScale;
+            fingerScaledByJournal = false;
+        }
     }
 
     // Rýchly štart, jemné spomalenie s malým prekmitom nad cieľ
