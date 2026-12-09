@@ -663,8 +663,13 @@ public class ShopUIController : MonoBehaviour
 
     private void UpdateMoneyText()
     {
-        if (PlayerStats.Instance != null && coinText != null)
-            coinText.text = PlayerStats.Instance.money.ToString();
+        if (PlayerStats.Instance == null || coinText == null) return;
+
+        // Ak má text vlastné animované počítadlo (CoinCounterUI), hodnotu postupne odpočíta ono
+        CoinCounterUI animatedCounter = coinText.GetComponent<CoinCounterUI>();
+        if (animatedCounter != null && animatedCounter.isActiveAndEnabled) return;
+
+        coinText.text = PlayerStats.Instance.money.ToString();
     }
 
     // V niektorých scénach (napr. ShopScene) sú vo weaponSlots priradené vnútorné "ItemSlot" obrázky namiesto
