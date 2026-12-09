@@ -1,0 +1,730 @@
+fileFormatVersion: 2
+guid: 4d352d9284f50f84bba3ba62a106cf86
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1525993509297713901
+    second: Normal_HP_bottom_5_0
+  - first:
+      213: 7949812112484532723
+    second: Normal_HP_bottom_5_1
+  - first:
+      213: -7059801267981224210
+    second: Normal_HP_bottom_5_2
+  - first:
+      213: -3749698340085489419
+    second: Normal_HP_bottom_5_3
+  - first:
+      213: -5124397394992997911
+    second: Normal_HP_bottom_5_4
+  - first:
+      213: 4669297695823545489
+    second: Normal_HP_bottom_5_5
+  - first:
+      213: 8796010667474651289
+    second: Normal_HP_bottom_5_6
+  - first:
+      213: 2758463180630211322
+    second: Normal_HP_bottom_5_7
+  - first:
+      213: 1993544340783796667
+    second: Normal_HP_bottom_5_8
+  - first:
+      213: -956270968852263147
+    second: Normal_HP_bottom_5_9
+  - first:
+      213: -5232454950114723225
+    second: Normal_HP_bottom_5_10
+  - first:
+      213: 1720313329249550013
+    second: Normal_HP_bottom_5_11
+  - first:
+      213: -5611788606130430752
+    second: Normal_HP_bottom_5_12
+  - first:
+      213: 1442790761252209190
+    second: Normal_HP_bottom_5_13
+  - first:
+      213: -4015029079679903697
+    second: Normal_HP_bottom_5_14
+  - first:
+      213: -8051750962040598523
+    second: Normal_HP_bottom_5_15
+  - first:
+      213: 6930199803044325242
+    second: Normal_HP_bottom_5_16
+  - first:
+      213: 8726885319010902583
+    second: Normal_HP_bottom_5_17
+  - first:
+      213: 4023300845348676064
+    second: Normal_HP_bottom_5_18
+  - first:
+      213: -4759598752749197802
+    second: Normal_HP_bottom_5_19
+  - first:
+      213: 4410014041368821801
+    second: Normal_HP_bottom_5_20
+  - first:
+      213: 4892250578009146762
+    second: Normal_HP_bottom_5_21
+  - first:
+      213: -5779691415457060910
+    second: Normal_HP_bottom_5_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 82
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de2fd3bf20b6d2510800000000000000
+      internalID: 1525993509297713901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_1
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 88
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f10db31ff7635e60800000000000000
+      internalID: 7949812112484532723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_2
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 90
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee67025b62c860e90800000000000000
+      internalID: -7059801267981224210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_3
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 89
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f02558f93566fbc0800000000000000
+      internalID: -3749698340085489419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_4
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 93
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e9518f28bb72e8b0800000000000000
+      internalID: -5124397394992997911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_5
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 85
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 194cc1ee38dacc040800000000000000
+      internalID: 4669297695823545489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_6
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 86
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9988f5b4915b11a70800000000000000
+      internalID: 8796010667474651289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_7
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 69
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afa3577d5a7084620800000000000000
+      internalID: 2758463180630211322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_8
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 65
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb19864040e7aab10800000000000000
+      internalID: 1993544340783796667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_9
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 59
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51fca80de94aab2f0800000000000000
+      internalID: -956270968852263147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_10
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 55
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76a7d2312f59267b0800000000000000
+      internalID: -5232454950114723225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_11
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 47
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbef94cbbd7cfd710800000000000000
+      internalID: 1720313329249550013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_12
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 43
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ecd209cefbee12b0800000000000000
+      internalID: -5611788606130430752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_13
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 29
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62247a99d82d50410800000000000000
+      internalID: 1442790761252209190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_14
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 32
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f28d0d61350c748c0800000000000000
+      internalID: -4015029079679903697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_15
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 9
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50019a7f82f624090800000000000000
+      internalID: -8051750962040598523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_16
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 16
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7760fac0040d2060800000000000000
+      internalID: 6930199803044325242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_17
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 13
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 732673be5ff1c1970800000000000000
+      internalID: 8726885319010902583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_18
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 3
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e1698f6dc2a5d730800000000000000
+      internalID: 4023300845348676064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_19
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 2
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 616edfcd62282fdb0800000000000000
+      internalID: -4759598752749197802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_20
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 2
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9200646c764833d30800000000000000
+      internalID: 4410014041368821801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_21
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 1
+        width: 17
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a854f6efaf3c4e340800000000000000
+      internalID: 4892250578009146762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Normal_HP_bottom_5_22
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 3
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d7ae4e97496acfa0800000000000000
+      internalID: -5779691415457060910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Normal_HP_bottom_5_0: 1525993509297713901
+      Normal_HP_bottom_5_1: 7949812112484532723
+      Normal_HP_bottom_5_10: -5232454950114723225
+      Normal_HP_bottom_5_11: 1720313329249550013
+      Normal_HP_bottom_5_12: -5611788606130430752
+      Normal_HP_bottom_5_13: 1442790761252209190
+      Normal_HP_bottom_5_14: -4015029079679903697
+      Normal_HP_bottom_5_15: -8051750962040598523
+      Normal_HP_bottom_5_16: 6930199803044325242
+      Normal_HP_bottom_5_17: 8726885319010902583
+      Normal_HP_bottom_5_18: 4023300845348676064
+      Normal_HP_bottom_5_19: -4759598752749197802
+      Normal_HP_bottom_5_2: -7059801267981224210
+      Normal_HP_bottom_5_20: 4410014041368821801
+      Normal_HP_bottom_5_21: 4892250578009146762
+      Normal_HP_bottom_5_22: -5779691415457060910
+      Normal_HP_bottom_5_3: -3749698340085489419
+      Normal_HP_bottom_5_4: -5124397394992997911
+      Normal_HP_bottom_5_5: 4669297695823545489
+      Normal_HP_bottom_5_6: 8796010667474651289
+      Normal_HP_bottom_5_7: 2758463180630211322
+      Normal_HP_bottom_5_8: 1993544340783796667
+      Normal_HP_bottom_5_9: -956270968852263147
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

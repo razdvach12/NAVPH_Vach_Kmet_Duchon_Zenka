@@ -18,6 +18,16 @@ public class SlotValue : MonoBehaviour
     [SerializeField] private GameObject middleLayer;
     [SerializeField] private GameObject topLayer;
 
+    [Header("Break Animation (Animator s triggermi BreakTop / BreakMiddle / BreakBottom)")]
+    [SerializeField] private RuntimeAnimatorController breakAnimatorController;
+
+    // Názvy triggerov v Animatore pre vrstvu 1 (bottom), 2 (middle), 3 (top)
+    private static readonly string[] BreakTriggers = { "BreakBottom", "BreakMiddle", "BreakTop" };
+
+    // Samostatné objekty pre animáciu rozbitia - vrstva sa po zásahu hneď vypne,
+    // preto animácia musí bežať na vlastnom objekte (jeden pre každú vrstvu)
+    private readonly Animator[] breakFx = new Animator[3];
+
     // Inštancia vizuálu zničeného políčka (keď thickness == 0)
     private GameObject destroyedVisualInstance;
     private SpriteRenderer[] layerRenderers;
@@ -79,6 +89,7 @@ public class SlotValue : MonoBehaviour
         int before = thickness;
         thickness = Mathf.Max(0, thickness - damage);
         UpdateVisual();
+        PlayBreakAnimations(before, thickness);
 
         // Štatistiky runu: políčka nepriateľov majú ownerEnemyIndex >= 0, hráčove -1
         int lost = before - thickness;
@@ -133,6 +144,57 @@ public class SlotValue : MonoBehaviour
                 sr.color = active ? highlightColor : Color.white;
             }
         }
+    }
+
+    // Spustí animáciu rozbitia pre každú vrstvu, ktorá zásahom zmizla (pri damage 2 sa rozbijú dve naraz)
+    private void PlayBreakAnimations(int before, int after)
+    {
+        if (breakAnimatorController == null) return;
+
+        // Vrstva s číslom N je viditeľná pri thickness >= N, takže zmizli vrstvy after+1 .. before
+        for (int layer = Mathf.Min(before, 3); layer > after && layer >= 1; layer--)
+        {
+            Animator fx = GetOrCreateBreakFx(layer);
+            fx.gameObject.SetActive(true);
+            fx.SetTrigger(BreakTriggers[layer - 1]);
+        }
+    }
+
+    private Animator GetOrCreateBreakFx(int layer)
+    {
+        int index = layer - 1;
+        if (breakFx[index] != null) return breakFx[index];
+
+        GameObject source = layer switch
+        {
+            1 => bottomLayer,
+            2 => middleLayer,
+            _ => topLayer
+        };
+
+        var go = new GameObject("BreakFx_" + BreakTriggers[index].Replace("Break", ""));
+        go.transform.SetParent(transform, false);
+        if (source != null)
+        {
+            go.transform.localPosition = source.transform.localPosition;
+            go.transform.localScale = source.transform.localScale;
+        }
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        var sourceRenderer = source != null ? source.GetComponent<SpriteRenderer>() : null;
+        if (sourceRenderer != null)
+        {
+            sr.sharedMaterial = sourceRenderer.sharedMaterial;
+            sr.sortingLayerID = sourceRenderer.sortingLayerID;
+        }
+        // Nad vrstvami vežičky (3-5) aj nad okrajom Max HP (6), pod ikonkou štítu (15) a číslom damagu (20)
+        sr.sortingOrder = 6 + layer;
+
+        var animator = go.AddComponent<Animator>();
+        animator.runtimeAnimatorController = breakAnimatorController;
+
+        breakFx[index] = animator;
+        return animator;
     }
 
     private void UpdateVisual()
