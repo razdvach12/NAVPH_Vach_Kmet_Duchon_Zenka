@@ -1178,7 +1178,12 @@ public class GridManager : MonoBehaviour
                     lavaHits++;
                     break;
                 case BlockElement.Rock:
-                    if (Random.value < SlotValue.RockGrowChance) block.Grow(1);
+                    if (Random.value < SlotValue.RockGrowChance)
+                    {
+                        int beforeGrow = block.thickness;
+                        block.Grow(1);
+                        if (block.thickness > beforeGrow) SlotValue.PlayElementSound("RockGrow");
+                    }
                     break;
             }
         }
@@ -1199,7 +1204,10 @@ public class GridManager : MonoBehaviour
         }
         foreach (var natureSlots in natureByOwner.Values)
         {
-            SpreadNature(natureSlots[Random.Range(0, natureSlots.Count)]);
+            if (SpreadNature(natureSlots[Random.Range(0, natureSlots.Count)]))
+            {
+                SlotValue.PlayElementSound("NatureGrow");
+            }
         }
 
         if (isPlayerGrid)
@@ -1231,6 +1239,9 @@ public class GridManager : MonoBehaviour
             target.SetHighlight(true, new Color(1f, 0.55f, 0f, 0.9f));
         }
 
+        // Zvuk lávového útoku zaznie spolu so zvýraznením cieľov
+        SlotValue.PlayElementSound("LavaAttack");
+
         yield return new WaitForSeconds(previewTime);
 
         foreach (GridSlot target in targets)
@@ -1252,7 +1263,8 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    private void SpreadNature(GridSlot natureSlot)
+    // Vráti true, ak sa Nature naozaj rozrástlo
+    private bool SpreadNature(GridSlot natureSlot)
     {
         SlotValue nature = natureSlot.currentBlock;
 
@@ -1276,7 +1288,7 @@ public class GridManager : MonoBehaviour
         }
 
         // Žiadny vhodný sused - v tomto kole sa nič nestane
-        if (candidates.Count == 0) return;
+        if (candidates.Count == 0) return false;
 
         // Rozrastie sa na jednu stranu o jedno políčko
         GridSlot target = candidates[Random.Range(0, candidates.Count)];
@@ -1291,12 +1303,15 @@ public class GridManager : MonoBehaviour
         }
         else if (target.currentBlock.element == BlockElement.Nature)
         {
+            int beforeGrow = target.currentBlock.thickness;
             target.currentBlock.Grow(1);
+            return target.currentBlock.thickness > beforeGrow; // Nature už s max hodnotou (3) nerastie
         }
         else
         {
             ReplaceBlockElement(target, BlockElement.Nature);
         }
+        return true;
     }
 
     // Poradie živlov: Lava -> Ice -> Nature -> Rock -> Lava

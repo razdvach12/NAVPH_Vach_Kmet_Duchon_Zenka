@@ -2683,6 +2683,24 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 6016a76da889c1b48b754e78ff052313, type: 3}
   - trackName: Boom
     clip: {fileID: 8300000, guid: e9994945e416fe74a8a9205258f0fb2e, type: 3}
+  - trackName: LavaAttack
+    clip: {fileID: 8300000, guid: c4476242602b5bb46856e564317b0ddc, type: 3}
+  - trackName: IceDodge
+    clip: {fileID: 8300000, guid: 710fcd6a8608cc048acfdd5cd594cfe9, type: 3}
+  - trackName: NatureGrow
+    clip: {fileID: 8300000, guid: 1bc84922b10415d45ae73f1b57db225f, type: 3}
+  - trackName: RockGrow
+    clip: {fileID: 8300000, guid: 75eb7a39406dfbe4d85f9530e63a7d12, type: 3}
+  - trackName: BreakBasic
+    clip: {fileID: 8300000, guid: 99f7008f933fe3149a3b2cb6df005398, type: 3}
+  - trackName: BreakIce
+    clip: {fileID: 8300000, guid: 5d96948a2730c134ca9756cdee72cca2, type: 3}
+  - trackName: BreakNature
+    clip: {fileID: 8300000, guid: dde74d3fc604da641b3efab61a88e13c, type: 3}
+  - trackName: BreakRock
+    clip: {fileID: 8300000, guid: 5415e8c22de05a144b983fa80e3091f5, type: 3}
+  - trackName: TakingRoute
+    clip: {fileID: 8300000, guid: 88870b08724af9e478a79357d81053e4, type: 3}
 --- !u!1 &1878537982
 GameObject:
   m_ObjectHideFlags: 0

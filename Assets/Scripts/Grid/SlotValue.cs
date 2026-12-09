@@ -84,12 +84,17 @@ public class SlotValue : MonoBehaviour
     {
         if (!IsAlive || damage <= 0) return;
 
-        if (element == BlockElement.Ice && !IsPassiveNeutralized && Random.value < GetIceDodgeChance(thickness)) return;
+        if (element == BlockElement.Ice && !IsPassiveNeutralized && Random.value < GetIceDodgeChance(thickness))
+        {
+            PlayElementSound("IceDodge");
+            return;
+        }
 
         int before = thickness;
         thickness = Mathf.Max(0, thickness - damage);
         UpdateVisual();
         PlayBreakAnimations(before, thickness);
+        if (thickness < before) PlayElementSound(GetBreakSoundName(element));
 
         // Štatistiky runu: políčka nepriateľov majú ownerEnemyIndex >= 0, hráčove -1
         int lost = before - thickness;
@@ -143,6 +148,27 @@ public class SlotValue : MonoBehaviour
             {
                 sr.color = active ? highlightColor : Color.white;
             }
+        }
+    }
+
+    // Zvuk rozbitia vrstvy podľa živlu (Lava nemá vlastný, použije sa klasický)
+    public static string GetBreakSoundName(BlockElement element)
+    {
+        return element switch
+        {
+            BlockElement.Ice => "BreakIce",
+            BlockElement.Nature => "BreakNature",
+            BlockElement.Rock => "BreakRock",
+            _ => "BreakBasic"
+        };
+    }
+
+    // Zvuky živlov (MusicLibrary v MenuScene) - rovnaký zvuk naraz zaznie iba raz
+    public static void PlayElementSound(string soundName)
+    {
+        if (Application.isPlaying && MusicManager.Instance != null)
+        {
+            MusicManager.Instance.PlaySoundThrottled(soundName);
         }
     }
 

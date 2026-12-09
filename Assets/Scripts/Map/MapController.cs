@@ -259,6 +259,9 @@ public class MapController : MonoBehaviour
 	{
 		canPlayerClick = false; // Ochrana proti dvojkliku počas posunu / loadingu
 
+		// Zvuk výberu cesty (MusicLibrary v MenuScene -> TakingRoute)
+		if (MusicManager.Instance != null) MusicManager.Instance.PlaySound("TakingRoute");
+
 		MapRunState.CurrentNode = targetNode;
 		targetNode.isVisited = true;
 

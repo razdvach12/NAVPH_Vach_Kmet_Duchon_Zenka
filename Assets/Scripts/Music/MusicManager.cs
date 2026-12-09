@@ -162,6 +162,21 @@ public class MusicManager : MonoBehaviour
         soundSource.PlayOneShot(clip);
     }
 
+    // Kedy naposledy zaznel daný zvuk (pre PlaySoundThrottled)
+    private readonly System.Collections.Generic.Dictionary<string, float> lastSoundTime =
+        new System.Collections.Generic.Dictionary<string, float>();
+
+    // Zahrá zvuk, iba ak rovnaký zvuk nezaznel za posledných minInterval sekúnd.
+    // Napr. zbraň zasiahne 6 políčok naraz - zvuk rozbitia zaznie raz, nie 6x cez seba (bolo by to príliš hlasné).
+    public void PlaySoundThrottled(string soundName, float minInterval = 0.08f)
+    {
+        float now = Time.unscaledTime;
+        if (lastSoundTime.TryGetValue(soundName, out float last) && now - last < minInterval) return;
+
+        lastSoundTime[soundName] = now;
+        PlaySound(soundName);
+    }
+
     // Náhodný z troch zvukov úderu (Hit1, Hit2, Hit3)
     public void PlayHitSound()
     {
