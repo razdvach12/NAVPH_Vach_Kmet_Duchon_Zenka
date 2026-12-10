@@ -58,6 +58,14 @@ public class GridManager : MonoBehaviour
     [SerializeField] private Color attackingEnemyOutlineColor = new Color(1f, 0.15f, 0.15f, 1f);
     [SerializeField] private float maxHpOutlineThickness = 0.05f;
 
+    [Header("HP Upgrade Pulse (aktuálne ↔ maximálne HP)")]
+    [Tooltip("Rýchlosť pulzovania medzi aktuálnymi a maximálnymi životmi počas vylepšovania HP (vyššie číslo = rýchlejšie)")]
+    [Min(0.1f)]
+    [SerializeField] private float hpUpgradePulseSpeed = 2f;
+
+    private bool isPulsingMaxHpUpgrade;
+    private float maxHpUpgradePulseStartTime;
+
     private int attackingEnemyIndex = -1;
 
     private bool ShouldShowMaxHpOutline => showMaxHpOutline && gameObject.name != "WeaponGrid";
@@ -82,6 +90,50 @@ public class GridManager : MonoBehaviour
     private void Start()
     {
         GenerateGrid();
+    }
+
+    private void Update()
+    {
+        if (!isPulsingMaxHpUpgrade || slots == null) return;
+
+        float elapsed = Time.unscaledTime - maxHpUpgradePulseStartTime;
+        float speed = Mathf.Max(0.1f, hpUpgradePulseSpeed);
+        float pulseT = (1f - Mathf.Cos(elapsed * speed)) * 0.5f;
+        ApplyMaxHpUpgradePulse(pulseT, active: true);
+    }
+
+    private void OnDisable()
+    {
+        if (isPulsingMaxHpUpgrade)
+        {
+            SetMaxHpUpgradePulse(false);
+        }
+    }
+
+    // Zapne alebo vypne pulzovanie medzi aktuálnymi a maximálnymi životmi na všetkých Max HP políčkach hráča
+    public void SetMaxHpUpgradePulse(bool active)
+    {
+        isPulsingMaxHpUpgrade = active;
+        if (active)
+        {
+            maxHpUpgradePulseStartTime = Time.unscaledTime;
+            ApplyMaxHpUpgradePulse(0f, active: true);
+        }
+        else
+        {
+            ApplyMaxHpUpgradePulse(0f, active: false);
+        }
+    }
+
+    private void ApplyMaxHpUpgradePulse(float pulseT, bool active)
+    {
+        if (slots == null) return;
+
+        foreach (GridSlot s in slots)
+        {
+            if (s == null || s.currentBlock == null) continue;
+            s.currentBlock.SetMaxHpPulse(active && s.IsUnlockedMaxHp, pulseT);
+        }
     }
 
     [ContextMenu("Generate Grid Now")]

@@ -87,6 +87,7 @@ public class RewardTargetingController : MonoBehaviour
         if (grid != null)
         {
             ShowCurrentPreview(grid, null);
+            grid.SetMaxHpUpgradePulse(true);
         }
         Debug.Log("RewardTargeting: Vyber prázdne políčko susediace s tvojím Max HP gridom.");
     }
@@ -103,6 +104,7 @@ public class RewardTargetingController : MonoBehaviour
         if (grid != null)
         {
             ShowCurrentPreview(grid, null);
+            grid.SetMaxHpUpgradePulse(true);
         }
         Debug.Log($"RewardTargeting: Vyber existujúce Max HP políčko pre zmenu živlu na {newElement}.");
     }
@@ -241,16 +243,23 @@ public class RewardTargetingController : MonoBehaviour
         if (shopUI != null) shopUI.SetWeaponSlotsHighlight(false);
     }
 
+    private void OnDisable()
+    {
+        if (IsTargeting) CancelTargeting();
+    }
+
     public void CancelTargeting()
     {
         if (currentMode == RewardTargetingMode.AddWeaponCell) EndWeaponUpgrade();
 
         if (playerGrid != null)
         {
+            playerGrid.SetMaxHpUpgradePulse(false);
             playerGrid.ClearPreview();
         }
         else if (lastHoveredSlot != null && lastHoveredSlot.parentGrid != null)
         {
+            lastHoveredSlot.parentGrid.SetMaxHpUpgradePulse(false);
             lastHoveredSlot.parentGrid.ClearPreview();
         }
 

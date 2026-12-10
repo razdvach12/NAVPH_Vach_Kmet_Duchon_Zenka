@@ -30,11 +30,27 @@ public class SlotValue : MonoBehaviour
 
     // Inštancia vizuálu zničeného políčka (keď thickness == 0)
     private GameObject destroyedVisualInstance;
-    private SpriteRenderer[] layerRenderers;
+    private SpriteRenderer[] bottomRenderers;
+    private SpriteRenderer[] middleRenderers;
+    private SpriteRenderer[] topRenderers;
+    private SpriteRenderer[] destroyedRenderers;
+
+    private bool highlightActive;
+    private Color currentHighlightColor = Color.white;
+    private bool maxHpPulseActive;
+    private float maxHpPulseT;
 
     private void Awake()
     {
-        layerRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+        CacheLayerRenderers();
+    }
+
+    private void CacheLayerRenderers()
+    {
+        bottomRenderers = bottomLayer != null ? bottomLayer.GetComponentsInChildren<SpriteRenderer>(true) : null;
+        middleRenderers = middleLayer != null ? middleLayer.GetComponentsInChildren<SpriteRenderer>(true) : null;
+        topRenderers = topLayer != null ? topLayer.GetComponentsInChildren<SpriteRenderer>(true) : null;
+        destroyedRenderers = destroyedVisualInstance != null ? destroyedVisualInstance.GetComponentsInChildren<SpriteRenderer>(true) : null;
     }
 
     public void Setup(int startThickness, int ownerIndex = -1, GameObject destroyedPrefab = null)
@@ -50,11 +66,9 @@ public class SlotValue : MonoBehaviour
             destroyedVisualInstance.transform.localPosition = Vector3.zero;
             destroyedVisualInstance.name = "DestroyedVisual";
             destroyedVisualInstance.SetActive(false);
-
-            // Znova načítame renderery, aby podsvietenie (Highlight) fungovalo aj na zničenom políčku
-            layerRenderers = GetComponentsInChildren<SpriteRenderer>(true);
         }
 
+        CacheLayerRenderers();
         UpdateVisual();
     }
 
@@ -140,13 +154,54 @@ public class SlotValue : MonoBehaviour
 
     public void SetHighlight(bool active, Color highlightColor)
     {
-        if (layerRenderers == null) return;
+        highlightActive = active;
+        currentHighlightColor = highlightColor;
+        ApplyLayerColors();
+    }
 
-        foreach (var sr in layerRenderers)
+    // Počas vylepšovania HP plynulo pulzuje medzi aktuálnymi (t = 0) a maximálnymi (t = 1) životmi,
+    // aby hráč videl typ živlu aj počet vrstiev poškodených / zničených políčok
+    public void SetMaxHpPulse(bool active, float pulseT)
+    {
+        bool stateChanged = maxHpPulseActive != active;
+        maxHpPulseActive = active;
+        maxHpPulseT = active ? Mathf.Clamp01(pulseT) : 0f;
+
+        if (stateChanged)
         {
-            if (sr != null)
+            UpdateVisual();
+        }
+        else
+        {
+            ApplyLayerColors();
+        }
+    }
+
+    private void ApplyLayerColors()
+    {
+        if (bottomLayer != null && bottomRenderers == null) CacheLayerRenderers();
+
+        Color baseColor = highlightActive ? currentHighlightColor : Color.white;
+        bool pulseMissing = maxHpPulseActive && thickness < maxThickness;
+
+        ApplyRenderersColor(bottomRenderers, baseColor, pulseMissing && thickness < 1 && maxThickness >= 1 ? maxHpPulseT : 1f);
+        ApplyRenderersColor(middleRenderers, baseColor, pulseMissing && thickness < 2 && maxThickness >= 2 ? maxHpPulseT : 1f);
+        ApplyRenderersColor(topRenderers, baseColor, pulseMissing && thickness < 3 && maxThickness >= 3 ? maxHpPulseT : 1f);
+        ApplyRenderersColor(destroyedRenderers, baseColor, pulseMissing && thickness == 0 && maxThickness > 0 ? (1f - maxHpPulseT) : 1f);
+    }
+
+    private static void ApplyRenderersColor(SpriteRenderer[] renderers, Color baseColor, float alphaMultiplier)
+    {
+        if (renderers == null) return;
+
+        Color c = baseColor;
+        c.a *= alphaMultiplier;
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            SpriteRenderer sr = renderers[i];
+            if (sr != null && sr.color != c)
             {
-                sr.color = active ? highlightColor : Color.white;
+                sr.color = c;
             }
         }
     }
@@ -225,15 +280,19 @@ public class SlotValue : MonoBehaviour
 
     private void UpdateVisual()
     {
-        // 1. Vrstvy živej vežičky (svietia pri thickness 1, 2, 3)
-        if (bottomLayer != null) bottomLayer.SetActive(thickness >= 1);
-        if (middleLayer != null) middleLayer.SetActive(thickness >= 2);
-        if (topLayer != null)    topLayer.SetActive(thickness >= 3);
+        int visibleLayers = (maxHpPulseActive && thickness < maxThickness) ? maxThickness : thickness;
+
+        // 1. Vrstvy vežičky (normálne podľa thickness, pri pulzovaní upgradu aj chýbajúce vrstvy do maxThickness)
+        if (bottomLayer != null) bottomLayer.SetActive(visibleLayers >= 1);
+        if (middleLayer != null) middleLayer.SetActive(visibleLayers >= 2);
+        if (topLayer != null)    topLayer.SetActive(visibleLayers >= 3);
 
         // 2. Vizuál zničeného Max HP políčka (svieti iba keď thickness klesne na 0!)
         if (destroyedVisualInstance != null)
         {
             destroyedVisualInstance.SetActive(thickness == 0);
         }
+
+        ApplyLayerColors();
     }
 }
