@@ -1,0 +1,1068 @@
+fileFormatVersion: 2
+guid: 88f931d9acd0a8c42b85697b481ca15a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4863987619267680843
+    second: Earth_Health_bottom_4_0
+  - first:
+      213: 5639402138409130635
+    second: Earth_Health_bottom_4_1
+  - first:
+      213: -3776590858378820653
+    second: Earth_Health_bottom_4_2
+  - first:
+      213: -854827650056591060
+    second: Earth_Health_bottom_4_3
+  - first:
+      213: 7288549744759211949
+    second: Earth_Health_bottom_4_4
+  - first:
+      213: 3344912456757456878
+    second: Earth_Health_bottom_4_5
+  - first:
+      213: -4710084291793373457
+    second: Earth_Health_bottom_4_6
+  - first:
+      213: -7335365600692098568
+    second: Earth_Health_bottom_4_7
+  - first:
+      213: 7414147427825183018
+    second: Earth_Health_bottom_4_8
+  - first:
+      213: 4364781787737340254
+    second: Earth_Health_bottom_4_9
+  - first:
+      213: -5073738305875753236
+    second: Earth_Health_bottom_4_10
+  - first:
+      213: 1636000198993061950
+    second: Earth_Health_bottom_4_11
+  - first:
+      213: 1713369783493959183
+    second: Earth_Health_bottom_4_12
+  - first:
+      213: 7037115762100117003
+    second: Earth_Health_bottom_4_13
+  - first:
+      213: -6006968181489924990
+    second: Earth_Health_bottom_4_14
+  - first:
+      213: 3944578650914630419
+    second: Earth_Health_bottom_4_15
+  - first:
+      213: 8815459937781549358
+    second: Earth_Health_bottom_4_16
+  - first:
+      213: -2157923903959770494
+    second: Earth_Health_bottom_4_17
+  - first:
+      213: 7316402991165486979
+    second: Earth_Health_bottom_4_18
+  - first:
+      213: -8511741313473009020
+    second: Earth_Health_bottom_4_19
+  - first:
+      213: 6499830959947177288
+    second: Earth_Health_bottom_4_20
+  - first:
+      213: 339208913153335942
+    second: Earth_Health_bottom_4_21
+  - first:
+      213: -145685541174536144
+    second: Earth_Health_bottom_4_22
+  - first:
+      213: -5075577646867486075
+    second: Earth_Health_bottom_4_23
+  - first:
+      213: -7695392669846722539
+    second: Earth_Health_bottom_4_24
+  - first:
+      213: 7985459969707784737
+    second: Earth_Health_bottom_4_25
+  - first:
+      213: -1610570903754418918
+    second: Earth_Health_bottom_4_26
+  - first:
+      213: 7249509944987269281
+    second: Earth_Health_bottom_4_27
+  - first:
+      213: -4117805222338496675
+    second: Earth_Health_bottom_4_28
+  - first:
+      213: -7752635833729189890
+    second: Earth_Health_bottom_4_29
+  - first:
+      213: -403088783702487177
+    second: Earth_Health_bottom_4_30
+  - first:
+      213: 7909805908669071371
+    second: Earth_Health_bottom_4_31
+  - first:
+      213: 1317450250261267955
+    second: Earth_Health_bottom_4_32
+  - first:
+      213: -6160209318366873147
+    second: Earth_Health_bottom_4_33
+  - first:
+      213: 2062590394058647477
+    second: Earth_Health_bottom_4_34
+  - first:
+      213: -7733138157878054684
+    second: Earth_Health_bottom_4_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_0
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 80
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4a195e18fa508340800000000000000
+      internalID: 4863987619267680843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_1
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 60
+        width: 19
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8a5475bd5e234e40800000000000000
+      internalID: 5639402138409130635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_2
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 84
+        width: 19
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d3c750af9ad69bc0800000000000000
+      internalID: -3776590858378820653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_3
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 74
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c29e13608ca0324f0800000000000000
+      internalID: -854827650056591060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_4
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 83
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da703206061262560800000000000000
+      internalID: 7288549744759211949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_5
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 83
+        width: 17
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eefaec548248b6e20800000000000000
+      internalID: 3344912456757456878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_6
+      rect:
+        serializedVersion: 2
+        x: 76
+        y: 74
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe6328daa4b62aeb0800000000000000
+      internalID: -4710084291793373457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_7
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 77
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f9a021c9db833a90800000000000000
+      internalID: -7335365600692098568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_8
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 67
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2965e3cdc754e660800000000000000
+      internalID: 7414147427825183018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_9
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 62
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e59bd2c09e1d29c30800000000000000
+      internalID: 4364781787737340254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_10
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 54
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce6cbf284e57699b0800000000000000
+      internalID: -5073738305875753236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_11
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 74
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e382379538d34b610800000000000000
+      internalID: 1636000198993061950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_12
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 20
+        width: 31
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0e9b028dbc17c710800000000000000
+      internalID: 1713369783493959183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_13
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 69
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0e974b508bd8a160800000000000000
+      internalID: 7037115762100117003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_14
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 64
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2840835e346f2aca0800000000000000
+      internalID: -6006968181489924990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_15
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 74
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b2b5c3265fdb630800000000000000
+      internalID: 3944578650914630419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_16
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 64
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e29082b6b1ec65a70800000000000000
+      internalID: 8815459937781549358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_17
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 58
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a572c74a38d02e0800000000000000
+      internalID: -2157923903959770494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_18
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 69
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 387360aa1c5198560800000000000000
+      internalID: 7316402991165486979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_19
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 53
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48aac6e5f5830e980800000000000000
+      internalID: -8511741313473009020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_20
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 41
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84ddcbb02d9043a50800000000000000
+      internalID: 6499830959947177288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_21
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 32
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 682a62595bc15b400800000000000000
+      internalID: 339208913153335942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_22
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 40
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 038916da5cb6afdf0800000000000000
+      internalID: -145685541174536144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_23
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 35
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58aec80950def89b0800000000000000
+      internalID: -5075577646867486075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_24
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 24
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51824a28329743590800000000000000
+      internalID: -7695392669846722539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_25
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 18
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12ab88e988d02de60800000000000000
+      internalID: 7985459969707784737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_26
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 18
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a155324db4a16a9e0800000000000000
+      internalID: -1610570903754418918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_27
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 7
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a8b0aaa2ee6b9460800000000000000
+      internalID: 7249509944987269281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_28
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 7
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d57f344a7fd9ad6c0800000000000000
+      internalID: -4117805222338496675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_29
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 14
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef77b91d8ca196490800000000000000
+      internalID: -7752635833729189890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_30
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 21
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77f087a03e0f76af0800000000000000
+      internalID: -403088783702487177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_31
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 9
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b008184e09645cd60800000000000000
+      internalID: 7909805908669071371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_32
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 7
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f58210c506884210800000000000000
+      internalID: 1317450250261267955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_33
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 10
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c9f0bc534a828aa0800000000000000
+      internalID: -6160209318366873147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_34
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 7
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b7affa090bcf9c10800000000000000
+      internalID: 2062590394058647477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Health_bottom_4_35
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 9
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e0f8ac31df5ea490800000000000000
+      internalID: -7733138157878054684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Earth_Health_bottom_4_0: 4863987619267680843
+      Earth_Health_bottom_4_1: 5639402138409130635
+      Earth_Health_bottom_4_10: -5073738305875753236
+      Earth_Health_bottom_4_11: 1636000198993061950
+      Earth_Health_bottom_4_12: 1713369783493959183
+      Earth_Health_bottom_4_13: 7037115762100117003
+      Earth_Health_bottom_4_14: -6006968181489924990
+      Earth_Health_bottom_4_15: 3944578650914630419
+      Earth_Health_bottom_4_16: 8815459937781549358
+      Earth_Health_bottom_4_17: -2157923903959770494
+      Earth_Health_bottom_4_18: 7316402991165486979
+      Earth_Health_bottom_4_19: -8511741313473009020
+      Earth_Health_bottom_4_2: -3776590858378820653
+      Earth_Health_bottom_4_20: 6499830959947177288
+      Earth_Health_bottom_4_21: 339208913153335942
+      Earth_Health_bottom_4_22: -145685541174536144
+      Earth_Health_bottom_4_23: -5075577646867486075
+      Earth_Health_bottom_4_24: -7695392669846722539
+      Earth_Health_bottom_4_25: 7985459969707784737
+      Earth_Health_bottom_4_26: -1610570903754418918
+      Earth_Health_bottom_4_27: 7249509944987269281
+      Earth_Health_bottom_4_28: -4117805222338496675
+      Earth_Health_bottom_4_29: -7752635833729189890
+      Earth_Health_bottom_4_3: -854827650056591060
+      Earth_Health_bottom_4_30: -403088783702487177
+      Earth_Health_bottom_4_31: 7909805908669071371
+      Earth_Health_bottom_4_32: 1317450250261267955
+      Earth_Health_bottom_4_33: -6160209318366873147
+      Earth_Health_bottom_4_34: 2062590394058647477
+      Earth_Health_bottom_4_35: -7733138157878054684
+      Earth_Health_bottom_4_4: 7288549744759211949
+      Earth_Health_bottom_4_5: 3344912456757456878
+      Earth_Health_bottom_4_6: -4710084291793373457
+      Earth_Health_bottom_4_7: -7335365600692098568
+      Earth_Health_bottom_4_8: 7414147427825183018
+      Earth_Health_bottom_4_9: 4364781787737340254
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

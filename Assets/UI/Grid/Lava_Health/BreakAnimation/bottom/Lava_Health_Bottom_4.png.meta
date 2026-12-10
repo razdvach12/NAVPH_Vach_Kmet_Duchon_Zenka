@@ -1,0 +1,1068 @@
+fileFormatVersion: 2
+guid: 5066920afe9f5c54d9155a902b98392c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7650796051829461212
+    second: Lava_Health_Bottom_4_0
+  - first:
+      213: -5560878486608854735
+    second: Lava_Health_Bottom_4_1
+  - first:
+      213: -8145265830369298816
+    second: Lava_Health_Bottom_4_2
+  - first:
+      213: -6512221035231366599
+    second: Lava_Health_Bottom_4_3
+  - first:
+      213: -7371047870462709555
+    second: Lava_Health_Bottom_4_4
+  - first:
+      213: -3239414615432413114
+    second: Lava_Health_Bottom_4_5
+  - first:
+      213: -5105782602671040562
+    second: Lava_Health_Bottom_4_6
+  - first:
+      213: -2971927515458780039
+    second: Lava_Health_Bottom_4_7
+  - first:
+      213: 4521631046601521101
+    second: Lava_Health_Bottom_4_8
+  - first:
+      213: 5880209797457560578
+    second: Lava_Health_Bottom_4_9
+  - first:
+      213: -5783443032357046046
+    second: Lava_Health_Bottom_4_10
+  - first:
+      213: -6888551027201608364
+    second: Lava_Health_Bottom_4_11
+  - first:
+      213: 3355657291479408698
+    second: Lava_Health_Bottom_4_12
+  - first:
+      213: 1006831477498664752
+    second: Lava_Health_Bottom_4_13
+  - first:
+      213: 4640490295708545978
+    second: Lava_Health_Bottom_4_14
+  - first:
+      213: 2612253852826648233
+    second: Lava_Health_Bottom_4_15
+  - first:
+      213: -6037827993101722512
+    second: Lava_Health_Bottom_4_16
+  - first:
+      213: -1463174698621248960
+    second: Lava_Health_Bottom_4_17
+  - first:
+      213: 1100674862679363089
+    second: Lava_Health_Bottom_4_18
+  - first:
+      213: 1420230815071876007
+    second: Lava_Health_Bottom_4_19
+  - first:
+      213: -1271963084659446524
+    second: Lava_Health_Bottom_4_20
+  - first:
+      213: -3570364183550516497
+    second: Lava_Health_Bottom_4_21
+  - first:
+      213: 8696428947466692785
+    second: Lava_Health_Bottom_4_22
+  - first:
+      213: -328338255267767237
+    second: Lava_Health_Bottom_4_23
+  - first:
+      213: -8043450537187780209
+    second: Lava_Health_Bottom_4_24
+  - first:
+      213: 6652851160104745846
+    second: Lava_Health_Bottom_4_25
+  - first:
+      213: -1047107392386458098
+    second: Lava_Health_Bottom_4_26
+  - first:
+      213: -9144731392688392307
+    second: Lava_Health_Bottom_4_27
+  - first:
+      213: 6254057549730065196
+    second: Lava_Health_Bottom_4_28
+  - first:
+      213: 2332723321306035558
+    second: Lava_Health_Bottom_4_29
+  - first:
+      213: -2633192098907940258
+    second: Lava_Health_Bottom_4_30
+  - first:
+      213: -8348443922768085680
+    second: Lava_Health_Bottom_4_31
+  - first:
+      213: -2791781505845659631
+    second: Lava_Health_Bottom_4_32
+  - first:
+      213: 8551508740972670217
+    second: Lava_Health_Bottom_4_33
+  - first:
+      213: -3211971605467745479
+    second: Lava_Health_Bottom_4_34
+  - first:
+      213: -8878909681371275331
+    second: Lava_Health_Bottom_4_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_0
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 72
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0914639761d2a60800000000000000
+      internalID: 7650796051829461212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_1
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 80
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 131419eaa7ac3d2b0800000000000000
+      internalID: -5560878486608854735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_2
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 83
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 086f5bbf1e336fe80800000000000000
+      internalID: -8145265830369298816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_3
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 57
+        width: 27
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9323530c871ff95a0800000000000000
+      internalID: -6512221035231366599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_4
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 87
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc0bbaae307c4b990800000000000000
+      internalID: -7371047870462709555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_5
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 78
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64041f602994b03d0800000000000000
+      internalID: -3239414615432413114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_6
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 64
+        width: 20
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec75c6346cd9429b0800000000000000
+      internalID: -5105782602671040562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_7
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 77
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 974cedeaba791c6d0800000000000000
+      internalID: -2971927515458780039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_8
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 58
+        width: 24
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc7bf02fa7f00ce30800000000000000
+      internalID: 4521631046601521101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_9
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 68
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 204ca36f7a3ba9150800000000000000
+      internalID: 5880209797457560578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_10
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 50
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e876ad34351dbfa0800000000000000
+      internalID: -5783443032357046046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_11
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 68
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 455fe7e7653f660a0800000000000000
+      internalID: -6888551027201608364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_12
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 67
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a30649e0780b19e20800000000000000
+      internalID: 3355657291479408698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_13
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 47
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0375df4f4ebf8fd00800000000000000
+      internalID: 1006831477498664752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_14
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 52
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab3fa5b6655566040800000000000000
+      internalID: 4640490295708545978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_15
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 60
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aeb0e0f907904420800000000000000
+      internalID: 2612253852826648233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_16
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 53
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07c13481e63553ca0800000000000000
+      internalID: -6037827993101722512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_17
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 45
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04a57542d52c1bbe0800000000000000
+      internalID: -1463174698621248960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_18
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 35
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11e843bb4f1664f00800000000000000
+      internalID: 1100674862679363089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_19
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 46
+        width: 16
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a33c6fc66ca5b310800000000000000
+      internalID: 1420230815071876007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_20
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 49
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40da67b4054195ee0800000000000000
+      internalID: -1271963084659446524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_21
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 26
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe2a1b011b4837ec0800000000000000
+      internalID: -3570364183550516497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_22
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 17
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b82d245d0cefa870800000000000000
+      internalID: 8696428947466692785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_23
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 32
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3cd790b812817bf0800000000000000
+      internalID: -328338255267767237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_24
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 19
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f895f7a3a5cef5090800000000000000
+      internalID: -8043450537187780209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_25
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 19
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67bb69db1eca35c50800000000000000
+      internalID: 6652851160104745846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_26
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 26
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0e9e1bdf5de771f0800000000000000
+      internalID: -1047107392386458098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_27
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 17
+        width: 22
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d87f17ccf33671180800000000000000
+      internalID: -9144731392688392307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_28
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 25
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2ba280c430eac650800000000000000
+      internalID: 6254057549730065196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_29
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 24
+        width: 14
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66537bd508f7f5020800000000000000
+      internalID: 2332723321306035558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_30
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 9
+        width: 31
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5a1a3fbcb5057bd0800000000000000
+      internalID: -2633192098907940258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_31
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 10
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05db324fb7e542c80800000000000000
+      internalID: -8348443922768085680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_32
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 8
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118709d03899149d0800000000000000
+      internalID: -2791781505845659631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_33
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 9
+        width: 18
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90de25f54ef0da670800000000000000
+      internalID: 8551508740972670217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_34
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 10
+        width: 15
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9333473b7d8cc63d0800000000000000
+      internalID: -3211971605467745479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lava_Health_Bottom_4_35
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 16
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf9611ffa6c7c480800000000000000
+      internalID: -8878909681371275331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Lava_Health_Bottom_4_0: 7650796051829461212
+      Lava_Health_Bottom_4_1: -5560878486608854735
+      Lava_Health_Bottom_4_10: -5783443032357046046
+      Lava_Health_Bottom_4_11: -6888551027201608364
+      Lava_Health_Bottom_4_12: 3355657291479408698
+      Lava_Health_Bottom_4_13: 1006831477498664752
+      Lava_Health_Bottom_4_14: 4640490295708545978
+      Lava_Health_Bottom_4_15: 2612253852826648233
+      Lava_Health_Bottom_4_16: -6037827993101722512
+      Lava_Health_Bottom_4_17: -1463174698621248960
+      Lava_Health_Bottom_4_18: 1100674862679363089
+      Lava_Health_Bottom_4_19: 1420230815071876007
+      Lava_Health_Bottom_4_2: -8145265830369298816
+      Lava_Health_Bottom_4_20: -1271963084659446524
+      Lava_Health_Bottom_4_21: -3570364183550516497
+      Lava_Health_Bottom_4_22: 8696428947466692785
+      Lava_Health_Bottom_4_23: -328338255267767237
+      Lava_Health_Bottom_4_24: -8043450537187780209
+      Lava_Health_Bottom_4_25: 6652851160104745846
+      Lava_Health_Bottom_4_26: -1047107392386458098
+      Lava_Health_Bottom_4_27: -9144731392688392307
+      Lava_Health_Bottom_4_28: 6254057549730065196
+      Lava_Health_Bottom_4_29: 2332723321306035558
+      Lava_Health_Bottom_4_3: -6512221035231366599
+      Lava_Health_Bottom_4_30: -2633192098907940258
+      Lava_Health_Bottom_4_31: -8348443922768085680
+      Lava_Health_Bottom_4_32: -2791781505845659631
+      Lava_Health_Bottom_4_33: 8551508740972670217
+      Lava_Health_Bottom_4_34: -3211971605467745479
+      Lava_Health_Bottom_4_35: -8878909681371275331
+      Lava_Health_Bottom_4_4: -7371047870462709555
+      Lava_Health_Bottom_4_5: -3239414615432413114
+      Lava_Health_Bottom_4_6: -5105782602671040562
+      Lava_Health_Bottom_4_7: -2971927515458780039
+      Lava_Health_Bottom_4_8: 4521631046601521101
+      Lava_Health_Bottom_4_9: 5880209797457560578
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

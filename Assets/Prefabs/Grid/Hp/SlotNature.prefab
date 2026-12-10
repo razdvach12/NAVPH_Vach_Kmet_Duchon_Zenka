@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: element
       value: 5
       objectReference: {fileID: 0}
+    - target: {fileID: 3105754896525035866, guid: dda1b789bd690f44fabb1613b7273bc6, type: 3}
+      propertyPath: breakAnimatorController
+      value: 
+      objectReference: {fileID: 9100000, guid: 75d8f8120eaa40b2a1f37cc8f1b57895, type: 2}
     - target: {fileID: 4869019098926533025, guid: dda1b789bd690f44fabb1613b7273bc6, type: 3}
       propertyPath: m_Size.x
       value: 0.26

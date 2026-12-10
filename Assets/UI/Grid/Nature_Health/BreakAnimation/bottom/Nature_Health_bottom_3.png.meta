@@ -1,0 +1,678 @@
+fileFormatVersion: 2
+guid: ca36027b077b54f4a883fe48cae08362
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4816278895899499552
+    second: Nature_Health_bottom_3_0
+  - first:
+      213: -763060006780633003
+    second: Nature_Health_bottom_3_1
+  - first:
+      213: 2808598962616653616
+    second: Nature_Health_bottom_3_2
+  - first:
+      213: -2356672583972981555
+    second: Nature_Health_bottom_3_3
+  - first:
+      213: -8793794563108159663
+    second: Nature_Health_bottom_3_4
+  - first:
+      213: 8560780003792407775
+    second: Nature_Health_bottom_3_5
+  - first:
+      213: 8470056817246016341
+    second: Nature_Health_bottom_3_6
+  - first:
+      213: 3629659796458186840
+    second: Nature_Health_bottom_3_7
+  - first:
+      213: 5860746184256023582
+    second: Nature_Health_bottom_3_8
+  - first:
+      213: 5787550560993116176
+    second: Nature_Health_bottom_3_9
+  - first:
+      213: -8814009939084510706
+    second: Nature_Health_bottom_3_10
+  - first:
+      213: -7681142455744427448
+    second: Nature_Health_bottom_3_11
+  - first:
+      213: 359426924316276368
+    second: Nature_Health_bottom_3_12
+  - first:
+      213: -914137155496493104
+    second: Nature_Health_bottom_3_13
+  - first:
+      213: -3856123947236378015
+    second: Nature_Health_bottom_3_14
+  - first:
+      213: 6022559517628519307
+    second: Nature_Health_bottom_3_15
+  - first:
+      213: 445593998576292576
+    second: Nature_Health_bottom_3_16
+  - first:
+      213: 6919083398116932418
+    second: Nature_Health_bottom_3_17
+  - first:
+      213: 3001511569562986775
+    second: Nature_Health_bottom_3_18
+  - first:
+      213: -4593918406331379634
+    second: Nature_Health_bottom_3_19
+  - first:
+      213: -838255972718818548
+    second: Nature_Health_bottom_3_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_0
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 57
+        width: 20
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02cdc49532cd6d240800000000000000
+      internalID: 4816278895899499552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_1
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 75
+        width: 28
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 550888977f01965f0800000000000000
+      internalID: -763060006780633003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_2
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 70
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 037db4b30e52af620800000000000000
+      internalID: 2808598962616653616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_3
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 60
+        width: 8
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc4736465ca6b4fd0800000000000000
+      internalID: -2356672583972981555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_4
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 67
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15f3d26bf6a26f580800000000000000
+      internalID: -8793794563108159663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_5
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 47
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdc40567e000ec670800000000000000
+      internalID: 8560780003792407775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_6
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 52
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 553135b8ccfab8570800000000000000
+      internalID: 8470056817246016341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_7
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 44
+        width: 23
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8582867aa542f5230800000000000000
+      internalID: 3629659796458186840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_8
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 34
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1c6e4f5a9d855150800000000000000
+      internalID: 5860746184256023582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_9
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 16
+        width: 20
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0108b9b4292815050800000000000000
+      internalID: 5787550560993116176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_10
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 40
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0afa16b8a85ea580800000000000000
+      internalID: -8814009939084510706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_11
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 30
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84a8e2802a9176590800000000000000
+      internalID: -7681142455744427448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_12
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 32
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 096359222e0fcf400800000000000000
+      internalID: 359426924316276368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_13
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 40
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0df35a2b9155053f0800000000000000
+      internalID: -914137155496493104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_14
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 31
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16a391b53bb4c7ac0800000000000000
+      internalID: -3856123947236378015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_15
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 22
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8355eee8fd649350800000000000000
+      internalID: 6022559517628519307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_16
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 31
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e29f2f71611f2600800000000000000
+      internalID: 445593998576292576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_17
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 22
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24bff0411b5850060800000000000000
+      internalID: 6919083398116932418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_18
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 14
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 719e60daed287a920800000000000000
+      internalID: 3001511569562986775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_19
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 15
+        width: 14
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e405d7f8c8f1f30c0800000000000000
+      internalID: -4593918406331379634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Nature_Health_bottom_3_20
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 12
+        width: 24
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0bce3352aaed54f0800000000000000
+      internalID: -838255972718818548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Nature_Health_bottom_3_0: 4816278895899499552
+      Nature_Health_bottom_3_1: -763060006780633003
+      Nature_Health_bottom_3_10: -8814009939084510706
+      Nature_Health_bottom_3_11: -7681142455744427448
+      Nature_Health_bottom_3_12: 359426924316276368
+      Nature_Health_bottom_3_13: -914137155496493104
+      Nature_Health_bottom_3_14: -3856123947236378015
+      Nature_Health_bottom_3_15: 6022559517628519307
+      Nature_Health_bottom_3_16: 445593998576292576
+      Nature_Health_bottom_3_17: 6919083398116932418
+      Nature_Health_bottom_3_18: 3001511569562986775
+      Nature_Health_bottom_3_19: -4593918406331379634
+      Nature_Health_bottom_3_2: 2808598962616653616
+      Nature_Health_bottom_3_20: -838255972718818548
+      Nature_Health_bottom_3_3: -2356672583972981555
+      Nature_Health_bottom_3_4: -8793794563108159663
+      Nature_Health_bottom_3_5: 8560780003792407775
+      Nature_Health_bottom_3_6: 8470056817246016341
+      Nature_Health_bottom_3_7: 3629659796458186840
+      Nature_Health_bottom_3_8: 5860746184256023582
+      Nature_Health_bottom_3_9: 5787550560993116176
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

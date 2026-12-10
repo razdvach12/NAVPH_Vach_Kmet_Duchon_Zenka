@@ -39,7 +39,7 @@ EditorBuildSettings:
     path: Assets/Scenes/TutorialScene.unity
     guid: 60266c7311e5aad48a0ee9e558a520ce
   - enabled: 1
-    path: Assets/Scenes/FinalScene.unity
+    path: Assets/Scenes/FInalScene.unity
     guid: fee2fc9b13a6f794f99ad7824504e6f6
   - enabled: 1
     path: Assets/Scenes/DeathSceneNOTDONE.unity
