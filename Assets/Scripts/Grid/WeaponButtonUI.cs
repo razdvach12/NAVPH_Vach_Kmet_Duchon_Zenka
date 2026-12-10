@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
@@ -53,9 +54,11 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private Vector3 iconBaseScale = Vector3.one;
     private float highlightAmount; // 0 = nevybraná, 1 = úplne zvýraznená (plynulý prechod)
 
-    // Zbraň, nad ktorou je práve myš, a zbraň, ktorej grid (+ cena v stamine) je práve zobrazený
+    // Zbraň, nad ktorou je práve myš, zbraň, ktorej grid (+ cena v stamine) je práve zobrazený,
+    // a zbraň, na ktorú hráč klikol / stlačil kláves, ale nemá na ňu dosť staminy
     private static WeaponButtonUI hoveredButton;
     private static WeaponButtonUI tooltipOwner;
+    private static WeaponButtonUI pinnedUnaffordableButton;
 
     private float lastClickTime = -10f;
 
@@ -81,6 +84,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (weaponPreset != null && (now - lastClickTime) <= PlayerInfoBubble.DoubleClickDelay)
         {
             lastClickTime = -10f;
+            if (pinnedUnaffordableButton == this) pinnedUnaffordableButton = null;
             if (targetingController != null) targetingController.CancelSelection();
             PlayerInfoBubble.ShowWeapon(weaponPreset);
             return;
@@ -99,8 +103,8 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private void HoverExit()
     {
         if (hoveredButton == this) hoveredButton = null;
-        // Ak je táto zbraň vybraná, jej grid ostane zobrazený (rieši LateUpdate)
-        if (!IsSelected) HideWeaponGridTooltip();
+        // Ak je táto zbraň vybraná (alebo pripnutá pre náhľad chýbajúcej staminy), jej grid ostane zobrazený
+        if (!IsSelected && pinnedUnaffordableButton != this) HideWeaponGridTooltip();
     }
 
     private bool IsSelected => targetingController != null
@@ -114,6 +118,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         lastClickTime = -10f;
         if (hoveredButton == this) hoveredButton = null;
+        if (pinnedUnaffordableButton == this) pinnedUnaffordableButton = null;
         HideWeaponGridTooltip();
         SetOutline(false);
 
@@ -131,19 +136,35 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     // Outline svieti, kým je táto zbraň vybraná (zruší sa útokom, pravým klikom mimo, koncom ťahu alebo výberom inej zbrane)
     private void LateUpdate()
     {
+        if (pinnedUnaffordableButton == this)
+        {
+            bool shouldClearPinned = targetingController == null
+                || targetingController.HasSelection
+                || targetingController.turnManager == null
+                || !targetingController.turnManager.CanPlayerAct
+                || (weaponPreset != null && targetingController.turnManager.HasStaminaFor(weaponPreset))
+                || (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+                || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame);
+            if (shouldClearPinned)
+            {
+                pinnedUnaffordableButton = null;
+            }
+        }
+
         bool shouldShow = IsSelected;
+        bool shouldKeepTooltip = shouldShow || pinnedUnaffordableButton == this;
         bool lit = shouldShow || upgradeHighlight; // Outline + žiara + zväčšenie
 
         if (lit != outlineShown) SetOutline(lit);
 
-        // Vybraná zbraň: jej grid a blikajúca cena v stamine ostávajú zobrazené aj bez hoveru.
-        // (Pri hoveri nad inou zbraňou sa dočasne ukáže tá, po odchode myši sa vráti vybraná.)
-        if (shouldShow && hoveredButton == null && tooltipOwner != this)
+        // Vybraná zbraň (alebo kliknutá zbraň bez dostatku staminy): jej grid a náhľad ceny v stamine ostávajú zobrazené aj bez hoveru.
+        // (Pri hoveri nad inou zbraňou sa dočasne ukáže tá, po odchode myši sa vráti pôvodná.)
+        if (shouldKeepTooltip && hoveredButton == null && tooltipOwner != this)
         {
             ShowWeaponGridTooltip();
         }
         // Výber skončil (útok, koniec ťahu...) - skryjeme grid, ak nad zbraňou nie je myš
-        else if (!shouldShow && tooltipOwner == this && hoveredButton != this)
+        else if (!shouldKeepTooltip && tooltipOwner == this && hoveredButton != this)
         {
             HideWeaponGridTooltip();
         }
@@ -345,9 +366,22 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         {
             targetingController.SelectWeapon(weaponPreset);
 
-            // Vybraná zbraň: grid a blikajúca cena ostanú zobrazené. Nevybraná (málo staminy): skryjú sa.
-            if (IsSelected) ShowWeaponGridTooltip();
-            else HideWeaponGridTooltip();
+            if (IsSelected)
+            {
+                pinnedUnaffordableButton = null;
+                ShowWeaponGridTooltip();
+            }
+            else if (targetingController.turnManager != null && targetingController.turnManager.CanPlayerAct)
+            {
+                // Hráč zvolil zbraň, na ktorú nemá dosť staminy: necháme zobrazený jej grid a červené chýbajúce miesta v stamina bare
+                pinnedUnaffordableButton = this;
+                ShowWeaponGridTooltip();
+            }
+            else
+            {
+                if (pinnedUnaffordableButton == this) pinnedUnaffordableButton = null;
+                HideWeaponGridTooltip();
+            }
         }
     }
 }

@@ -73,13 +73,16 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private float staminaPulseSpeed = 7f;
     [Tooltip("Minimálna hodnota alfy pri pulzovaní staminy")]
     [SerializeField] private float staminaMinPulseAlpha = 0.2f;
-    [Tooltip("Farba zvyšnej staminy, keď hráč už nemá dosť staminy na žiadnu zbraň")]
+    [Tooltip("Farba zvyšnej staminy, keď hráč už nemá dosť staminy na žiadnu alebo zvolenú zbraň")]
     [SerializeField] private Color staminaUnusableColor = new Color(1f, 0.25f, 0.25f, 1f);
 
-    // Cena zbrane, nad ktorou je myš (0 = nič sa nezobrazuje)
+    // Cena zbrane, nad ktorou je myš alebo ktorú hráč chcel zvoliť (0 = nič sa nezobrazuje)
     private int previewStaminaCost;
     private float staminaPulseStartTime;
     private readonly List<SpriteRenderer[]> activeStaminaSlotRenderers = new List<SpriteRenderer[]>();
+    // Náhľadové inštancie SlotStamina na prázdnych políčkach (ukazujú chýbajúce body staminy červeným pulzovaním)
+    private readonly List<GameObject> missingStaminaObjects = new List<GameObject>();
+    private readonly List<SpriteRenderer[]> missingStaminaRenderers = new List<SpriteRenderer[]>();
     // Pôvodné farby políčok staminy (aby sa po zčervenaní dali vrátiť)
     private readonly Dictionary<SpriteRenderer, Color> staminaOriginalColors = new Dictionary<SpriteRenderer, Color>();
 
@@ -383,6 +386,8 @@ public class TurnManager : MonoBehaviour
     private void CacheStaminaSlotRenderers()
     {
         activeStaminaSlotRenderers.Clear();
+        missingStaminaObjects.Clear();
+        missingStaminaRenderers.Clear();
         staminaOriginalColors.Clear(); // políčka sa vytvorili nanovo
         if (staminaContainer == null) return;
 
@@ -395,8 +400,37 @@ public class TurnManager : MonoBehaviour
             if (staminaTr != null)
             {
                 activeStaminaSlotRenderers.Add(staminaTr.GetComponentsInChildren<SpriteRenderer>(true));
+                missingStaminaObjects.Add(null);
+                missingStaminaRenderers.Add(null);
+            }
+            else
+            {
+                GameObject missingObj = GetOrCreateMissingStaminaSlot(slotTr);
+                missingStaminaObjects.Add(missingObj);
+                missingStaminaRenderers.Add(missingObj != null ? missingObj.GetComponentsInChildren<SpriteRenderer>(true) : null);
             }
         }
+    }
+
+    private GameObject GetOrCreateMissingStaminaSlot(Transform slotTr)
+    {
+        Transform existing = slotTr.Find("MissingStaminaSlot");
+        if (existing != null) return existing.gameObject;
+
+        ResolveStaminaReferences();
+        if (slotStaminaPrefab == null) return null;
+
+        GameObject staminaObj = Instantiate(slotStaminaPrefab, slotTr, false);
+        staminaObj.name = "MissingStaminaSlot";
+        staminaObj.transform.localPosition = new Vector3(0f, 0f, -0.1f);
+        staminaObj.transform.localRotation = Quaternion.identity;
+        staminaObj.transform.localScale = new Vector3(0.9181709f, 0.9181709f, 0.9181709f);
+
+        Collider2D staminaCol = staminaObj.GetComponent<Collider2D>();
+        if (staminaCol != null) staminaCol.enabled = false;
+
+        staminaObj.SetActive(false);
+        return staminaObj;
     }
 
     // Vygeneruje podľa maxStamina políčka GridSlot v objekte Stamina a podľa currentStamina do nich vloží SlotStamina
@@ -489,52 +523,80 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Pulzuje alfu posledných previewStaminaCost políčok SlotStamina (tých, ktoré sa pri útoku minú)
+    // Pulzuje alfu posledných previewStaminaCost políčok SlotStamina (tých, ktoré sa pri útoku minú).
+    // Ak hráč na zvolenú/zobrazenú zbraň nemá dosť staminy, zvyšné políčka sčervenajú a chýbajúce miesta
+    // zobrazia samotný obrázok staminy s červeným filtrom a rovnakým pulzovaním.
     private void ApplyStaminaPulseAlpha()
     {
-        if (activeStaminaSlotRenderers.Count == 0 && currentStamina > 0 && staminaContainer != null && staminaContainer.childCount > 0)
+        if (missingStaminaObjects.Count == 0 && staminaContainer != null && staminaContainer.childCount > 0)
         {
             CacheStaminaSlotRenderers();
         }
 
         int filledCount = activeStaminaSlotRenderers.Count;
-        if (filledCount == 0) return;
+        int totalSlots = missingStaminaObjects.Count;
+        if (filledCount == 0 && totalSlots == 0) return;
 
-        int pulseCount = previewStaminaCost > 0 ? Mathf.Clamp(previewStaminaCost, 0, filledCount) : 0;
+        bool canShowPreview = CanPlayerAct && previewStaminaCost > 0;
+        bool insufficient = canShowPreview && previewStaminaCost > filledCount;
+
+        int pulseCount = (canShowPreview && !insufficient) ? Mathf.Clamp(previewStaminaCost, 0, filledCount) : 0;
         int pulseStartIndex = filledCount - pulseCount;
 
         float pulseAlpha = 1f;
-        if (pulseCount > 0)
+        if (canShowPreview)
         {
             float t = (Mathf.Cos((Time.unscaledTime - staminaPulseStartTime) * staminaPulseSpeed) + 1f) * 0.5f;
             pulseAlpha = Mathf.Lerp(staminaMinPulseAlpha, 1f, t);
         }
 
-        // Zvyšná stamina, za ktorú sa už nedá použiť žiadna zbraň, sa zafarbí na červeno
-        bool unusable = NoWeaponAffordable;
+        // Zvyšná stamina sa zafarbí na červeno, keď už nestačí na žiadnu zbraň alebo na aktuálne zvolenú zbraň
+        bool turnFilledRed = NoWeaponAffordable || insufficient;
 
         for (int i = 0; i < filledCount; i++)
         {
             float targetAlpha = i >= pulseStartIndex ? pulseAlpha : 1f;
-            SpriteRenderer[] renderers = activeStaminaSlotRenderers[i];
-            if (renderers == null) continue;
+            ApplyStaminaRenderersColor(activeStaminaSlotRenderers[i], turnFilledRed, targetAlpha);
+        }
 
-            for (int r = 0; r < renderers.Length; r++)
+        // Chýbajúce miesta v stamina bare (od filledCount po previewStaminaCost - 1) zobrazia červenú pulzujúcu staminu
+        int missingEndIndex = insufficient ? Mathf.Min(previewStaminaCost, totalSlots) : 0;
+        for (int i = 0; i < totalSlots; i++)
+        {
+            GameObject missingObj = missingStaminaObjects[i];
+            if (missingObj == null) continue;
+
+            bool showMissing = insufficient && i >= filledCount && i < missingEndIndex;
+            if (missingObj.activeSelf != showMissing)
             {
-                SpriteRenderer sr = renderers[r];
-                if (sr == null) continue;
-
-                if (!staminaOriginalColors.TryGetValue(sr, out Color original))
-                {
-                    original = sr.color;
-                    original.a = 1f;
-                    staminaOriginalColors[sr] = original;
-                }
-
-                Color c = unusable ? staminaUnusableColor * original : original;
-                c.a = targetAlpha;
-                if (sr.color != c) sr.color = c;
+                missingObj.SetActive(showMissing);
             }
+            if (showMissing)
+            {
+                ApplyStaminaRenderersColor(missingStaminaRenderers[i], redTint: true, alpha: pulseAlpha);
+            }
+        }
+    }
+
+    private void ApplyStaminaRenderersColor(SpriteRenderer[] renderers, bool redTint, float alpha)
+    {
+        if (renderers == null) return;
+
+        for (int r = 0; r < renderers.Length; r++)
+        {
+            SpriteRenderer sr = renderers[r];
+            if (sr == null) continue;
+
+            if (!staminaOriginalColors.TryGetValue(sr, out Color original))
+            {
+                original = sr.color;
+                original.a = 1f;
+                staminaOriginalColors[sr] = original;
+            }
+
+            Color c = redTint ? staminaUnusableColor * original : original;
+            c.a = alpha;
+            if (sr.color != c) sr.color = c;
         }
     }
 
