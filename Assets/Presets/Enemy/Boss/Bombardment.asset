@@ -19,7 +19,7 @@ MonoBehaviour:
   staminaCost: 1
   cells:
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 1
   - element: 0
@@ -27,7 +27,37 @@ MonoBehaviour:
   - element: 0
     thickness: 1
   - element: 1
+    thickness: 2
+  - element: 0
     thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 0
+    thickness: 1
+  - element: 1
+    thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 0
+    thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 1
+    thickness: 1
+  - element: 0
+    thickness: 1
+  - element: 0
+    thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 1
+    thickness: 1
+  - element: 1
+    thickness: 3
+  - element: 0
+    thickness: 1
+  - element: 1
+    thickness: 2
   - element: 0
     thickness: 1
   - element: 1
@@ -35,65 +65,35 @@ MonoBehaviour:
   - element: 0
     thickness: 1
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 0
-  - element: 1
-    thickness: 1
-  - element: 0
-    thickness: 0
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 0
     thickness: 0
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
+  - element: 0
+    thickness: 0
+  - element: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 0
     thickness: 0
   - element: 0
     thickness: 0
+  - element: 0
+    thickness: 0
   - element: 1
-    thickness: 1
+    thickness: 3
   - element: 0
     thickness: 0
   - element: 1
@@ -101,15 +101,15 @@ MonoBehaviour:
   - element: 0
     thickness: 0
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 0
     thickness: 0
   - element: 1
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 1

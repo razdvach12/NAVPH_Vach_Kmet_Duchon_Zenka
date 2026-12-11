@@ -15,6 +15,11 @@ public class MapPreset : ScriptableObject
 	[Tooltip("Koľko ciest sa vygeneruje zdola nahor (cesty sa môžu zlievať)")]
 	[Min(1)] public int numberOfPaths = 5;
 
+	[Header("Výber pred bossom")]
+	[Tooltip("Ak nie je prázdne: všetky cesty sa na predposlednom poschodí spoja do jedného uzla, z ktorého sa dá ísť " +
+		"na posledné poschodie do jednej z týchto miestností (napr. Rest = Meadow a Shop). Prázdne = mapa bez spojenia.")]
+	public List<NodeType> finalFloorChoices = new List<NodeType>() { NodeType.Rest, NodeType.Shop };
+
 	[Header("Rozostupy na Canvase (v pixeloch)")]
 	public float xSpacing = 130f;
 	public float ySpacing = 140f;

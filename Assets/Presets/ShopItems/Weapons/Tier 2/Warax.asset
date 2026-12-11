@@ -12,12 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23e4aaed00e69b34f9887f5132b6217f, type: 3}
   m_Name: Warax
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Warax
+  itemName: War axe
   description: Hits 11 cells for 19 total damage. Costs 4 stamina.
   icon: {fileID: 4917789199377153820, guid: b6e099359b6641245aecd61ff2a8de32, type: 3}
   price: 220
+  priceIncreasePerPurchase: 0
   itemType: 0
   elementType: 0
   staminaCost: 3
   effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 11400000, guid: 905d1b5c8f842a3448a7354dd925eef3, type: 2}

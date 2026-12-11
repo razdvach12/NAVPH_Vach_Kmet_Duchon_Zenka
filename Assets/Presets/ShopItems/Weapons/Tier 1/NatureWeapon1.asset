@@ -12,12 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23e4aaed00e69b34f9887f5132b6217f, type: 3}
   m_Name: NatureWeapon1
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Blow Gun
+  itemName: Dart
   description: Hits 4 cells for 5 total damage. Costs 2 stamina.
   icon: {fileID: 5648082686200402338, guid: 68952493276a4c44ea30f250b081f42d, type: 3}
   price: 110
+  priceIncreasePerPurchase: 0
   itemType: 0
   elementType: 0
   staminaCost: 1
   effectValue: 0
+  upgradeEffect: 0
+  relicEffect: 0
+  relicMaxStaminaBonus: 0
+  relicShopDiscount: 0
+  relicConsumableDiscount: 0
+  relicGoldBonusMin: 0
+  relicGoldBonusMax: 0
+  relicNeutralizedEnemyElement: 0
+  relicHealAfterEncounter: 0
   weaponGridPreset: {fileID: 11400000, guid: 18fca6787f2ae4243bc8e1b497a12c9f, type: 2}

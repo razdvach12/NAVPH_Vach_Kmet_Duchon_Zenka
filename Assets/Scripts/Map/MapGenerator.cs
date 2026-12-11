@@ -21,13 +21,20 @@ public static class MapGenerator
 		var allPaths = new List<List<MapNodeData>>();
 		var map = new GeneratedMap();
 
+		// Výber pred bossom: cesty idú iba po poschodie height - 3, potom spojenie (height - 2) a výber (height - 1)
+		var finalChoices = preset.finalFloorChoices != null
+			? preset.finalFloorChoices.FindAll(t => t != NodeType.Boss)
+			: new List<NodeType>();
+		bool useFinalChoice = finalChoices.Count > 0 && height >= 3;
+		int pathHeight = useFinalChoice ? height - 2 : height;
+
 		// 1. Cesty zdola nahor
 		for (int p = 0; p < preset.numberOfPaths; p++)
 		{
 			var currentPath = new List<MapNodeData>();
 			int currX = Random.Range(0, width);
 
-			for (int y = 0; y < height; y++)
+			for (int y = 0; y < pathHeight; y++)
 			{
 				if (grid[currX, y] == null)
 					grid[currX, y] = CreateNodeAt(preset, map, currX, y);
@@ -35,7 +42,7 @@ public static class MapGenerator
 				MapNodeData currentNode = grid[currX, y];
 				currentPath.Add(currentNode);
 
-				if (y < height - 1)
+				if (y < pathHeight - 1)
 				{
 					int nextX = GetValidNextX(grid, width, currX, y);
 					if (grid[nextX, y + 1] == null)
@@ -56,14 +63,44 @@ public static class MapGenerator
 		map.bossNode = new MapNodeData(width / 2, height, bossPos) { type = NodeType.Boss };
 		map.nodes.Add(map.bossNode);
 
-		for (int x = 0; x < width; x++)
+		// Uzly výberu pred bossom majú pevný typ - pravidlá z presetu ich nemenia
+		var locked = new HashSet<MapNodeData>();
+
+		if (useFinalChoice)
 		{
-			if (grid[x, height - 1] != null)
-				grid[x, height - 1].nextNodes.Add(map.bossNode);
+			// 2a. Všetky cesty sa spoja do jedného uzla v strede predposledného poschodia
+			int mergeY = height - 2;
+			MapNodeData mergeNode = CreateNodeAt(preset, map, width / 2, mergeY);
+			for (int x = 0; x < width; x++)
+			{
+				MapNodeData last = grid[x, mergeY - 1];
+				if (last != null && !last.nextNodes.Contains(mergeNode)) last.nextNodes.Add(mergeNode);
+			}
+			foreach (var path in allPaths) path.Add(mergeNode);
+
+			// 2b. Z neho sa ide do jednej z miestností výberu (vedľa seba, vycentrované) a z každej k bossovi
+			for (int i = 0; i < finalChoices.Count; i++)
+			{
+				int x = width / 2 + Mathf.RoundToInt((i - (finalChoices.Count - 1) / 2f) * 2f);
+				MapNodeData choice = CreateNodeAt(preset, map, x, height - 1);
+				choice.type = finalChoices[i];
+				locked.Add(choice);
+
+				mergeNode.nextNodes.Add(choice);
+				choice.nextNodes.Add(map.bossNode);
+			}
+		}
+		else
+		{
+			for (int x = 0; x < width; x++)
+			{
+				if (grid[x, height - 1] != null)
+					grid[x, height - 1].nextNodes.Add(map.bossNode);
+			}
 		}
 
 		// 3. Typy miestností podľa pravidiel z presetu
-		AssignRoomTypes(preset, map.nodes, allPaths);
+		AssignRoomTypes(preset, map.nodes, allPaths, locked);
 
 		return map;
 	}
@@ -101,15 +138,16 @@ public static class MapGenerator
 		return validX[Random.Range(0, validX.Count)];
 	}
 
-	private static void AssignRoomTypes(MapPreset preset, List<MapNodeData> allNodes, List<List<MapNodeData>> allPaths)
+	// locked = uzly, ktoré už nesmú zmeniť typ (výber pred bossom; sem pribudnú aj pevné poschodia)
+	private static void AssignRoomTypes(MapPreset preset, List<MapNodeData> allNodes, List<List<MapNodeData>> allPaths, HashSet<MapNodeData> locked)
 	{
-		// Uzly, ktoré už nesmú zmeniť typ (pevné poschodia)
-		var locked = new HashSet<MapNodeData>();
+		// Typy uzlov výberu pred bossom sa zachovajú
+		var preLocked = new HashSet<MapNodeData>(locked);
 
 		// STEP A: všetko je Encounter, okrem bossa
 		foreach (var node in allNodes)
 		{
-			if (node.type != NodeType.Boss) node.type = NodeType.Encounter;
+			if (node.type != NodeType.Boss && !preLocked.Contains(node)) node.type = NodeType.Encounter;
 		}
 
 		// STEP B: pevné poschodia
@@ -118,7 +156,7 @@ public static class MapGenerator
 			if (rule == null || rule.nodeType == NodeType.Boss) continue;
 			foreach (var node in allNodes)
 			{
-				if (node.type == NodeType.Boss || node.y != rule.floor) continue;
+				if (node.type == NodeType.Boss || node.y != rule.floor || preLocked.Contains(node)) continue;
 				node.type = rule.nodeType;
 				locked.Add(node);
 			}

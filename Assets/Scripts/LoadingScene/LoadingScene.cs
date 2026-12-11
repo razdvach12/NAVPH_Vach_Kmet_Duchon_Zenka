@@ -148,6 +148,28 @@ public class LoadingScene : MonoBehaviour
         else SceneManager.LoadScene(buildIndex);
     }
 
+    // Načítanie s iným prechodom iba pre tento jeden prechod (napr. Fade zo StoryTimeScene), nastavenie v Inspectore sa nemení.
+    // extraCoverSeconds / extraRevealSeconds = o koľko dlhšie má trvať zakrytie starej / odkrytie novej scény
+    public static void Load(int buildIndex, LoadingTransition transition, float extraCoverSeconds = 0f, float extraRevealSeconds = 0f)
+    {
+        if (Instance == null)
+        {
+            SceneManager.LoadScene(buildIndex);
+            return;
+        }
+        if (Instance.isLoading) return;
+
+        Instance.transitionOverride = transition;
+        Instance.extraCoverSeconds = Mathf.Max(0f, extraCoverSeconds);
+        Instance.extraRevealSeconds = Mathf.Max(0f, extraRevealSeconds);
+        Instance.SwitchToScene(buildIndex, true);
+    }
+
+    private LoadingTransition? transitionOverride;
+    private float extraCoverSeconds;
+    private float extraRevealSeconds;
+    private LoadingTransition ActiveTransition => transitionOverride ?? transitionStyle;
+
     // Načíta scénu podľa mena (napr. z On Click tlačidla) - tiež cez loading obrazovku
     public static void Load(string sceneName)
     {
@@ -298,7 +320,7 @@ public class LoadingScene : MonoBehaviour
     {
         if (overlay == null) return;
 
-        if (transitionStyle == LoadingTransition.Fade)
+        if (ActiveTransition == LoadingTransition.Fade)
         {
             PrepareFade();
             Color c = transitionColor;
@@ -318,7 +340,7 @@ public class LoadingScene : MonoBehaviour
     {
         if (overlay == null) return;
 
-        if (transitionStyle == LoadingTransition.Fade)
+        if (ActiveTransition == LoadingTransition.Fade)
         {
             PrepareFade();
             Color c = transitionColor;
@@ -416,7 +438,7 @@ public class LoadingScene : MonoBehaviour
     IEnumerator SwitchToSceneAsyc(int id, bool playLoadingMusic)
     {
         // 1) Zakrytie obrazovky (Fade / Wipe), potom sa jemne objaví spinner
-        yield return Animate(fadeInDuration, SetOverlayIn);
+        yield return Animate(fadeInDuration + extraCoverSeconds, SetOverlayIn);
         yield return Animate(contentFadeDuration, SetContentAlpha);
 
         if (playLoadingMusic && MusicManager.Instance != null)
@@ -467,9 +489,12 @@ public class LoadingScene : MonoBehaviour
 
         // 4) Spinner zmizne a nová scéna sa odkryje (Fade / Wipe)
         yield return Animate(contentFadeDuration, a => SetContentAlpha(1f - a));
-        yield return Animate(fadeOutDuration, SetOverlayOut);
+        yield return Animate(fadeOutDuration + extraRevealSeconds, SetOverlayOut);
 
         if (loadingScreen != null) loadingScreen.SetActive(false);
+        transitionOverride = null;
+        extraCoverSeconds = 0f;
+        extraRevealSeconds = 0f;
         isLoading = false;
     }
 

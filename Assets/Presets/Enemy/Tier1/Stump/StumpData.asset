@@ -25,4 +25,4 @@ MonoBehaviour:
     hitCount: 1
   rotateGridEachRound: 0
   cycleElementsEachRound: 0
-  goldReward: 10
+  goldReward: 30
