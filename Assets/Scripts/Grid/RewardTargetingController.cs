@@ -214,6 +214,13 @@ public class RewardTargetingController : MonoBehaviour
             GridPreset upgraded = weaponUpgradePreview.CreateTrimmedCopy();
             int index = weaponUpgradeIndex;
 
+            // Silnejšia zbraň stojí viac staminy (2 -> 3 nad 8 damage, 3 -> 4 nad 15 damage)
+            int oldCost = upgraded.staminaCost;
+            if (upgraded.ApplyDamageStaminaIncrease())
+            {
+                Debug.Log($"RewardTargeting: Zbraň {upgraded.name} má celkový damage {upgraded.GetTotalDamage()} - stamina cost {oldCost} -> {upgraded.staminaCost}.");
+            }
+
             Action callback = onRewardAppliedCallback;
             CancelTargeting();
 

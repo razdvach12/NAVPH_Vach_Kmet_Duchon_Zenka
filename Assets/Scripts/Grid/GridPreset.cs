@@ -107,6 +107,34 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
+    // Celkový damage zbrane = súčet damage (hrúbky) všetkých jej políčok
+    public int GetTotalDamage()
+    {
+        int total = 0;
+        if (cells == null) return total;
+        foreach (CellSetup cell in cells)
+        {
+            if (cell.element != BlockElement.None) total += cell.thickness;
+        }
+        return total;
+    }
+
+    // Po upgrade zbrane: ak celkový damage prekročí hranicu pre jej aktuálnu cenu, stamina cost sa zvýši o 1.
+    // Cena 2 -> hranica 8, cena 3 -> hranica 15. Vráti true, ak sa cena zvýšila.
+    public bool ApplyDamageStaminaIncrease()
+    {
+        int limit = staminaCost switch
+        {
+            2 => 8,
+            3 => 15,
+            _ => int.MaxValue
+        };
+        if (GetTotalDamage() <= limit) return false;
+
+        staminaCost++;
+        return true;
+    }
+
     public void SetCell(int x, int y, CellSetup cell)
     {
         int index = y * width + x;

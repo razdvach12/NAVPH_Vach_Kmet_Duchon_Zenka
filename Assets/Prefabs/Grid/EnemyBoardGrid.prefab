@@ -56,3 +56,11 @@ MonoBehaviour:
   rockHpPrefab: {fileID: 3808670048404679554, guid: 54cf29212bce6bc46bbd2de5007d0b05, type: 3}
   natureHpPrefab: {fileID: 170364843080964087, guid: 07ff5516bf49b514a9e2edf1cf5dd053, type: 3}
   weaponHpPrefab: {fileID: 2740521336432107356, guid: a1b2c3d4e5f647899a0b1c2d3e4f5a6b, type: 3}
+  destroyedHpPrefab: {fileID: 0}
+  showMaxHpOutline: 1
+  maxHpOutlineColor: {r: 1, g: 1, b: 1, a: 1}
+  attackingEnemyOutlineColor: {r: 1, g: 0.15, b: 0.15, a: 1}
+  maxHpOutlineThickness: 0.05
+  weaponOutlineColor: {r: 0.86415094, g: 0.78122854, b: 0.18750434, a: 1}
+  weaponOutlineThickness: 0.03
+  hpUpgradePulseSpeed: 2

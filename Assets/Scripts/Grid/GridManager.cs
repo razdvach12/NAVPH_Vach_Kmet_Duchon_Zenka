@@ -58,6 +58,12 @@ public class GridManager : MonoBehaviour
     [SerializeField] private Color attackingEnemyOutlineColor = new Color(1f, 0.15f, 0.15f, 1f);
     [SerializeField] private float maxHpOutlineThickness = 0.05f;
 
+    [Header("Weapon Outline (pri mierení na grid nepriateľov)")]
+    [Tooltip("Čiara po obvode tvaru zbrane, aby bolo vidno, kde presne zbraň je")]
+    [SerializeField] private Color weaponOutlineColor = new Color(1f, 0.9f, 0.2f, 1f);
+    [Tooltip("Hrúbka čiary - zaokrúhli sa na celé pixely obrazovky (najmenej 1 px), aby bola všade rovnako hrubá")]
+    [SerializeField] private float weaponOutlineThickness = 0.03f;
+
     [Header("HP Upgrade Pulse (aktuálne ↔ maximálne HP)")]
     [Tooltip("Rýchlosť pulzovania medzi aktuálnymi a maximálnymi životmi počas vylepšovania HP (vyššie číslo = rýchlejšie)")]
     [Min(0.1f)]
@@ -486,6 +492,8 @@ public class GridManager : MonoBehaviour
         if (isPlayerGrid) return;
 
         var overlapped = GetOverlappedSlots(centerSlot, weaponPreset);
+        DrawShapeOutline(overlapped);
+
         foreach (var (slot, weaponCell) in overlapped)
         {
             // Výrazne červená iba ak je na políčku ŽIVÝ blok (thickness > 0)
@@ -500,6 +508,41 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    // Obrys tvaru (zbraň, potion...): čiara na tých stranách políčka, kde susedné políčko už nie je súčasťou tvaru
+    private void DrawShapeOutline(List<(GridSlot slot, CellSetup cell)> overlapped)
+    {
+        if (overlapped.Count == 0) return;
+
+        var shapeCells = new HashSet<Vector2Int>();
+        foreach (var (slot, _) in overlapped) shapeCells.Add(new Vector2Int(slot.x, slot.y));
+        float outlineThickness = RoundToWholePixels(weaponOutlineThickness, overlapped[0].slot.transform);
+
+        foreach (var (slot, _) in overlapped)
+        {
+            slot.SetWeaponOutline(
+                !shapeCells.Contains(new Vector2Int(slot.x, slot.y - 1)),
+                !shapeCells.Contains(new Vector2Int(slot.x, slot.y + 1)),
+                !shapeCells.Contains(new Vector2Int(slot.x - 1, slot.y)),
+                !shapeCells.Contains(new Vector2Int(slot.x + 1, slot.y)),
+                spacing, outlineThickness, weaponOutlineColor);
+        }
+    }
+
+    // Čiara tenšia ako pixel (alebo s necelým počtom pixelov) sa vykreslí raz hrubšia, raz tenšia podľa toho,
+    // kde na obrazovke leží. Zaokrúhlime ju na celé pixely (najmenej 1 px) - v lokálnych jednotkách políčka.
+    private static float RoundToWholePixels(float localThickness, Transform slot)
+    {
+        Camera cam = Camera.main;
+        if (cam == null || !cam.orthographic || cam.pixelHeight <= 0) return localThickness;
+
+        float scale = Mathf.Abs(slot.lossyScale.y);
+        if (scale <= 0f) return localThickness;
+
+        float worldPerPixel = 2f * cam.orthographicSize / cam.pixelHeight;
+        float pixels = Mathf.Max(1f, Mathf.Round(localThickness * scale / worldPerPixel));
+        return pixels * worldPerPixel / scale;
+    }
+
     public void ClearPreview()
     {
         if (slots == null) return;
@@ -508,6 +551,7 @@ public class GridManager : MonoBehaviour
             if (s == null) continue;
             s.SetHighlight(false, Color.white);
             s.SetDamageLabel(0);
+            s.ClearWeaponOutline();
         }
     }
 
@@ -712,6 +756,8 @@ public class GridManager : MonoBehaviour
         if (!isPlayerGrid) return;
 
         var overlapped = GetOverlappedSlots(centerSlot, potionPreset);
+        DrawShapeOutline(overlapped); // Rovnaký obrys ako pri náhľade zbrane
+
         foreach (var (slot, potionCell) in overlapped)
         {
             // Zelená ak bolo políčko v Max HP a je zničené (0) alebo poškodené
@@ -1079,23 +1125,6 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    public static int GetElementBonus(BlockElement attacker, BlockElement defender)
-    {
-        if (attacker == BlockElement.Lava && defender == BlockElement.Ice) return 1;
-        if (attacker == BlockElement.Ice && defender == BlockElement.Lava) return -1;
-
-        if (attacker == BlockElement.Ice && defender == BlockElement.Nature) return 1;
-        if (attacker == BlockElement.Nature && defender == BlockElement.Ice) return -1;
-
-        if (attacker == BlockElement.Nature && defender == BlockElement.Rock) return 1;
-        if (attacker == BlockElement.Rock && defender == BlockElement.Nature) return -1;
-
-        if (attacker == BlockElement.Rock && defender == BlockElement.Lava) return 1;
-        if (attacker == BlockElement.Lava && defender == BlockElement.Rock) return -1;
-
-        return 0;
-    }
-
     // --- SCHOPNOSTI NEPRIATEĽOV NA KONCI KOLA (NAPR. BOSS) ---
 
     // Otočí všetky políčka nepriateľa o 90° v smere hodinových ručičiek v rámci jeho oblasti
@@ -1181,7 +1210,7 @@ public class GridManager : MonoBehaviour
     }
 
     // --- SCHOPNOSTI ŽIVLOVÝCH POLÍČOK (NA KONCI KOLA) ---
-    // Lava: 1 poškodenie náhodnému živému políčku súpera (platí bonus živlov), cieľ sa krátko ukáže
+    // Lava: 1 poškodenie náhodnému živému políčku súpera, cieľ sa krátko ukáže
     // Rock: so šancou +1 hodnota (max 3)
     // Nature: každé kolo sa pre každého vlastníka vyberie 1 Nature políčko a rozrastie sa na 1 náhodného suseda
     //         (prázdne -> nové Nature s 1 HP, Basic -> zmení sa na Nature, Nature -> +1 HP)
@@ -1301,8 +1330,7 @@ public class GridManager : MonoBehaviour
             target.SetHighlight(false, Color.white);
             if (!target.HasAliveBlock || target == protectedSlot) continue; // Štít chráni aj pred lávou
 
-            int damage = Mathf.Max(0, 1 + GetElementBonus(BlockElement.Lava, target.currentBlock.element));
-            target.currentBlock.TakeDamage(damage);
+            target.currentBlock.TakeDamage(1);
         }
 
         if (!isPlayerGrid)

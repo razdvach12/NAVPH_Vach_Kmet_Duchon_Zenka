@@ -378,7 +378,7 @@ MonoBehaviour:
       m_Calls: []
   mapSceneBuildIndex: 3
   victoryReward: {fileID: 0}
-  defeatPopup: {fileID: 0}
+  defeatToFinalSceneDelay: 2
   staminaContainer: {fileID: 0}
   staminaGridSlotPrefab: {fileID: 7429591877599579584, guid: 6ba58488a4135e64880c8f0d3445e66a, type: 3}
   slotStaminaPrefab: {fileID: 4033144622217183062, guid: 110e785a48b2109449b899889753ec53, type: 3}
@@ -1142,7 +1142,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 5
   m_TargetDisplay: 0
 --- !u!224 &488354506
 RectTransform:
@@ -1156,10 +1156,10 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1378697262}
   - {fileID: 570482326}
   - {fileID: 1685349158}
   - {fileID: 1420098675}
-  - {fileID: 1378697262}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1469,7 +1469,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
   m_AnchoredPosition: {x: 10, y: 20}
-  m_SizeDelta: {x: 40, y: 40}
+  m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &650921983
 MonoBehaviour:
@@ -2659,7 +2659,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1378697261}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2669,7 +2669,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 105.32, y: -316.1}
+  m_AnchoredPosition: {x: 105, y: -112}
   m_SizeDelta: {x: 0, y: 58.4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1378697263
@@ -2721,8 +2721,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -6624,10 +6624,10 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 70855073}
+  - {fileID: 6900554453006734670}
   - {fileID: 488354506}
   - {fileID: 1747166890}
   - {fileID: 43236631}
-  - {fileID: 6900554453006734670}
   - {fileID: 1146477964}
   - {fileID: 1097765450}
   - {fileID: 143079882}

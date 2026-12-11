@@ -463,6 +463,100 @@ public class ShopUIController : MonoBehaviour
         if (enemyAttackPreviewGrid != null) enemyAttackPreviewGrid.gameObject.SetActive(false);
     }
 
+    // --- POČET ÚDEROV ÚTOKU NEPRIATEĽA (kosoštvorčeky pod náhľadom útoku) ---
+
+    [Header("Počet úderov útoku nepriateľa (kosoštvorčeky v spodnej časti EnemyWeaponBg)")]
+    [Tooltip("Veľkosť kosoštvorčeka ako časť šírky štvorca s útokom")]
+    [SerializeField] private float attackHitDiamondSize = 0.14f;
+    [Tooltip("Medzera medzi kosoštvorčekmi a od spodného okraja štvorca smerom dovnútra (ako časť veľkosti kosoštvorčeka)")]
+    [SerializeField] private float attackHitDiamondGap = 0.3f;
+    [SerializeField] private Color attackHitDiamondColor = new Color(1f, 0.15f, 0.15f, 1f);
+
+    private static Sprite cachedDiamondSprite;
+    private Transform attackHitsRoot;
+
+    // Pod štvorcom s útokom nepriateľa ukáže toľko kosoštvorčekov, koľko úderov útoku ešte zostáva (0 = skryje)
+    public void SetEnemyAttackHits(int count)
+    {
+        ResolveCombatReferences();
+
+        if (count <= 0 || enemyWeaponBox == null)
+        {
+            if (attackHitsRoot != null) attackHitsRoot.gameObject.SetActive(false);
+            return;
+        }
+
+        if (attackHitsRoot == null)
+        {
+            attackHitsRoot = new GameObject("EnemyAttackHits").transform;
+            attackHitsRoot.SetParent(enemyWeaponBox.transform.parent, true);
+        }
+        attackHitsRoot.gameObject.SetActive(true);
+
+        // Kosoštvorčeky sa vytvoria iba raz, potom sa len zapínajú / vypínajú
+        while (attackHitsRoot.childCount < count)
+        {
+            GameObject go = new GameObject("AttackHitDiamond");
+            go.transform.SetParent(attackHitsRoot, false);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = GetDiamondSprite();
+        }
+
+        Bounds box = enemyWeaponBox.bounds;
+        float size = box.size.x * attackHitDiamondSize;
+        float step = size * (1f + attackHitDiamondGap);
+        float startX = box.center.x - (count - 1) * step * 0.5f;
+        float y = box.min.y + size * attackHitDiamondGap + size * 0.5f; // vnútri štvorca, pri jeho spodnom okraji
+
+        for (int i = 0; i < attackHitsRoot.childCount; i++)
+        {
+            Transform child = attackHitsRoot.GetChild(i);
+            bool visible = i < count;
+            child.gameObject.SetActive(visible);
+            if (!visible) continue;
+
+            SpriteRenderer sr = child.GetComponent<SpriteRenderer>();
+            sr.color = attackHitDiamondColor;
+            sr.sortingLayerID = enemyWeaponBox.sortingLayerID;
+            sr.sortingOrder = enemyWeaponBox.sortingOrder + 1;
+
+            // Sprite má 1 jednotku - veľkosť vo svete nastavíme cez mierku (s kompenzáciou mierky rodiča)
+            Vector3 parentScale = attackHitsRoot.lossyScale;
+            child.localScale = new Vector3(
+                size / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
+                size / Mathf.Max(0.0001f, Mathf.Abs(parentScale.y)), 1f);
+            child.position = new Vector3(startX + i * step, y, enemyWeaponBox.transform.position.z);
+        }
+    }
+
+    private static Sprite GetDiamondSprite()
+    {
+        if (cachedDiamondSprite != null) return cachedDiamondSprite;
+
+        const int size = 64;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+
+        float center = (size - 1) * 0.5f;
+        float radius = size * 0.48f;
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                // Kosoštvorec: |dx| + |dy| <= r (vyhladený okraj)
+                float dist = Mathf.Abs(x - center) + Mathf.Abs(y - center);
+                float alpha = Mathf.Clamp01((radius - dist) * 0.7071f + 0.5f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+            }
+        }
+
+        tex.Apply();
+        cachedDiamondSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+        return cachedDiamondSprite;
+    }
+
     [Header("Rozbitie portrétu nepriateľa pri smrti (Particle System)")]
     [SerializeField] private PortraitShatter.Settings portraitShatter = new PortraitShatter.Settings();
 

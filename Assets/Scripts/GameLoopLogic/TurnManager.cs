@@ -680,7 +680,11 @@ public class TurnManager : MonoBehaviour
                 RefreshUpperPartEnemies(i);
 
                 // Názov a tvar útoku sa ukáže v stĺpci vedľa zbraní (pod náhľadom zbrane)
-                if (shopUI != null) shopUI.ShowEnemyAttackPreview(attack);
+                if (shopUI != null)
+                {
+                    shopUI.ShowEnemyAttackPreview(attack);
+                    shopUI.SetEnemyAttackHits(hits - hit); // Pod útokom: kosoštvorček za každý zostávajúci úder
+                }
                 ShowEnemyAttackLabel(attack);
 
                 playerGrid.ShowEnemyAttackPreview(target, attack.pattern);
@@ -693,12 +697,23 @@ public class TurnManager : MonoBehaviour
                 // Po útoku vrátime obrys nepriateľa späť na bielo a skryjeme červenú guličku
                 enemyGrid.SetAttackingEnemy(-1);
                 RefreshUpperPartEnemies(-1);
-                if (shopUI != null) shopUI.HideEnemyAttackPreview();
+                if (shopUI != null)
+                {
+                    shopUI.HideEnemyAttackPreview();
+                    shopUI.SetEnemyAttackHits(hits - hit - 1); // Po údere jeden kosoštvorček ubudne
+                }
                 HideEnemyAttackLabel();
 
-                if (CheckCombatEnd()) yield break;
+                if (CheckCombatEnd())
+                {
+                    if (shopUI != null) shopUI.SetEnemyAttackHits(0);
+                    yield break;
+                }
                 yield return new WaitForSeconds(delayBetweenAttacks);
             }
+
+            // Útok skončil skôr (nebolo čo zasiahnuť) - zvyšné kosoštvorčeky zmiznú
+            if (shopUI != null) shopUI.SetEnemyAttackHits(0);
         }
 
         // Pasívne schopnosti živlov nepriateľov sa aktivujú po ich ťahu

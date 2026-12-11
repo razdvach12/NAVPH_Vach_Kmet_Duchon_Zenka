@@ -70,7 +70,46 @@ public class GridSlot : MonoBehaviour
             new Vector3(thickness, length, 1f), color);
     }
 
-    private void UpdateBorderEdge(ref SpriteRenderer borderRenderer, string edgeName, bool active, Vector3 localPos, Vector3 localScale, Color color)
+    // Obrys zbrane pri mierení na grid nepriateľov - čiary po obvode tvaru zbrane (nad obrysom Max HP)
+    private SpriteRenderer weaponTopBorder;
+    private SpriteRenderer weaponBottomBorder;
+    private SpriteRenderer weaponLeftBorder;
+    private SpriteRenderer weaponRightBorder;
+    private const int WeaponOutlineSortingOrder = 10;
+
+    public void SetWeaponOutline(bool top, bool bottom, bool left, bool right, float spacing, float thickness, Color color)
+    {
+        float halfSpacing = spacing * 0.5f;
+        float length = spacing + thickness;
+        const float zOffset = -0.16f;
+
+        UpdateBorderEdge(ref weaponTopBorder, "WeaponBorder_Top", top,
+            new Vector3(0f, halfSpacing, zOffset),
+            new Vector3(length, thickness, 1f), color, WeaponOutlineSortingOrder);
+
+        UpdateBorderEdge(ref weaponBottomBorder, "WeaponBorder_Bottom", bottom,
+            new Vector3(0f, -halfSpacing, zOffset),
+            new Vector3(length, thickness, 1f), color, WeaponOutlineSortingOrder);
+
+        UpdateBorderEdge(ref weaponLeftBorder, "WeaponBorder_Left", left,
+            new Vector3(-halfSpacing, 0f, zOffset),
+            new Vector3(thickness, length, 1f), color, WeaponOutlineSortingOrder);
+
+        UpdateBorderEdge(ref weaponRightBorder, "WeaponBorder_Right", right,
+            new Vector3(halfSpacing, 0f, zOffset),
+            new Vector3(thickness, length, 1f), color, WeaponOutlineSortingOrder);
+    }
+
+    public void ClearWeaponOutline()
+    {
+        if (weaponTopBorder != null) weaponTopBorder.gameObject.SetActive(false);
+        if (weaponBottomBorder != null) weaponBottomBorder.gameObject.SetActive(false);
+        if (weaponLeftBorder != null) weaponLeftBorder.gameObject.SetActive(false);
+        if (weaponRightBorder != null) weaponRightBorder.gameObject.SetActive(false);
+    }
+
+    // sortingOrder 6 = nad GridSlot (2) aj nad všetkými vrstvami HP vežičky (3, 4, 5)
+    private void UpdateBorderEdge(ref SpriteRenderer borderRenderer, string edgeName, bool active, Vector3 localPos, Vector3 localScale, Color color, int sortingOrder = 6)
     {
         if (!active)
         {
@@ -103,8 +142,7 @@ public class GridSlot : MonoBehaviour
             borderRenderer.sharedMaterial = slotRenderer.sharedMaterial;
             borderRenderer.sortingLayerID = slotRenderer.sortingLayerID;
         }
-        // Nad GridSlot (2) aj nad všetkými vrstvami HP vežičky (3, 4, 5)
-        borderRenderer.sortingOrder = 6;
+        borderRenderer.sortingOrder = sortingOrder;
 
         Transform t = borderRenderer.transform;
         t.localPosition = localPos;
