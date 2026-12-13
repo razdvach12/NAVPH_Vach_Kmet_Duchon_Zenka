@@ -316,7 +316,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 1099, y: -973}
+  m_AnchoredPosition: {x: 1155.8, y: -973}
   m_SizeDelta: {x: 184, y: 178}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &131809756
@@ -754,6 +754,7 @@ MonoBehaviour:
   fingerImage: {fileID: 0}
   leftHandImage: {fileID: 0}
   leftThumbImage: {fileID: 0}
+  playIntroPan: 0
   visionRange: 3
   introPanDuration: 3
   verticalScreenOffset: -50
@@ -832,7 +833,7 @@ MonoBehaviour:
   openButton: {fileID: 0}
   closeFinger: {fileID: 0}
   closedPosition: {x: 990, y: -750}
-  openPosition: {x: 525, y: -180}
+  openPosition: {x: 525, y: -170}
   openDuration: 0.45
   closeDuration: 0.35
   overshoot: 1.2
@@ -4744,7 +4745,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 990, y: -750}
+  m_AnchoredPosition: {x: 990, y: -717}
   m_SizeDelta: {x: 866.82, y: 808.73}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &2082407699
