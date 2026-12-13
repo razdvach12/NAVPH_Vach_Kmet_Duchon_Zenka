@@ -21,6 +21,8 @@ public class MapController : MonoBehaviour
 	public UnityEngine.UI.Image leftThumbImage;
 
 	[Header("Visibility & Scroll Settings")]
+	[Tooltip("Ak je vypnuté, mapa sa rovno otvorí dole bez úvodného preletu od bossa")]
+	public bool playIntroPan = false;
 	[Tooltip("How many steps ahead the player can see (2 or 3)")]
 	public int visionRange = 3;
 	[Tooltip("Duration of the intro scroll from top (Boss) to bottom (Start)")]
@@ -76,7 +78,7 @@ public class MapController : MonoBehaviour
 			return;
 		}
 
-		if (!MapRunState.IntroPlayed)
+		if (playIntroPan && !MapRunState.IntroPlayed)
 		{
 			StartCoroutine(IntroScrollRoutine());
 		}
