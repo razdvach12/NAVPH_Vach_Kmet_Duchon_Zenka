@@ -277,6 +277,11 @@ AudioSource:
   m_CorrespondingSourceObject: {fileID: 5653254294603774865, guid: 81c7d7b4d27e2264b8459c92804f16c8, type: 3}
   m_PrefabInstance: {fileID: 75621737}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &119568735 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5523058198180571880, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &131809754
 GameObject:
   m_ObjectHideFlags: 0
@@ -405,7 +410,7 @@ GameObject:
   - component: {fileID: 179086756}
   - component: {fileID: 179086755}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -688,6 +693,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7047118863717624492, guid: 81c7d7b4d27e2264b8459c92804f16c8, type: 3}
   m_PrefabInstance: {fileID: 379549039}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &399062943 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+  m_PrefabInstance: {fileID: 2144804786}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &428634589
 GameObject:
   m_ObjectHideFlags: 0
@@ -930,6 +940,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 482292055}
   m_CullTransparentMesh: 1
+--- !u!1 &497976591 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+  m_PrefabInstance: {fileID: 884451289}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &540617924
 GameObject:
   m_ObjectHideFlags: 0
@@ -1005,6 +1020,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 540617924}
   m_CullTransparentMesh: 1
+--- !u!1 &540989641 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2288003808200131996, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &674187031
 GameObject:
   m_ObjectHideFlags: 0
@@ -1434,6 +1454,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6963551457470558558, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
   m_PrefabInstance: {fileID: 884451289}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1009068942 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5475585695463821052, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1009864063
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1770,6 +1795,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1270339924 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4807927757707397131, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1317033434
 GameObject:
   m_ObjectHideFlags: 0
@@ -1937,6 +1967,11 @@ MonoBehaviour:
   glowSpread: 22
   pressedGlowBoost: 1.5
   glowPulseSpeed: 3
+--- !u!1 &1324967595 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6507225400660977844, guid: 6306db3622bad8d4985d788fa0ea5cfe, type: 3}
+  m_PrefabInstance: {fileID: 709583381}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1412455732
 GameObject:
   m_ObjectHideFlags: 0
@@ -2220,7 +2255,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5791572677032485752, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6519932741146443425, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_Name
@@ -2236,7 +2271,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7137200180486466889, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7522054354007526824, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_IsActive
@@ -2332,7 +2367,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8745211105407325466, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8747534474715680274, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2352,7 +2387,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9045238229922939714, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
@@ -5153,6 +5188,11 @@ RectTransform:
   m_AnchoredPosition: {x: 39, y: -52}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1774569181 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5351746956891778041, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1792986983
 GameObject:
   m_ObjectHideFlags: 0
@@ -5380,6 +5420,7 @@ GameObject:
   - component: {fileID: 1009864063}
   - component: {fileID: 1669218792}
   - component: {fileID: 1634272721}
+  - component: {fileID: 1894986663}
   m_Layer: 5
   m_Name: Journal
   m_TagString: Untagged
@@ -5437,6 +5478,41 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 15
   m_TargetDisplay: 0
+--- !u!114 &1894986663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1894986660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eca7444355dc83d4596afd5be340eeea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JournalPages
+  pages:
+  - pageName: Stats
+    objects:
+    - {fileID: 4525534545274234410}
+    - {fileID: 1009068942}
+    - {fileID: 1270339924}
+  - pageName: Weapons
+    objects:
+    - {fileID: 1774569181}
+  - pageName: Items
+    objects:
+    - {fileID: 119568735}
+    - {fileID: 540989641}
+  prevButtonObject: {fileID: 1317033434}
+  nextButtonObject: {fileID: 428634589}
+  tabButtonObjects:
+  - {fileID: 497976591}
+  - {fileID: 1324967595}
+  - {fileID: 399062943}
+  wrapAround: 1
+  activeTabOffset: {x: 18, y: 0}
+  tintInactiveTabs: 1
+  inactiveTabColor: {r: 0.75, g: 0.72, b: 0.65, a: 1}
 --- !u!1 &1948435500
 GameObject:
   m_ObjectHideFlags: 0
@@ -5664,7 +5740,7 @@ GameObject:
   - component: {fileID: 2125533333}
   - component: {fileID: 2125533332}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
