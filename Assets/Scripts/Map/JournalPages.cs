@@ -39,8 +39,8 @@ public class JournalPages : MonoBehaviour
 	private Button nextButton;
 	private RectTransform[] tabRects;
 	private Vector2[] tabBasePositions;
-	private Image[] tabImages;
-	private Color[] tabBaseColors;
+	private Image[][] tabImages;
+	private Color[][] tabBaseColors;
 
 	private void Awake()
 	{
@@ -61,8 +61,8 @@ public class JournalPages : MonoBehaviour
 			int count = tabButtonObjects.Length;
 			tabRects = new RectTransform[count];
 			tabBasePositions = new Vector2[count];
-			tabImages = new Image[count];
-			tabBaseColors = new Color[count];
+			tabImages = new Image[count][];
+			tabBaseColors = new Color[count][];
 
 			for (int i = 0; i < count; i++)
 			{
@@ -73,9 +73,12 @@ public class JournalPages : MonoBehaviour
 				if (tabRects[i] != null)
 					tabBasePositions[i] = tabRects[i].anchoredPosition;
 
-				tabImages[i] = tabObj.GetComponentInChildren<Image>(true);
-				if (tabImages[i] != null)
-					tabBaseColors[i] = tabImages[i].color;
+				tabImages[i] = tabObj.GetComponentsInChildren<Image>(true);
+				tabBaseColors[i] = new Color[tabImages[i].Length];
+				for (int j = 0; j < tabImages[i].Length; j++)
+				{
+					tabBaseColors[i][j] = tabImages[i][j].color;
+				}
 
 				Button btn = tabObj.GetComponentInChildren<Button>(true);
 				if (btn != null)
@@ -172,7 +175,11 @@ public class JournalPages : MonoBehaviour
 
 			if (tintInactiveTabs && tabImages[i] != null)
 			{
-				tabImages[i].color = isActive ? tabBaseColors[i] : tabBaseColors[i] * inactiveTabColor;
+				for (int j = 0; j < tabImages[i].Length; j++)
+				{
+					if (tabImages[i][j] == null) continue;
+					tabImages[i][j].color = isActive ? tabBaseColors[i][j] : tabBaseColors[i][j] * inactiveTabColor;
+				}
 			}
 		}
 	}
