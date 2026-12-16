@@ -980,7 +980,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: 300
+      value: 200
       objectReference: {fileID: 0}
     - target: {fileID: 6347810259120151071, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -2714,6 +2714,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectionManager
   selectedCharacter: {fileID: 0}
   mapPreset: {fileID: 11400000, guid: e233f19c77064ee886ebcc86222006de, type: 2}
+  defaultCharacterButton: {fileID: 0}
+  defaultCharacter: {fileID: 0}
 --- !u!1001 &1677796945
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3739,6 +3741,9 @@ MonoBehaviour:
   maxHpOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   attackingEnemyOutlineColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   maxHpOutlineThickness: 0.05
+  weaponOutlineColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  weaponOutlineThickness: 0.03
+  hpUpgradePulseSpeed: 2
 --- !u!1 &1870077147
 GameObject:
   m_ObjectHideFlags: 0
@@ -3800,6 +3805,9 @@ MonoBehaviour:
   maxHpOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   attackingEnemyOutlineColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   maxHpOutlineThickness: 0.05
+  weaponOutlineColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  weaponOutlineThickness: 0.03
+  hpUpgradePulseSpeed: 2
 --- !u!1 &1880560825
 GameObject:
   m_ObjectHideFlags: 0
@@ -5279,6 +5287,9 @@ MonoBehaviour:
   maxHpOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   attackingEnemyOutlineColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   maxHpOutlineThickness: 0.05
+  weaponOutlineColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  weaponOutlineThickness: 0.03
+  hpUpgradePulseSpeed: 2
 --- !u!1001 &6323616840404291861
 PrefabInstance:
   m_ObjectHideFlags: 0
