@@ -1454,7 +1454,7 @@ MonoBehaviour:
   leftHandImage: {fileID: 0}
   leftThumbImage: {fileID: 0}
   playIntroPan: 0
-  visionRange: 3
+  visionRange: 6
   introPanDuration: 3
   verticalScreenOffset: -50
   enterNodeDelay: 0.5
