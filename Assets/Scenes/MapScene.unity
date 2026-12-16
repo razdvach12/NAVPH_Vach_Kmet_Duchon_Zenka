@@ -4343,6 +4343,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 8367350578705458070}
   m_SourcePrefab: {fileID: 100100000, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+--- !u!1 &1444301551 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9071070190102625780, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+  m_PrefabInstance: {fileID: 1444301550}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1461658005
 GameObject:
   m_ObjectHideFlags: 0
@@ -7632,6 +7637,7 @@ MonoBehaviour:
     - {fileID: 1009068942}
     - {fileID: 1270339924}
     - {fileID: 658355362}
+    - {fileID: 1444301551}
   - pageName: Weapons
     objects:
     - {fileID: 1774569181}
