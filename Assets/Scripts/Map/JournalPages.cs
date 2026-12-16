@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,13 +25,17 @@ public class JournalPages : MonoBehaviour
 	[Tooltip("Pretiahni priamo objekty PurpleSectionButton, RedSectionButton, BlueSectionButton")]
 	public GameObject[] tabButtonObjects;
 
+	[Header("Stats texty")]
+	[Tooltip("Pretiahni TMP text (napr. StaminaText z Page1_UI)")]
+	public TMP_Text staminaText;
+
 	[Header("Správanie")]
 	[Tooltip("Ak zapnuté, šípka z poslednej strany skočí na prvú (a naopak)")]
 	public bool wrapAround = false;
 
 	[Header("Zvýraznenie aktívnej záložky")]
-	[Tooltip("O koľko pixelov sa aktívna bočná záložka povysunie (napr. X = 18 pre pravý okraj, 0 = bez posunu)")]
-	public Vector2 activeTabOffset = new Vector2(18f, 0f);
+	[Tooltip("O koľko pixelov sa aktívna bočná záložka povysunie (napr. X = -12 pre posun doľava, 0 = bez posunu)")]
+	public Vector2 activeTabOffset = new Vector2(-12f, 0f);
 	public bool tintInactiveTabs = true;
 	public Color inactiveTabColor = new Color(0.75f, 0.72f, 0.65f, 1f);
 
@@ -93,14 +98,23 @@ public class JournalPages : MonoBehaviour
 	private void Start()
 	{
 		// Počkáme 1 frame, aby ShopUIController na PlayerLayoutController stihol
-		// vygenerovať HP, staminu a sloty ešte kým sú všetky objekty aktívne
+		// vygenerovať HP a sloty ešte kým sú všetky objekty aktívne
 		StartCoroutine(InitializeAfterLayout());
 	}
 
 	private IEnumerator InitializeAfterLayout()
 	{
 		yield return null;
+		UpdateStaminaText();
 		ShowPage(0);
+	}
+
+	private void UpdateStaminaText()
+	{
+		if (staminaText == null || PlayerStats.Instance == null) return;
+
+		// Over si presný názov premennej v PlayerStats.cs (napr. maxStamina alebo stamina)
+		staminaText.text = $"{PlayerStats.Instance.maxStamina}x";
 	}
 
 	public void NextPage()
