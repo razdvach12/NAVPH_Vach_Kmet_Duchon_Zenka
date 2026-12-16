@@ -3411,6 +3411,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -0.195
       objectReference: {fileID: 0}
+    - target: {fileID: 3387314328928410553, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3402713712981931123, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -4257,7 +4261,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8532777459869356203, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_SortingOrder
-      value: 15
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 8571112973942464806, guid: c73df787542eeca4ab9719a5c325f12d, type: 3}
       propertyPath: m_AnchorMax.y
@@ -8313,7 +8317,7 @@ SortingGroup:
   m_Enabled: 1
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 16
+  m_SortingOrder: 17
   m_SortAtRoot: 0
   m_Sort3DAs2D: 0
 --- !u!1660057539 &9223372036854775807
