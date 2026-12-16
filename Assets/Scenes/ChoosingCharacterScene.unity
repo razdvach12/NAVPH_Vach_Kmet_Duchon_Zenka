@@ -191,11 +191,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 387967862295497612, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: 8x
+      value: 6x
       objectReference: {fileID: 0}
     - target: {fileID: 732888168881741600, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 1150
+      value: 1109
       objectReference: {fileID: 0}
     - target: {fileID: 2734067202954313672, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -219,7 +219,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: 50
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 6347810259120151071, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_Sprite
@@ -3583,7 +3583,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
-      value: 120
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 5111457173239050349, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6881194708318228401, guid: 2caa3874c8b32db419aa8a843448a9d3, type: 3}
       propertyPath: m_text
