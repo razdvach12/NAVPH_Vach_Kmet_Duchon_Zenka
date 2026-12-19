@@ -278,6 +278,12 @@ public class TurnManager : MonoBehaviour
     // Zavolá WeaponTargetingController po úspešnom útoku hráča
     public void OnPlayerUsedWeapon(GridPreset preset)
     {
+        if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
+        if (shopUI != null && preset != null && preset.weaponIcon != null)
+        {
+            shopUI.PlayPlayerWeaponSlash(preset.weaponIcon);
+        }
+
         currentStamina = Mathf.Max(0, currentStamina - GetStaminaCost(preset));
         nextAttackFree = false;
         nextAttackBoosted = false;
@@ -679,7 +685,7 @@ public class TurnManager : MonoBehaviour
                 GridSlot target = playerGrid.FindEnemyAttackTarget(attack.pattern, attack.targeting);
                 if (target == null) break;
 
-                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP a červenou guličkou nad portrétom
+                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP
                 enemyGrid.SetAttackingEnemy(i);
                 RefreshUpperPartEnemies(i);
 
@@ -714,7 +720,7 @@ public class TurnManager : MonoBehaviour
                     Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
                 }
 
-                // Po útoku vrátime obrys nepriateľa späť na bielo a skryjeme červenú guličku
+                // Po útoku vrátime obrys nepriateľa späť na bielo
                 enemyGrid.SetAttackingEnemy(-1);
                 RefreshUpperPartEnemies(-1);
                 if (shopUI != null)
