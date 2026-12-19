@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: CursedCoin
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Cursed Coin
-  description: 50% discount in the entire shop (stacks with Alchemist Amulet).
+  description: 40% discount in the entire shop (stacks with Alchemist Amulet).
   icon: {fileID: -9173053153181100411, guid: b607b40986a634344a7603aca727ab5a, type: 3}
-  price: 150
+  price: 300
   priceIncreasePerPurchase: 0
+  excludeFromChest: 1
   itemType: 2
   elementType: 0
   staminaCost: 1
@@ -24,7 +25,7 @@ MonoBehaviour:
   upgradeEffect: 0
   relicEffect: 5
   relicMaxStaminaBonus: 0
-  relicShopDiscount: 0.5
+  relicShopDiscount: 0.4
   relicConsumableDiscount: 0
   relicGoldBonusMin: 0
   relicGoldBonusMax: 0

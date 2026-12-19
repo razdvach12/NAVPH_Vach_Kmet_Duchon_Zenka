@@ -293,11 +293,10 @@ public class MapController : MonoBehaviour
 		LoadSceneForType(node.type, node);
 	}
 
-	// Typy miestností, na ktoré môže "?" náhodne preskočiť (bez Shopu a Bossa)
+	// Typy miestností, na ktoré môže "?" náhodne preskočiť (bez Shopu, Bossa a Medium Encounteru)
 	private static readonly NodeType[] MysteryOutcomes =
 	{
 		NodeType.Encounter,
-		NodeType.MediumEncounter,
 		NodeType.Treasure,
 		NodeType.Rest
 	};

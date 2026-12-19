@@ -50,7 +50,10 @@ public class ItemData : ScriptableObject
 
     [Tooltip("0 = po kúpe v obchode zmizne. Viac ako 0 = ostane v obchode a zdražie o túto sumu (platí iba počas jednej návštevy obchodu)")]
     [Min(0)] public int priceIncreasePerPurchase = 0;
-    
+
+    [Tooltip("Zapnuté = predmet sa nikdy neobjaví v truhle (dá sa iba kúpiť v obchode)")]
+    public bool excludeFromChest = false;
+
     public ItemType itemType;
     public ElementType elementType;
 

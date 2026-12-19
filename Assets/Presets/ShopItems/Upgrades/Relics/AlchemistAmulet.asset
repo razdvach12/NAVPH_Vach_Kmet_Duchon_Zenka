@@ -15,7 +15,7 @@ MonoBehaviour:
   itemName: Alchemist Amulet
   description: 30% discount on consumables in the shop.
   icon: {fileID: -1783306008293931180, guid: 9ed57e3e11827f14ab5604578e9c8f32, type: 3}
-  price: 100
+  price: 150
   priceIncreasePerPurchase: 0
   itemType: 2
   elementType: 0

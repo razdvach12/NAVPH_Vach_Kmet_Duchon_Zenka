@@ -191,6 +191,9 @@ public class ChestRewardManager : MonoBehaviour
             }
         }
 
+        // Predmety, ktoré sa dajú iba kúpiť v obchode, sa v truhlici neponúkajú
+        pool.RemoveAll(i => i != null && i.excludeFromChest);
+
         // Relikvie, ktoré hráč už má, sa v truhlici neponúkajú (každú môže mať len raz)
         return PlayerStats.WithoutOwnedRelics(pool);
     }
