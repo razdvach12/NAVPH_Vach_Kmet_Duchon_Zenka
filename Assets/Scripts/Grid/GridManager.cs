@@ -673,7 +673,10 @@ public class GridManager : MonoBehaviour
         ClearPreview();
         if (!isPlayerGrid) return;
 
-        foreach (var (slot, attackCell) in GetOverlappedSlots(centerSlot, attackPreset))
+        var overlapped = GetOverlappedSlots(centerSlot, attackPreset);
+        DrawShapeOutline(overlapped); // Rovnaký obrys (farba aj hrúbka) ako pri zbrani hráča
+
+        foreach (var (slot, attackCell) in overlapped)
         {
             Color previewColor = slot.HasAliveBlock
                 ? new Color(0.65f, 0.15f, 0.9f, 0.9f)

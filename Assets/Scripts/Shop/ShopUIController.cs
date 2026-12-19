@@ -342,6 +342,10 @@ public class ShopUIController : MonoBehaviour
                 }
                 if (weaponBtn.outlineMaterial == null) weaponBtn.outlineMaterial = weaponOutlineMaterial;
                 weaponBtn.upgradeHighlight = true;
+
+                // Žiara je biela; červená, ak by upgrade tejto zbrane zvýšil jej cenu v stamine
+                GridPreset weapon = PlayerStats.Instance.unlockedWeapons[i];
+                weaponBtn.upgradeRaisesCost = weapon != null && weapon.WouldNextUpgradeIncreaseStamina();
             }
             else if (weaponBtn != null)
             {
