@@ -29,6 +29,43 @@ public class ShopUIController : MonoBehaviour
         public Vector2 bottomCenter;
     }
     private readonly Dictionary<Image, PortraitBaseline> portraitBaselines = new Dictionary<Image, PortraitBaseline>();
+    private readonly Dictionary<Image, Vector2> portraitInitialPositions = new Dictionary<Image, Vector2>();
+    private readonly Dictionary<Image, Quaternion> portraitInitialRotations = new Dictionary<Image, Quaternion>();
+
+    [System.Serializable]
+    public class EnemyAttackAnimSettings
+    {
+        [Tooltip("Posun nepriateľa dozadu (náprah) v pixeloch Canvasu")]
+        public float windupDistance = 28f;
+        [Tooltip("Trvanie náprahu dozadu (sekundy)")]
+        public float windupTime = 0.20f;
+        [Tooltip("Mierny záklon tela pri náprahu (stupne)")]
+        public float windupTilt = 4f;
+
+        [Tooltip("Výpad nepriateľa dopredu od základnej pozície v pixeloch Canvasu")]
+        public float strikeDistance = 60f;
+        [Tooltip("Mierny poskok/oblúk tela pri údere dopredu v pixeloch Canvasu")]
+        public float strikeHopY = 8f;
+        [Tooltip("Trvanie úderu dopredu (sekundy)")]
+        public float strikeTime = 0.09f;
+        [Tooltip("Náklon celého tela dopredu pri údere (stupne)")]
+        public float strikeTilt = 8f;
+
+        [Tooltip("Posun postavičky hráča dozadu po zásahu v pixeloch Canvasu")]
+        public float playerRecoilDistance = 42f;
+        [Tooltip("Mierny záklon hráča pri zásahu (stupne)")]
+        public float playerRecoilTilt = 6f;
+        [Tooltip("Ako rýchlo hráč odskočí dozadu po údere (sekundy)")]
+        public float playerKnockbackTime = 0.08f;
+        [Tooltip("Čas návratu oboch postavičiek na pôvodné miesto (sekundy)")]
+        public float recoverTime = 0.22f;
+    }
+
+    [Header("Animácia portrétov pri útoku nepriateľa (UpperPart)")]
+    [SerializeField] private EnemyAttackAnimSettings enemyAttackAnim = new EnemyAttackAnimSettings();
+
+    public float EnemyAttackPreImpactDuration => Mathf.Max(0f, enemyAttackAnim.windupTime) + Mathf.Max(0f, enemyAttackAnim.strikeTime);
+    public float EnemyAttackPostImpactDuration => Mathf.Max(0f, enemyAttackAnim.playerKnockbackTime) + Mathf.Max(0f, enemyAttackAnim.recoverTime);
 
     [Header("Obrázky pre ne-bojové scény (Shop / Chest)")]
     [SerializeField] private Sprite merchantSprite;
@@ -252,6 +289,11 @@ public class ShopUIController : MonoBehaviour
             foundNpcImages.Sort((b, a) => b.rectTransform.anchoredPosition.x.CompareTo(a.rectTransform.anchoredPosition.x));
             enemyPortraits = foundNpcImages.ToArray();
         }
+    }
+
+    private void OnDisable()
+    {
+        ResetAllPortraitTransforms();
     }
 
     private void OnDestroy()
@@ -658,6 +700,7 @@ public class ShopUIController : MonoBehaviour
         if (portrait == null || sprite == null) return;
 
         RectTransform rt = portrait.rectTransform;
+        CacheInitialPortraitTransform(portrait);
 
         // Pôvodný placeholder box si zapamätáme raz - pred prvou zmenou
         if (!portraitBaselines.TryGetValue(portrait, out PortraitBaseline baseline))
@@ -698,6 +741,194 @@ public class ShopUIController : MonoBehaviour
         rt.sizeDelta = new Vector2(spritePixels.x * unitsPerPixel * aspectFix, spritePixels.y * unitsPerPixel);
         rt.anchoredPosition = baseline.bottomCenter;
         portrait.preserveAspect = false; // rozmer už má správny pomer strán
+    }
+
+    private void CacheInitialPortraitTransform(Image portrait)
+    {
+        if (portrait == null) return;
+        RectTransform rt = portrait.rectTransform;
+        if (!portraitInitialPositions.ContainsKey(portrait))
+        {
+            portraitInitialPositions[portrait] = rt.anchoredPosition;
+        }
+        if (!portraitInitialRotations.ContainsKey(portrait))
+        {
+            portraitInitialRotations[portrait] = rt.localRotation;
+        }
+    }
+
+    private Vector2 GetPortraitRestPosition(Image portrait)
+    {
+        if (portrait == null) return Vector2.zero;
+        if (nativeSizePortraits && portraitBaselines.TryGetValue(portrait, out PortraitBaseline baseline))
+        {
+            return baseline.bottomCenter;
+        }
+        CacheInitialPortraitTransform(portrait);
+        return portraitInitialPositions[portrait];
+    }
+
+    private Quaternion GetPortraitRestRotation(Image portrait)
+    {
+        if (portrait == null) return Quaternion.identity;
+        CacheInitialPortraitTransform(portrait);
+        return portraitInitialRotations[portrait];
+    }
+
+    private void ResetAllPortraitTransforms()
+    {
+        if (characterPortrait != null && (portraitInitialPositions.ContainsKey(characterPortrait) || portraitBaselines.ContainsKey(characterPortrait)))
+        {
+            characterPortrait.rectTransform.anchoredPosition = GetPortraitRestPosition(characterPortrait);
+            characterPortrait.rectTransform.localRotation = GetPortraitRestRotation(characterPortrait);
+        }
+
+        if (enemyPortraits == null) return;
+        foreach (Image portrait in enemyPortraits)
+        {
+            if (portrait == null) continue;
+            if (!portraitInitialPositions.ContainsKey(portrait) && !portraitBaselines.ContainsKey(portrait)) continue;
+            portrait.rectTransform.anchoredPosition = GetPortraitRestPosition(portrait);
+            portrait.rectTransform.localRotation = GetPortraitRestRotation(portrait);
+        }
+    }
+
+    // Nájde portrét v UpperPart patriaci nepriateľovi s daným indexom v enemyGrid.Enemies
+    public Image GetEnemyPortraitForIndex(int targetEnemyIndex)
+    {
+        ResolveCombatReferences();
+        ResolveUpperPartReferences();
+
+        if (targetEnemyIndex < 0 || enemyPortraits == null || turnManager == null || turnManager.enemyGrid == null)
+            return null;
+
+        int slot = 0;
+        for (int idx = 0; idx < turnManager.enemyGrid.Enemies.Count; idx++)
+        {
+            if (turnManager.enemyGrid.Enemies[idx] == null) continue;
+            if (idx == targetEnemyIndex)
+            {
+                return slot < enemyPortraits.Length ? enemyPortraits[slot] : null;
+            }
+            slot++;
+        }
+        return null;
+    }
+
+    // Animácia útoku nepriateľa v UpperPart:
+    // 1. Náprah trochu dozadu, 2. Rýchly výpad celým telom dopredu, 3. Zásah (onImpact) + odskok hráča dozadu a návrat na miesto
+    public System.Collections.IEnumerator PlayEnemyAttackAnimation(int attackingEnemyIndex, System.Action onImpact)
+    {
+        Image enemyPortrait = GetEnemyPortraitForIndex(attackingEnemyIndex);
+        if (enemyPortrait == null || !enemyPortrait.gameObject.activeInHierarchy)
+        {
+            onImpact?.Invoke();
+            yield break;
+        }
+
+        RectTransform enemyRt = enemyPortrait.rectTransform;
+        Vector2 enemyRestPos = GetPortraitRestPosition(enemyPortrait);
+        Quaternion enemyRestRot = GetPortraitRestRotation(enemyPortrait);
+
+        RectTransform playerRt = (characterPortrait != null && characterPortrait.gameObject.activeInHierarchy)
+            ? characterPortrait.rectTransform
+            : null;
+        Vector2 playerRestPos = playerRt != null ? GetPortraitRestPosition(characterPortrait) : Vector2.zero;
+        Quaternion playerRestRot = playerRt != null ? GetPortraitRestRotation(characterPortrait) : Quaternion.identity;
+
+        // Nepriateľ je vpravo a hráč vľavo -> smer úderu dopredu je doľava (-1)
+        float forwardSign = (playerRt != null && enemyRt.anchoredPosition.x < playerRt.anchoredPosition.x) ? 1f : -1f;
+        // Kladná Z rotácia nakláňa vrch postavy doľava (-X), záporná doprava (+X)
+        float leanTowardForward = -forwardSign;
+
+        float windupTime = Mathf.Max(0.01f, enemyAttackAnim.windupTime);
+        float strikeTime = Mathf.Max(0.01f, enemyAttackAnim.strikeTime);
+        float knockbackTime = Mathf.Max(0.01f, enemyAttackAnim.playerKnockbackTime);
+        float recoverTime = Mathf.Max(0.01f, enemyAttackAnim.recoverTime);
+
+        // 1. Náprah nepriateľa dozadu
+        for (float elapsed = 0f; elapsed < windupTime; elapsed += Time.deltaTime)
+        {
+            float t = Mathf.Clamp01(elapsed / windupTime);
+            float ease = 1f - (1f - t) * (1f - t);
+            float xOffset = -forwardSign * (enemyAttackAnim.windupDistance * ease);
+            float tilt = -leanTowardForward * (enemyAttackAnim.windupTilt * ease);
+
+            enemyRt.anchoredPosition = enemyRestPos + new Vector2(xOffset, 0f);
+            enemyRt.localRotation = Quaternion.Euler(0f, 0f, tilt) * enemyRestRot;
+            yield return null;
+        }
+
+        // 2. Výpad celým telom dopredu
+        Vector2 windupPosOffset = new Vector2(-forwardSign * enemyAttackAnim.windupDistance, 0f);
+        Vector2 strikePosOffset = new Vector2(forwardSign * enemyAttackAnim.strikeDistance, 0f);
+        float windupAngle = -leanTowardForward * enemyAttackAnim.windupTilt;
+        float strikeAngle = leanTowardForward * enemyAttackAnim.strikeTilt;
+
+        for (float elapsed = 0f; elapsed < strikeTime; elapsed += Time.deltaTime)
+        {
+            float t = Mathf.Clamp01(elapsed / strikeTime);
+            float ease = t * t;
+            float xOffset = Mathf.Lerp(windupPosOffset.x, strikePosOffset.x, ease);
+            float yHop = Mathf.Sin(t * Mathf.PI) * enemyAttackAnim.strikeHopY;
+            float tilt = Mathf.Lerp(windupAngle, strikeAngle, ease);
+
+            enemyRt.anchoredPosition = enemyRestPos + new Vector2(xOffset, yHop);
+            enemyRt.localRotation = Quaternion.Euler(0f, 0f, tilt) * enemyRestRot;
+            yield return null;
+        }
+
+        enemyRt.anchoredPosition = enemyRestPos + strikePosOffset;
+        enemyRt.localRotation = Quaternion.Euler(0f, 0f, strikeAngle) * enemyRestRot;
+
+        // Moment úderu: aplikuje sa damage na grid, prehrá zvuk zásahu a začne odskok hráča dozadu
+        onImpact?.Invoke();
+
+        // 3. Odskok hráča dozadu po zásahu + plynulý návrat oboch postáv na pôvodné miesto
+        float totalPostTime = knockbackTime + recoverTime;
+        float enemyHoldTime = Mathf.Min(0.04f, totalPostTime * 0.2f);
+
+        for (float elapsed = 0f; elapsed < totalPostTime; elapsed += Time.deltaTime)
+        {
+            // Nepriateľ krátko podrží úder a vráti sa späť
+            float enemyReturnT = Mathf.Clamp01((elapsed - enemyHoldTime) / Mathf.Max(0.01f, totalPostTime - enemyHoldTime));
+            float enemySmooth = Mathf.SmoothStep(0f, 1f, enemyReturnT);
+            enemyRt.anchoredPosition = Vector2.Lerp(enemyRestPos + strikePosOffset, enemyRestPos, enemySmooth);
+            float curEnemyAngle = Mathf.Lerp(strikeAngle, 0f, enemySmooth);
+            enemyRt.localRotation = Quaternion.Euler(0f, 0f, curEnemyAngle) * enemyRestRot;
+
+            // Hráč najprv prudko cukne dozadu a potom sa vráti na miesto
+            if (playerRt != null)
+            {
+                float recoilFactor;
+                if (elapsed < knockbackTime)
+                {
+                    float kt = Mathf.Clamp01(elapsed / knockbackTime);
+                    float inv = 1f - kt;
+                    recoilFactor = 1f - inv * inv * inv;
+                }
+                else
+                {
+                    float rt = Mathf.Clamp01((elapsed - knockbackTime) / recoverTime);
+                    recoilFactor = 1f - Mathf.SmoothStep(0f, 1f, rt);
+                }
+
+                float playerX = forwardSign * (enemyAttackAnim.playerRecoilDistance * recoilFactor);
+                float playerAngle = leanTowardForward * (enemyAttackAnim.playerRecoilTilt * recoilFactor);
+                playerRt.anchoredPosition = playerRestPos + new Vector2(playerX, 0f);
+                playerRt.localRotation = Quaternion.Euler(0f, 0f, playerAngle) * playerRestRot;
+            }
+
+            yield return null;
+        }
+
+        enemyRt.anchoredPosition = enemyRestPos;
+        enemyRt.localRotation = enemyRestRot;
+        if (playerRt != null)
+        {
+            playerRt.anchoredPosition = playerRestPos;
+            playerRt.localRotation = playerRestRot;
+        }
     }
 
     // Zobrazí alebo skryje červenú guličku nad portrétom práve útočiaceho nepriateľa
