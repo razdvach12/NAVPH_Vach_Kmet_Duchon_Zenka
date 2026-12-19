@@ -278,6 +278,12 @@ public class TurnManager : MonoBehaviour
     // Zavolá WeaponTargetingController po úspešnom útoku hráča
     public void OnPlayerUsedWeapon(GridPreset preset)
     {
+        if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
+        if (shopUI != null && preset != null && preset.weaponIcon != null)
+        {
+            shopUI.PlayPlayerWeaponSlash(preset.weaponIcon);
+        }
+
         currentStamina = Mathf.Max(0, currentStamina - GetStaminaCost(preset));
         nextAttackFree = false;
         nextAttackBoosted = false;
@@ -679,7 +685,7 @@ public class TurnManager : MonoBehaviour
                 GridSlot target = playerGrid.FindEnemyAttackTarget(attack.pattern, attack.targeting);
                 if (target == null) break;
 
-                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP a červenou guličkou nad portrétom
+                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP
                 enemyGrid.SetAttackingEnemy(i);
                 RefreshUpperPartEnemies(i);
 
@@ -692,19 +698,34 @@ public class TurnManager : MonoBehaviour
                 ShowEnemyAttackLabel(attack);
 
                 playerGrid.ShowEnemyAttackPreview(target, attack.pattern);
-                yield return new WaitForSeconds(attackPreviewTime);
 
-                playerGrid.ApplyEnemyAttack(target, attack.pattern);
-                if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
-                Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
+                if (shopUI != null)
+                {
+                    float waitBeforeWindup = Mathf.Max(0f, attackPreviewTime - shopUI.EnemyAttackPreImpactDuration);
+                    if (waitBeforeWindup > 0f) yield return new WaitForSeconds(waitBeforeWindup);
 
-                // Po útoku vrátime obrys nepriateľa späť na bielo a skryjeme červenú guličku
+                    yield return shopUI.PlayEnemyAttackAnimation(i, () =>
+                    {
+                        playerGrid.ApplyEnemyAttack(target, attack.pattern);
+                        if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
+                        Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
+                        shopUI.SetEnemyAttackHits(hits - hit - 1); // Po údere jeden kosoštvorček ubudne
+                    });
+                }
+                else
+                {
+                    yield return new WaitForSeconds(attackPreviewTime);
+                    playerGrid.ApplyEnemyAttack(target, attack.pattern);
+                    if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
+                    Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
+                }
+
+                // Po útoku vrátime obrys nepriateľa späť na bielo
                 enemyGrid.SetAttackingEnemy(-1);
                 RefreshUpperPartEnemies(-1);
                 if (shopUI != null)
                 {
                     shopUI.HideEnemyAttackPreview();
-                    shopUI.SetEnemyAttackHits(hits - hit - 1); // Po údere jeden kosoštvorček ubudne
                 }
                 HideEnemyAttackLabel();
 
@@ -713,7 +734,11 @@ public class TurnManager : MonoBehaviour
                     if (shopUI != null) shopUI.SetEnemyAttackHits(0);
                     yield break;
                 }
-                yield return new WaitForSeconds(delayBetweenAttacks);
+
+                float remainingDelay = shopUI != null
+                    ? Mathf.Max(0f, delayBetweenAttacks - shopUI.EnemyAttackPostImpactDuration)
+                    : delayBetweenAttacks;
+                if (remainingDelay > 0f) yield return new WaitForSeconds(remainingDelay);
             }
 
             // Útok skončil skôr (nebolo čo zasiahnuť) - zvyšné kosoštvorčeky zmiznú

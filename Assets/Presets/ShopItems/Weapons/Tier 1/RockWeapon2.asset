@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RockWeapon2
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Torch
-  description: A blazing miner's torch that scorches enemies with a concentrated burst of flame.
+  description: Hits 3 cells for 5 total damage. Costs 2 stamina.
   icon: {fileID: 7509860518518112746, guid: 19326481caee90e43be7b310037090e5, type: 3}
   price: 120
   priceIncreasePerPurchase: 0
