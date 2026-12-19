@@ -47,6 +47,7 @@ public class VictoryRewardUI : MonoBehaviour
     private bool rewardClaimed;
     private bool isTargeting;     // Hráč práve umiestňuje odmenu na grid (popup je skrytý)
     private int maxHpCellsLeft;   // Zvyšné Max HP políčka (ak hráč zruší umiestňovanie v polovici)
+    private int rewardPicksLeft;  // Koľko odmien si hráč ešte môže vybrať (Medium room = 2, vždy zo všetkých)
 
     private bool InElementChoices => elementChoicesPanel != null && elementChoicesPanel.activeSelf;
     private bool HandlesEscape => !rewardClaimed && (isTargeting || InElementChoices);
@@ -64,7 +65,8 @@ public class VictoryRewardUI : MonoBehaviour
     }
 
 
-    public void Show(int goldReward)
+    // rewardPicks = koľkokrát si hráč vyberie odmenu (pri každom výbere sú na výber všetky odmeny)
+    public void Show(int goldReward, int rewardPicks = 1)
     {
         gameObject.SetActive(true);
         active = this;
@@ -75,6 +77,7 @@ public class VictoryRewardUI : MonoBehaviour
         rewardClaimed = false;
         isTargeting = false;
         maxHpCellsLeft = maxHpCellsReward;
+        rewardPicksLeft = Mathf.Max(1, rewardPicks);
         if (rewardsGroup != null) rewardsGroup.SetActive(true);
         RewardTargetingController.EnsureInstance();
         ShowRewardChoices();
@@ -213,6 +216,17 @@ public class VictoryRewardUI : MonoBehaviour
     private void FinishReward()
     {
         isTargeting = false;
+        rewardPicksLeft--;
+
+        // Ďalší výber (Medium room) - znova sú na výber všetky odmeny, aj tá istá
+        if (rewardPicksLeft > 0)
+        {
+            maxHpCellsLeft = maxHpCellsReward;
+            SetPopupVisible(true);
+            ShowRewardChoices();
+            return;
+        }
+
         rewardClaimed = true;
         HideAllChoices();
         if (rewardsGroup != null) rewardsGroup.SetActive(false);

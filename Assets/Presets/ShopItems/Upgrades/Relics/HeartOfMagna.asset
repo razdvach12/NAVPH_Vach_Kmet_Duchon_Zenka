@@ -15,8 +15,9 @@ MonoBehaviour:
   itemName: Heart of Magna
   description: Enemy Lava cells no longer burn you at the end of the round.
   icon: {fileID: 1510457835409856077, guid: d65728af887997f498cacfb259dbe98a, type: 3}
-  price: 120
+  price: 220
   priceIncreasePerPurchase: 0
+  excludeFromChest: 1
   itemType: 2
   elementType: 0
   staminaCost: 1
