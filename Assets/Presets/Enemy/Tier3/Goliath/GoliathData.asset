@@ -10,13 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 00cb3b41816447e08b453271704cab18, type: 3}
-  m_Name: WendigoData
+  m_Name: GoliathData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: 
-  enemySprite: {fileID: 0}
-  tier: 1
-  bodyPreset: {fileID: 0}
-  attacks: []
+  enemySprite: {fileID: -4663979624467175985, guid: 17300903c472edf40add5e00e063f6ea, type: 3}
+  tier: 2
+  bodyPreset: {fileID: 11400000, guid: 6c34093667bfc554794e55ee0c3357dd, type: 2}
+  attacks:
+  - pattern: {fileID: 11400000, guid: b598f755f8e912f429404316ee6a4b99, type: 2}
+    targeting: 1
+    hitCount: 1
+  - pattern: {fileID: 11400000, guid: 2ec61bd95e467f241a613dcbdeef513f, type: 2}
+    targeting: 0
+    hitCount: 1
   rotateGridEachRound: 0
   cycleElementsEachRound: 0
-  goldReward: 10
+  goldReward: 100

@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 78eac9a7071643c5a61d7a63e84803f0, type: 3}
-  m_Name: MediumRoom1
+  m_Name: T1_Bat_Zombie
   m_EditorClassIdentifier: Assembly-CSharp::RoomData
-  difficulty: 1
+  difficulty: 0
   slots:
-  - tier: 2
-    fixedEnemy: {fileID: 0}
-    position: {x: 1, y: 1}
   - tier: 1
-    fixedEnemy: {fileID: 0}
-    position: {x: 8, y: 1}
+    fixedEnemy: {fileID: 11400000, guid: 837d4f7496a547bcb50a382f5c20949a, type: 2}
+    position: {x: 2, y: 5}
+  - tier: 1
+    fixedEnemy: {fileID: 11400000, guid: dd42c26b9030e5242addd8c1ca8a183c, type: 2}
+    position: {x: 7, y: 2}

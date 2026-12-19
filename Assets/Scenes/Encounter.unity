@@ -343,7 +343,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 019f6d46d40e49d79fa98c063523afe6, type: 2}
   - {fileID: 11400000, guid: 2fff4f7e4ee35044aa694a79193f0b21, type: 2}
   - {fileID: 11400000, guid: aa1787c54a2de7f40ab47764b09c884e, type: 2}
-  - {fileID: 11400000, guid: c4c4db6d68da4714d80dc043c2ea90cd, type: 2}
+  - {fileID: 11400000, guid: c10b29b2697a34243b64b3348b8c4b93, type: 2}
+  - {fileID: 11400000, guid: c6b8ce9a658fd7b428c73039906447d2, type: 2}
+  - {fileID: 11400000, guid: 1ab4f62b4446a2449a0b988c82ddb0b1, type: 2}
+  - {fileID: 11400000, guid: e96f780c3a062d14081ffc3e71abef49, type: 2}
+  - {fileID: 11400000, guid: d530b6bed0ad980468cfecc5e415a0a0, type: 2}
+  - {fileID: 11400000, guid: 0208dc2a7d059d94db64c8a32bfee214, type: 2}
+  - {fileID: 11400000, guid: 8e93cea71daa1d945a84a1653771633e, type: 2}
+  - {fileID: 11400000, guid: dd3c9b7174d61e944ac36f77997159b6, type: 2}
+  - {fileID: 11400000, guid: d761eb9891fbd42438b21879499bead2, type: 2}
+  - {fileID: 11400000, guid: eae6328ede2b3444597e259ce3dc1ebb, type: 2}
+  - {fileID: 11400000, guid: 0f6db3a10adb30249892a2886d19fff8, type: 2}
+  - {fileID: 11400000, guid: 41f491ab971cd584b806bb236600215e, type: 2}
+  - {fileID: 11400000, guid: e72dab88b24e0d04ba4e4f72d11c128a, type: 2}
+  - {fileID: 11400000, guid: 01f2f6b3ac7a2684799c181d8e1713f6, type: 2}
   enemyPool:
   - {fileID: 11400000, guid: 02f7e9dba4304c5bb23f0a5c506f46c3, type: 2}
   - {fileID: 11400000, guid: 837d4f7496a547bcb50a382f5c20949a, type: 2}
@@ -355,6 +368,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a364b9c0e3d94984a011ff5cd8d62e19, type: 2}
   - {fileID: 11400000, guid: b47096814d638c54696f1c379e37c562, type: 2}
   - {fileID: 11400000, guid: 792079b294c665d428ba66681e4756a8, type: 2}
+  - {fileID: 11400000, guid: 31ce9574aa3e26f429fc319123fdcafa, type: 2}
+  - {fileID: 11400000, guid: dd42c26b9030e5242addd8c1ca8a183c, type: 2}
+  - {fileID: 11400000, guid: 57b4720ab6cfb3a43b4d21aa058e1398, type: 2}
   maxStamina: 5
   currentStamina: 0
   attackPreviewTime: 2

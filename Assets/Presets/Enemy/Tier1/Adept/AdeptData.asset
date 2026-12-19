@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AdeptData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Adept
-  enemySprite: {fileID: 0}
+  enemySprite: {fileID: -6394504576448226858, guid: 1a79077612c009e478ade71e73d7916e, type: 3}
   tier: 1
   bodyPreset: {fileID: 11400000, guid: a7bb64fd525f68f4d84dedf306b035ae, type: 2}
   attacks:

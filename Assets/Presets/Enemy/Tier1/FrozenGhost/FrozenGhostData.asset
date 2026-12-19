@@ -22,7 +22,7 @@ MonoBehaviour:
     hitCount: 1
   - pattern: {fileID: 11400000, guid: 34dfee7a3be744042aae9770f6ff798a, type: 2}
     targeting: 1
-    hitCount: 2
+    hitCount: 1
   rotateGridEachRound: 0
   cycleElementsEachRound: 0
   goldReward: 30

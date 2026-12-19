@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78eac9a7071643c5a61d7a63e84803f0, type: 3}
+  m_Name: T2_EGuardian
+  m_EditorClassIdentifier: Assembly-CSharp::RoomData
+  difficulty: 1
+  slots:
+  - tier: 1
+    fixedEnemy: {fileID: 11400000, guid: 837d4f7496a547bcb50a382f5c20949a, type: 2}
+    position: {x: 5, y: 6}
+  - tier: 1
+    fixedEnemy: {fileID: 11400000, guid: b0a8e9f9ac5244f1a76640b3f69e1930, type: 2}
+    position: {x: 4, y: 2}

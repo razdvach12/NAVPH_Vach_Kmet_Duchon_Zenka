@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FlamingBatData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: Flaming Bat
-  enemySprite: {fileID: 0}
+  enemySprite: {fileID: 1088618728345676916, guid: 82656d871cb58c5469e28a0a6a94da20, type: 3}
   tier: 1
   bodyPreset: {fileID: 11400000, guid: 27dc8617779c52042b6f7ec9f56ad7ca, type: 2}
   attacks:

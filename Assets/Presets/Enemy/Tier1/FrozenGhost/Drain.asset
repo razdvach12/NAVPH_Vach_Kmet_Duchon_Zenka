@@ -19,4 +19,4 @@ MonoBehaviour:
   staminaCost: 1
   cells:
   - element: 1
-    thickness: 2
+    thickness: 3
