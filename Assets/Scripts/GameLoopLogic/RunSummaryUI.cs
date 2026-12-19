@@ -16,6 +16,9 @@ public class RunSummaryUI : MonoBehaviour
     // Nastaví TurnManager pred načítaním FinalScene (true = porazený boss, false = smrť)
     public static bool LastRunWon;
 
+    // Nastaví TurnManager, keď hráč po smrti klikol Continue v DefeatCanvas - správa o smrti sa už neukáže, rovno štatistiky
+    public static bool SkipDeathMessage;
+
     [Tooltip("Úvodná stránka po smrti (FirstInteractionMessage). Prázdne = nájde sa podľa mena")]
     [SerializeField] private GameObject firstPage;
 
@@ -97,9 +100,12 @@ public class RunSummaryUI : MonoBehaviour
         HookButton(FindChild(firstPage != null ? firstPage.transform : null, "ProceedToStatsButton"), ShowStats);
         HookButton(FindChild(statsPage.transform, "BackToMenuButton"), BackToMenu);
 
-        if (LastRunWon || firstPage == null)
+        bool skipDeathMessage = SkipDeathMessage;
+        SkipDeathMessage = false;
+
+        if (LastRunWon || firstPage == null || skipDeathMessage)
         {
-            // Výhra - rovno súhrn
+            // Výhra (alebo smrť, ktorú už oznámil DefeatCanvas) - rovno súhrn
             ShowStats();
         }
         else
@@ -387,17 +393,27 @@ public class RunSummaryUI : MonoBehaviour
     // HP grid sa vygeneruje sám z PlayerStats (GridManager.Start); väčší grid zmenšíme, aby sa zmestil do rámika
     private void FitHealthGrid(PlayerStats stats)
     {
-        if (stats == null || stats.playerHealthPreset == null) return;
-
         Transform hpSection = FindChild(statsPage.transform, "HPSection");
         GridManager grid = (hpSection != null ? hpSection : statsPage.transform).GetComponentInChildren<GridManager>(true);
         if (grid == null) return;
+
+        // Súhrn ukazuje max health, nie aktuálne HP - až keď sa grid vygeneruje (GridManager.Start)
+        StartCoroutine(ShowMaxHpWhenGenerated(grid));
+
+        if (stats == null || stats.playerHealthPreset == null) return;
 
         int maxDim = Mathf.Max(stats.playerHealthPreset.width, stats.playerHealthPreset.height);
         if (maxDim > designedGridSize)
         {
             grid.transform.localScale *= (float)designedGridSize / maxDim;
         }
+    }
+
+    // Grid sa generuje v GridManager.Start (po zapnutí stránky) - počkáme, kým to prebehne, a potom ukážeme max HP
+    private System.Collections.IEnumerator ShowMaxHpWhenGenerated(GridManager grid)
+    {
+        yield return null;
+        if (grid != null) grid.ShowAllAtMaxHp();
     }
 
     // --- POMOCNÉ ---

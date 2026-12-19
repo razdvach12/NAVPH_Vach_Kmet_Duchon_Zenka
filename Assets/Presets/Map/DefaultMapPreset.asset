@@ -13,58 +13,57 @@ MonoBehaviour:
   m_Name: DefaultMapPreset
   m_EditorClassIdentifier: Assembly-CSharp::MapPreset
   mapWidth: 7
-  mapHeight: 12
+  mapHeight: 15
   numberOfPaths: 5
+  finalFloorChoices: 0400000001000000i
   xSpacing: 130
   ySpacing: 140
   jitter: 25
   fixedFloors:
   - floor: 0
     nodeType: 0
-  - floor: 11
-    nodeType: 4
   roomCounts:
   - nodeType: 1
-    min: 3
-    max: 4
-    minFloor: 2
-    maxFloor: 10
-  - nodeType: 2
-    min: 2
-    max: 3
-    minFloor: 4
-    maxFloor: 9
-  - nodeType: 4
-    min: 3
-    max: 5
-    minFloor: 3
-    maxFloor: 11
-  - nodeType: 3
-    min: 5
-    max: 8
-    minFloor: 1
-    maxFloor: 10
-  - nodeType: 6
     min: 4
     max: 6
-    minFloor: 3
-    maxFloor: 10
+    minFloor: 2
+    maxFloor: 12
+  - nodeType: 2
+    min: 6
+    max: 8
+    minFloor: 2
+    maxFloor: 11
+  - nodeType: 4
+    min: 4
+    max: 6
+    minFloor: 4
+    maxFloor: 12
+  - nodeType: 3
+    min: 8
+    max: 12
+    minFloor: 1
+    maxFloor: 12
+  - nodeType: 6
+    min: 6
+    max: 10
+    minFloor: 4
+    maxFloor: 13
   pathCountRules:
   - nodeType: 1
-    minPerPath: 1
-    maxPerPath: 2
-    minFloor: 2
-    maxFloor: 10
+    minPerPath: 2
+    maxPerPath: 3
+    minFloor: 3
+    maxFloor: 12
   cooldownRules:
   - nodeType: 4
     minDistanceBetween: 4
   - nodeType: 1
-    minDistanceBetween: 2
+    minDistanceBetween: 5
   encounterDifficulty:
   - minFloor: 0
-    maxFloor: 6
+    maxFloor: 9
     difficulty: 0
-  - minFloor: 6
+  - minFloor: 10
     maxFloor: 99
     difficulty: 1
   defaultEncounterDifficulty: 0

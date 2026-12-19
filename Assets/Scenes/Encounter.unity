@@ -394,6 +394,7 @@ MonoBehaviour:
       m_Calls: []
   mapSceneBuildIndex: 3
   victoryReward: {fileID: 0}
+  mediumRoomRewardPicks: 2
   defeatToFinalSceneDelay: 2
   staminaContainer: {fileID: 0}
   staminaGridSlotPrefab: {fileID: 7429591877599579584, guid: 6ba58488a4135e64880c8f0d3445e66a, type: 3}
@@ -3795,7 +3796,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Choose one reward
+  m_text: 'Choose a reward
 
 '
   m_isRightToLeft: 0

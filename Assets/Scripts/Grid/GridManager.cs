@@ -833,6 +833,20 @@ public class GridManager : MonoBehaviour
         return healed;
     }
 
+    // Iba zobrazenie (napr. súhrn runu vo FinalScene): všetky políčka ukáže na ich maxime (max health),
+    // nič sa neukladá do PlayerStats
+    public void ShowAllAtMaxHp()
+    {
+        if (slots == null) return;
+        foreach (var slot in slots)
+        {
+            if (slot != null && slot.currentBlock != null)
+            {
+                slot.currentBlock.SetCurrentThickness(slot.currentBlock.maxThickness);
+            }
+        }
+    }
+
     // Doplní všetky odomknuté Max HP políčka v gride hráča na ich vlastné maximum (maxThickness, nie vždy 3)
     public void HealAllToMax()
     {
@@ -1215,8 +1229,8 @@ public class GridManager : MonoBehaviour
     // --- SCHOPNOSTI ŽIVLOVÝCH POLÍČOK (NA KONCI KOLA) ---
     // Lava: 1 poškodenie náhodnému živému políčku súpera, cieľ sa krátko ukáže
     // Rock: so šancou +1 hodnota (max 3)
-    // Nature: každé kolo sa pre každého vlastníka vyberie 1 Nature políčko a rozrastie sa na 1 náhodného suseda
-    //         (prázdne -> nové Nature s 1 HP, Basic -> zmení sa na Nature, Nature -> +1 HP)
+    // Nature: každé kolo sa pre každého vlastníka rozrastie 25 % jeho Nature políčok na 1 náhodného suseda
+    //         (prázdne -> nové Nature s 1 HP, Basic -> zmení sa na Nature s +1 HP; na Nature sa nerozrastá)
     // Zistí, či má tento grid aspoň jedno živé, neneutralizované políčko s pasívkou po ťahu (Lava, Rock, Nature)
     public bool HasEndOfTurnElementEffects()
     {
@@ -1272,7 +1286,8 @@ public class GridManager : MonoBehaviour
             }
         }
 
-        // Nature: každý vlastník (hráč / každý nepriateľ) rozrastie jedno náhodné Nature políčko
+        // Nature: každý vlastník (hráč / každý nepriateľ) vyberie 25 % svojich Nature políčok (zaokrúhlené nahor, aspoň 1).
+        // Ak sa vybrané políčko nemá kam rozrásť, v tomto kole nerastie.
         var natureByOwner = new Dictionary<int, List<GridSlot>>();
         foreach (GridSlot slot in aliveSlots)
         {
@@ -1286,13 +1301,24 @@ public class GridManager : MonoBehaviour
             }
             list.Add(slot);
         }
+        bool natureGrew = false;
         foreach (var natureSlots in natureByOwner.Values)
         {
-            if (SpreadNature(natureSlots[Random.Range(0, natureSlots.Count)]))
+            int toSpread = Mathf.CeilToInt(natureSlots.Count * NatureSpreadFraction);
+
+            // Náhodne vyberieme toSpread rôznych políčok; ak sa niektoré nemá kam rozrásť, v tomto kole nerastie (iné sa neskúša)
+            for (int i = natureSlots.Count - 1; i > 0; i--)
             {
-                SlotValue.PlayElementSound("NatureGrow");
+                int j = Random.Range(0, i + 1);
+                (natureSlots[i], natureSlots[j]) = (natureSlots[j], natureSlots[i]);
+            }
+
+            for (int i = 0; i < toSpread && i < natureSlots.Count; i++)
+            {
+                if (SpreadNature(natureSlots[i])) natureGrew = true;
             }
         }
+        if (natureGrew) SlotValue.PlayElementSound("NatureGrow");
 
         if (isPlayerGrid)
         {
@@ -1346,6 +1372,11 @@ public class GridManager : MonoBehaviour
         }
     }
 
+    // Koľko Nature políčok každého vlastníka sa za kolo rozrastie (0.25 = 25 %, zaokrúhlené nahor)
+    private const float NatureSpreadFraction = 0.25f;
+
+    // Rozrastie sa na jedného náhodného suseda: prázdne -> nové Nature s 1 HP, živé Basic -> Nature s +1 HP (max 3).
+    // Na iné Nature políčka sa nerozrastá. Nepriatelia môžu rásť aj do Basic políčok iného nepriateľa.
     // Vráti true, ak sa Nature naozaj rozrástlo
     private bool SpreadNature(GridSlot natureSlot)
     {
@@ -1361,13 +1392,14 @@ public class GridManager : MonoBehaviour
 
             GridSlot neighbour = slots[nx, ny];
 
-            // Prázdne políčko (alebo zničené dočasné políčko mimo Max HP) alebo živé Basic / Nature políčko toho istého vlastníka (nie iného nepriateľa)
+            // Prázdne políčko (alebo zničené dočasné políčko mimo Max HP) alebo živé Basic políčko
+            // (hráčovo vlastné; pri nepriateľoch hociktorého nepriateľa)
             bool isEmpty = neighbour.currentBlock == null || (!neighbour.isMaxHp && !neighbour.HasAliveBlock);
-            bool isOwnBasicOrNature = neighbour.HasAliveBlock
-                && (neighbour.currentBlock.element == BlockElement.Basic || neighbour.currentBlock.element == BlockElement.Nature)
-                && neighbour.currentBlock.ownerEnemyIndex == nature.ownerEnemyIndex;
+            bool isBasic = neighbour.HasAliveBlock
+                && neighbour.currentBlock.element == BlockElement.Basic
+                && (neighbour.currentBlock.ownerEnemyIndex >= 0) == (nature.ownerEnemyIndex >= 0);
 
-            if (isEmpty || isOwnBasicOrNature) candidates.Add(neighbour);
+            if (isEmpty || isBasic) candidates.Add(neighbour);
         }
 
         // Žiadny vhodný sused - v tomto kole sa nič nestane
@@ -1384,15 +1416,11 @@ public class GridManager : MonoBehaviour
             }
             SpawnSlotValueOnSlot(target, new CellSetup { element = BlockElement.Nature, thickness = 1 }, nature.ownerEnemyIndex, isMaxHp: false);
         }
-        else if (target.currentBlock.element == BlockElement.Nature)
-        {
-            int beforeGrow = target.currentBlock.thickness;
-            target.currentBlock.Grow(1);
-            return target.currentBlock.thickness > beforeGrow; // Nature už s max hodnotou (3) nerastie
-        }
         else
         {
-            ReplaceBlockElement(target, BlockElement.Nature);
+            // Basic sa zmení na Nature a dostane +1 HP (max 3); políčko ostáva svojmu pôvodnému vlastníkovi
+            SlotValue converted = ReplaceBlockElement(target, BlockElement.Nature);
+            if (converted != null) converted.Grow(1);
         }
         return true;
     }
