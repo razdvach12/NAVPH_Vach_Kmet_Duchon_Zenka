@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LavaWeapon2
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Shield
-  description: A heavy volcanic buckler swung in a wide bash to crush foes ahead.
+  description: Hits 6 cells for 6 total damage. Costs 2 stamina.
   icon: {fileID: -6717884257390833292, guid: d52fab7d2664d0d4887bb31b9f866f53, type: 3}
   price: 0
   priceIncreasePerPurchase: 0

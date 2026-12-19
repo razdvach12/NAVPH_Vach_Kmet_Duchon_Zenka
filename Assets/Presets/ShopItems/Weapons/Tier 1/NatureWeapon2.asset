@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NatureWeapon2
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Blowgun
-  description: A carved woodland tube that fires a swift volley across a long line.
+  description: Hits 6 cells for 6 total damage. Costs 2 stamina.
   icon: {fileID: 3510498106446712719, guid: 2ba217226132c5b42b6d09af62a09bb2, type: 3}
   price: 0
   priceIncreasePerPurchase: 0

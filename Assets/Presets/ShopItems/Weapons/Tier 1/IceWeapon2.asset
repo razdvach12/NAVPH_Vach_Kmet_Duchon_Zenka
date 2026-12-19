@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IceWeapon2
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Icicle
-  description: A razor-sharp shard of frost that pierces cleanly along a narrow path.
+  description: Hits 5 cells for 6 total damage. Costs 2 stamina.
   icon: {fileID: 7934883637961306568, guid: 389f97eed7a4bdb46b570eead7e08c2e, type: 3}
   price: 0
   priceIncreasePerPurchase: 0
