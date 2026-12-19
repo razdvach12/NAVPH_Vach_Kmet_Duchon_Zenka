@@ -15,11 +15,12 @@ MonoBehaviour:
   itemName: Restorative flower
   description: Heals a large amount of health in circular shape.
   icon: {fileID: -1583747767221624543, guid: 0c23736a98a068143a4842e08f64b8e9, type: 3}
-  price: 50
+  price: 100
   priceIncreasePerPurchase: 0
+  excludeFromChest: 1
   itemType: 1
   elementType: 0
-  staminaCost: 1
+  staminaCost: 2
   effectValue: 0
   upgradeEffect: 0
   relicEffect: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   itemName: Fast Feather
   description: +2 max stamina in every fight.
   icon: {fileID: 7050445022762500012, guid: d244a7b71326a6d4fbfedf2a86d33df1, type: 3}
-  price: 100
+  price: 180
   priceIncreasePerPurchase: 0
   itemType: 2
   elementType: 0

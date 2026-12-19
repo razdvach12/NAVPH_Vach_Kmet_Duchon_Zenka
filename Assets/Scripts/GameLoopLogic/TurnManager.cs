@@ -55,6 +55,10 @@ public class TurnManager : MonoBehaviour
     [Tooltip("Popup s výberom odmeny po výhre - ak nie je priradený, nájde sa automaticky")]
     [SerializeField] private VictoryRewardUI victoryReward;
 
+    [Tooltip("Koľkokrát si hráč vyberie odmenu po výhre v Medium roomke (pri každom výbere sú na výber všetky odmeny)")]
+    [Min(1)]
+    [SerializeField] private int mediumRoomRewardPicks = 2;
+
     [Tooltip("Po smrti sa hráč po tomto čase (sekundy) presunie do FinalScene so súhrnom runu")]
     [SerializeField] private float defeatToFinalSceneDelay = 2f;
 
@@ -818,7 +822,8 @@ public class TurnManager : MonoBehaviour
         if (victoryReward == null) victoryReward = FindAnyObjectByType<VictoryRewardUI>(FindObjectsInactive.Include); // Nájde ho aj vo vypnutom Canvase
         if (victoryReward != null)
         {
-            victoryReward.Show(pendingGoldReward);
+            int rewardPicks = difficulty == RoomDifficulty.Medium ? mediumRoomRewardPicks : 1;
+            victoryReward.Show(pendingGoldReward, rewardPicks);
         }
         else
         {
