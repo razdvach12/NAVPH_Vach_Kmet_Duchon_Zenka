@@ -1,22 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Styles a static weapon icon in the tutorial rules screen to match an actively selected combat weapon:
-/// applies a per-instance outline material, enlarges the icon, and animates a pulsing radial glow behind it.
-/// </summary>
+// Styles a static weapon icon in the tutorial rules screen to match an actively selected combat weapon:
+// applies a per-instance outline material, enlarges the icon, and animates a pulsing radial glow behind it.
 [RequireComponent(typeof(Image))]
 public class TutorialWeaponGlow : MonoBehaviour
 {
-    [Tooltip("Materiál s obrysom (WeaponOutlineMat) - rovnaký ako pri vybranej zbrani v boji. Prázdne = bez obrysu.")]
+    [Tooltip("Outline material (WeaponOutlineMat) - same as for the selected weapon in combat. Empty = no outline.")]
     [SerializeField] private Material outlineMaterial;
-    [Tooltip("O koľko je ikonka zväčšená (1 = bez zmeny)")]
+    [Tooltip("How much the icon is enlarged (1 = no change).")]
     [SerializeField] private float selectedIconScale = 1.15f;
-    [Tooltip("Farba žiary (alfa = sila žiary)")]
+    [Tooltip("Glow color (alpha = glow strength).")]
     [SerializeField] private Color glowColor = new Color(1f, 0.45f, 0.2f, 0.75f);
-    [Tooltip("Veľkosť žiary oproti ikonke (1.6 = o 60 % väčšia)")]
+    [Tooltip("Size of the glow relative to the icon (1.6 = 60 % bigger).")]
     [SerializeField] private float glowSize = 1.6f;
-    [Tooltip("Rýchlosť jemného pulzovania žiary")]
+    [Tooltip("Speed of the gentle glow pulse.")]
     [SerializeField] private float glowPulseSpeed = 2f;
 
     private Image icon;

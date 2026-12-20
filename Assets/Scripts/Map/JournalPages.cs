@@ -4,41 +4,39 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Manages multi-page navigation inside the map Journal UI, binding previous/next arrows and side tabs,
-/// toggling per-page object groups, and offsetting/tinting bookmark tabs to highlight the active page.
-/// </summary>
+// Manages multi-page navigation inside the map Journal UI, binding previous/next arrows and side tabs,
+// toggling per-page object groups, and offsetting/tinting bookmark tabs to highlight the active page.
 public class JournalPages : MonoBehaviour
 {
 	[Serializable]
 	public class JournalPage
 	{
 		public string pageName;
-		[Tooltip("Objekty, ktoré majú byť na tejto strane viditeľné (môžu ostať priamo vnútri PlayerSection prefubu)")]
+		[Tooltip("Objects that should be visible on this page (they can stay directly inside the PlayerSection prefab).")]
 		public GameObject[] objects;
 	}
 
-	[Header("Stránky (v poradí 1, 2, 3)")]
+	[Header("Pages (in order 1, 2, 3)")]
 	public JournalPage[] pages;
 
-	[Header("Šípky (listovanie)")]
+	[Header("Arrows (page turning)")]
 	public GameObject prevButtonObject;
 	public GameObject nextButtonObject;
 
-	[Header("Záložky (v rovnakom poradí ako stránky)")]
-	[Tooltip("Pretiahni priamo objekty PurpleSectionButton, RedSectionButton, BlueSectionButton")]
+	[Header("Tabs (in the same order as the pages)")]
+	[Tooltip("Drag in the PurpleSectionButton, RedSectionButton and BlueSectionButton objects directly.")]
 	public GameObject[] tabButtonObjects;
 
-	[Header("Stats texty")]
-	[Tooltip("Pretiahni TMP text (napr. StaminaText z Page1_UI)")]
+	[Header("Stats texts")]
+	[Tooltip("Drag in a TMP text (e.g. StaminaText from Page1_UI).")]
 	public TMP_Text staminaText;
 
-	[Header("Správanie")]
-	[Tooltip("Ak zapnuté, šípka z poslednej strany skočí na prvú (a naopak)")]
+	[Header("Behavior")]
+	[Tooltip("If on, the arrow on the last page jumps to the first one (and the other way around).")]
 	public bool wrapAround = false;
 
-	[Header("Zvýraznenie aktívnej záložky")]
-	[Tooltip("O koľko pixelov sa aktívna bočná záložka povysunie (napr. X = -12 pre posun doľava, 0 = bez posunu)")]
+	[Header("Active tab highlight")]
+	[Tooltip("How many pixels the active side tab sticks out (e.g. X = -12 to move it left, 0 = no offset).")]
 	public Vector2 activeTabOffset = new Vector2(-12f, 0f);
 	public bool tintInactiveTabs = true;
 	public Color inactiveTabColor = new Color(0.75f, 0.72f, 0.65f, 1f);
@@ -119,9 +117,7 @@ public class JournalPages : MonoBehaviour
 		staminaText.text = $"{PlayerStats.Instance.maxStamina}x";
 	}
 
-	/// <summary>
-	/// Advances to the next journal page (wrapping to the first page if <see cref="wrapAround"/> is enabled).
-	/// </summary>
+	// Advances to the next journal page (wrapping to the first page if wrapAround is enabled).
 	public void NextPage()
 	{
 		if (pages == null || pages.Length == 0) return;
@@ -133,9 +129,7 @@ public class JournalPages : MonoBehaviour
 		ShowPage(next);
 	}
 
-	/// <summary>
-	/// Returns to the previous journal page (wrapping to the last page if <see cref="wrapAround"/> is enabled).
-	/// </summary>
+	// Returns to the previous journal page (wrapping to the last page if wrapAround is enabled).
 	public void PreviousPage()
 	{
 		if (pages == null || pages.Length == 0) return;
@@ -147,9 +141,7 @@ public class JournalPages : MonoBehaviour
 		ShowPage(prev);
 	}
 
-	/// <summary>
-	/// Activates the objects belonging to page <paramref name="index"/>, hides all other page groups, and refreshes tab/arrow visuals.
-	/// </summary>
+	// Activates the objects belonging to page index, hides all other page groups, and refreshes tab/arrow visuals.
 	public void ShowPage(int index)
 	{
 		if (pages == null || pages.Length == 0) return;

@@ -2,10 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
-/// <summary>
-/// Manages shop inventory generation across Weapons, Consumables, Relics, and Upgrades tabs,
-/// handling section switching, single-section rerolls, sold-out indicators, and player weapon selling.
-/// </summary>
+// Manages shop inventory generation across Weapons, Consumables, Relics, and Upgrades tabs,
+// handling section switching, single-section rerolls, sold-out indicators, and player weapon selling.
 public class ShopManager : MonoBehaviour 
 {
     public static ShopManager Instance;
@@ -18,46 +16,46 @@ public class ShopManager : MonoBehaviour
         Upgrades
     }
 
-    [Header("Databáza všetkých predmetov")]
+    [Header("Database of all items")]
     public List<ItemData> allWeaponItems;
     public List<ItemData> allConsumableItems;
     public List<ItemData> allRelicItems; 
     public List<ItemData> allUpgradeItems; 
 
-    [Header("UI Sloty v obchode")]
+    [Header("UI slots in the shop")]
     public List<ShopSlotUI> weaponSlots;
     public List<ShopSlotUI> consumableSlots;
     public List<ShopSlotUI> relicSlots; 
     public List<ShopSlotUI> upgradeSlots; 
 
-    [Header("Objekty sekcií (prázdne = rodič slotov danej sekcie)")]
+    [Header("Section objects (empty = parent of the section's slots)")]
     public GameObject weaponSectionObject;
     public GameObject consumableSectionObject;
     public GameObject relicSectionObject;
     public GameObject upgradeSectionObject;
 
-    [Header("Texty pri vypredaní (UI)")]
+    [Header("Sold-out texts (UI)")]
     public GameObject emptyWeaponsText;
     public GameObject emptyConsumablesText;
     public GameObject emptyRelicsText;
     public GameObject emptyUpgradesText;
 
     // --- SECTION TAB BUTTONS ---
-    [Header("Tlačidlá sekcií v menu obchodu (prázdne = nájdu sa podľa mena)")]
+    [Header("Section buttons in the shop menu (empty = found by name)")]
     public Button weaponTabButton;
     public Button consumableTabButton;
     public Button relicTabButton;
     public Button upgradeTabButton;
 
-    [Header("Predaj zbraní (krížik pri zbrani hráča)")]
-    [Tooltip("Koľko z ceny zbrane dostane hráč späť pri predaji (0.7 = 70 %)")]
+    [Header("Selling weapons (the X next to the player's weapon)")]
+    [Tooltip("How much of the weapon price the player gets back when selling (0.7 = 70 %).")]
     [Range(0f, 1f)] public float weaponSellRefundPercent = 0.7f;
 
-    [Header("Reroll (znovu vygeneruje iba práve otvorenú sekciu)")]
+    [Header("Reroll (regenerates only the currently open section)")]
     public Button rerollButton;
-    [Tooltip("Cena za reroll v goldoch (0 = zadarmo)")]
+    [Tooltip("Reroll price in gold (0 = free).")]
     public int rerollCost = 0;
-    [Tooltip("Maximálny počet rerollov za jednu návštevu obchodu")]
+    [Tooltip("Maximum number of rerolls per shop visit.")]
     [Min(0)] public int maxRerolls = 1;
 
     private int rerollsUsed = 0;
@@ -148,9 +146,7 @@ public class ShopManager : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// Switches the visible shop tab to <paramref name="section"/>, cancelling any active upgrade targeting.
-    /// </summary>
+    // Switches the visible shop tab to section, cancelling any active upgrade targeting.
     public void SelectSection(ShopSection section)
     {
         if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
@@ -199,9 +195,7 @@ public class ShopManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Populates all four shop sections with randomized offerings (filtering out weapons and relics already owned by the player).
-    /// </summary>
+    // Populates all four shop sections with randomized offerings (filtering out weapons and relics already owned by the player).
     public void GenerateShopStock() 
     {
         // Exclude weapons already owned by the player from shop stock.
@@ -228,14 +222,12 @@ public class ShopManager : MonoBehaviour
 
     // --- REROLL: regenerates only the currently open section while leaving other tabs untouched ---
 
-    /// <summary>
-    /// Rerolls the items in the currently open shop section if rerolls remain and the player can afford <see cref="rerollCost"/>.
-    /// </summary>
+    // Rerolls the items in the currently open shop section if rerolls remain and the player can afford rerollCost.
     public void RerollCurrentSection()
     {
         if (rerollsUsed >= maxRerolls)
         {
-            Debug.Log("Reroll už bol v tomto obchode použitý!");
+            Debug.Log("Reroll has already been used in this shop!");
             UpdateRerollButtonState();
             return;
         }
@@ -250,7 +242,7 @@ public class ShopManager : MonoBehaviour
             PlayerStats stats = PlayerStats.EnsureInstance();
             if (!stats.TrySpendMoney(rerollCost))
             {
-                Debug.Log("Nemáš dosť goldov na reroll!");
+                Debug.Log("You don't have enough gold for a reroll!");
                 ApplySectionVisibility();
                 CheckIfSectionsAreEmpty();
                 return;
@@ -390,9 +382,7 @@ public class ShopManager : MonoBehaviour
 
     // --- SELLING PLAYER WEAPONS ---
 
-    /// <summary>
-    /// Finds the catalog shop <see cref="ItemData"/> corresponding to <paramref name="weapon"/> (matching upgraded runtime copies via icon).
-    /// </summary>
+    // Finds the catalog shop ItemData corresponding to weapon (matching upgraded runtime copies via icon).
     public ItemData FindWeaponItem(GridPreset weapon)
     {
         if (weapon == null || allWeaponItems == null) return null;
@@ -405,9 +395,7 @@ public class ShopManager : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// Calculates the gold refund when selling <paramref name="weapon"/> (defaults to 70% of base shop price; 0 if not in catalog).
-    /// </summary>
+    // Calculates the gold refund when selling weapon (defaults to 70% of base shop price; 0 if not in catalog).
     public int GetWeaponSellPrice(GridPreset weapon)
     {
         ItemData item = FindWeaponItem(weapon);
@@ -415,9 +403,7 @@ public class ShopManager : MonoBehaviour
         return Mathf.RoundToInt(item.price * weaponSellRefundPercent);
     }
 
-    /// <summary>
-    /// Sells the player's weapon at <paramref name="index"/> and refunds gold, keeping at least one weapon equipped.
-    /// </summary>
+    // Sells the player's weapon at index and refunds gold, keeping at least one weapon equipped.
     public void SellPlayerWeapon(int index)
     {
         PlayerStats stats = PlayerStats.Instance;
@@ -425,14 +411,14 @@ public class ShopManager : MonoBehaviour
         // Prevent selling the player's last remaining weapon.
         if (stats.unlockedWeapons.Count <= 1)
         {
-            Debug.Log("Poslednú zbraň nemôžeš predať.");
+            Debug.Log("You can't sell your last weapon.");
             return;
         }
 
         GridPreset weapon = stats.unlockedWeapons[index];
         int refund = GetWeaponSellPrice(weapon);
         stats.SellWeapon(index, refund);
-        Debug.Log($"Predaná zbraň {(weapon != null ? weapon.name : "?")} za {refund} goldov.");
+        Debug.Log($"Sold weapon {(weapon != null ? weapon.name : "?")} for {refund} gold.");
     }
 
     // --- SOLD-OUT DETECTION & TAB INTERACTABILITY ---

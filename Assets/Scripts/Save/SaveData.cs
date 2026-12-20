@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Root JSON-serializable payload representing a saved run on disk.
-/// Project assets are referenced by persistent GUIDs resolved via <see cref="SaveDatabase"/>.
-/// </summary>
+// Root JSON-serializable payload representing a saved run on disk.
+// Project assets are referenced by persistent GUIDs resolved via SaveDatabase.
 [Serializable]
 public class RunSaveData
 {
@@ -14,7 +12,7 @@ public class RunSaveData
     public int version = CurrentVersion;
     public string savedAt;
 
-    [Header("Hráč")]
+    [Header("Player")]
     public string characterId;
     public int money;
     public int maxStamina;
@@ -29,7 +27,7 @@ public class RunSaveData
     public List<string> relicIds = new List<string>();
     public List<ConsumableSave> consumables = new List<ConsumableSave>();
 
-    [Header("Štatistiky runu")]
+    [Header("Run statistics")]
     public int encountersVisited;
     public int shopsVisited;
     public int meadowsUsed;
@@ -38,7 +36,7 @@ public class RunSaveData
     public List<string> uniquePotionIds = new List<string>();
     public List<string> uniqueRelicIds = new List<string>();
 
-    [Header("Mapa")]
+    [Header("Map")]
     public string mapPresetId;
     public List<NodeSave> nodes = new List<NodeSave>();
     public int bossIndex = -1;
@@ -46,10 +44,8 @@ public class RunSaveData
     public bool introPlayed;
 }
 
-/// <summary>
-/// Serialized representation of a <see cref="GridPreset"/> (weapon or player health grid),
-/// storing full cell data so runtime upgrades, added cells, and element changes are preserved.
-/// </summary>
+// Serialized representation of a GridPreset (weapon or player health grid),
+// storing full cell data so runtime upgrades, added cells, and element changes are preserved.
 [Serializable]
 public class GridSave
 {
@@ -62,9 +58,7 @@ public class GridSave
     public CellSetup[] cells;
 }
 
-/// <summary>
-/// Serialized consumable entry preserving optional shop-locked footprint shapes.
-/// </summary>
+// Serialized consumable entry preserving optional shop-locked footprint shapes.
 [Serializable]
 public class ConsumableSave
 {
@@ -73,9 +67,7 @@ public class ConsumableSave
     public List<string> shapeIds = new List<string>();
 }
 
-/// <summary>
-/// Serialized overworld map node and its outgoing edge indices within <see cref="RunSaveData.nodes"/>.
-/// </summary>
+// Serialized overworld map node and its outgoing edge indices within RunSaveData.nodes.
 [Serializable]
 public class NodeSave
 {

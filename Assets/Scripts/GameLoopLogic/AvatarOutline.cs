@@ -2,10 +2,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Highlights a UI Image avatar with a shader-based outline when selected.
-/// Only one avatar can display an active outline at a time.
-/// </summary>
+// Highlights a UI Image avatar with a shader-based outline when selected.
+// Only one avatar can display an active outline at a time.
 [RequireComponent(typeof(Image))]
 public class AvatarOutline : MonoBehaviour, IPointerClickHandler
 {
@@ -51,10 +49,8 @@ public class AvatarOutline : MonoBehaviour, IPointerClickHandler
 		Select();
 	}
 
-	/// <summary>
-	/// Selects this avatar, enabling its outline and hiding the previously selected avatar's outline.
-	/// Can also be invoked from code or a UI Button's OnClick event.
-	/// </summary>
+	// Selects this avatar, enabling its outline and hiding the previously selected avatar's outline.
+	// Can also be invoked from code or a UI Button's OnClick event.
 	public void Select()
 	{
 		if (selected != null && selected != this)
@@ -66,9 +62,7 @@ public class AvatarOutline : MonoBehaviour, IPointerClickHandler
 		ApplyOutline(true);
 	}
 
-	/// <summary>
-	/// Updates the outline color at runtime and refreshes it immediately if currently selected.
-	/// </summary>
+	// Updates the outline color at runtime and refreshes it immediately if currently selected.
 	public void SetOutlineColor(Color color)
 	{
 		outlineColor = color;

@@ -3,12 +3,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Enforces a consistent 16:9 (1920x1080) presentation across arbitrary display aspect ratios:
-/// applies letterboxing/pillarboxing to all game cameras, converts root <c>ScreenSpaceOverlay</c> canvases
-/// (except <see cref="LoadingScene"/>) to <c>ScreenSpaceCamera</c> so UI stays inside the 16:9 frame,
-/// and standardizes <see cref="CanvasScaler"/> settings. Self-bootstraps before the first scene loads.
-/// </summary>
+// Enforces a consistent 16:9 (1920x1080) presentation across arbitrary display aspect ratios:
+// applies letterboxing/pillarboxing to all game cameras, converts root ScreenSpaceOverlay canvases
+// (except LoadingScene) to ScreenSpaceCamera so UI stays inside the 16:9 frame,
+// and standardizes CanvasScaler settings. Self-bootstraps before the first scene loads.
 [DefaultExecutionOrder(-500)]
 public class ResolutionManager : MonoBehaviour
 {
@@ -70,9 +68,7 @@ public class ResolutionManager : MonoBehaviour
         if (resized || Time.unscaledTime >= nextScan) ApplyNow();
     }
 
-    /// <summary>
-    /// Immediately recalculates the 16:9 viewport and applies it to all active cameras and root canvases.
-    /// </summary>
+    // Immediately recalculates the 16:9 viewport and applies it to all active cameras and root canvases.
     public void ApplyNow()
     {
         nextScan = Time.unscaledTime + RescanInterval;
@@ -93,12 +89,12 @@ public class ResolutionManager : MonoBehaviour
 
         if (screenAspect > TargetAspect)
         {
-            // Ultrawide display (e.g., 21:9) — pillarbox bars on the left and right.
+            // Ultrawide display (e.g., 21:9) - pillarbox bars on the left and right.
             float w = TargetAspect / screenAspect;
             return new Rect((1f - w) * 0.5f, 0f, w, 1f);
         }
 
-        // Taller display (e.g., 16:10, 4:3) — letterbox bars on the top and bottom.
+        // Taller display (e.g., 16:10, 4:3) - letterbox bars on the top and bottom.
         float h = screenAspect / TargetAspect;
         return new Rect(0f, (1f - h) * 0.5f, 1f, h);
     }

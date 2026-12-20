@@ -3,10 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
  
-/// <summary>
-/// Persistent audio singleton managing crossfaded background music, one-shot and throttled sound effects,
-/// <see cref="PlayerPrefs"/> volume persistence, and automatic binding to main-menu volume sliders.
-/// </summary>
+// Persistent audio singleton managing crossfaded background music, one-shot and throttled sound effects,
+// PlayerPrefs volume persistence, and automatic binding to main-menu volume sliders.
 public class MusicManager : MonoBehaviour
 {
     public static MusicManager Instance;
@@ -21,7 +19,7 @@ public class MusicManager : MonoBehaviour
     [SerializeField]
     private AudioSource soundSource;
 
-    [Header("UI Slidery pre hlasitosť (voliteľné - nájdu sa aj automaticky)")]
+    [Header("UI volume sliders (optional - they are also found automatically)")]
     [SerializeField]
     private Slider musicSlider;
     [SerializeField]
@@ -155,9 +153,7 @@ public class MusicManager : MonoBehaviour
         }
     }
  
-    /// <summary>
-    /// Plays a one-shot sound effect by name from <see cref="MusicLibrary"/> without interrupting music or other clips.
-    /// </summary>
+    // Plays a one-shot sound effect by name from MusicLibrary without interrupting music or other clips.
     public void PlaySound(string soundName)
     {
         if (musicLibrary == null || soundSource == null) return;
@@ -172,10 +168,8 @@ public class MusicManager : MonoBehaviour
     private readonly System.Collections.Generic.Dictionary<string, float> lastSoundTime =
         new System.Collections.Generic.Dictionary<string, float>();
 
-    /// <summary>
-    /// Plays <paramref name="soundName"/> only if it has not already played within the last <paramref name="minInterval"/> seconds,
-    /// preventing volume spikes when multi-cell attacks break several blocks simultaneously.
-    /// </summary>
+    // Plays soundName only if it has not already played within the last minInterval seconds,
+    // preventing volume spikes when multi-cell attacks break several blocks simultaneously.
     public void PlaySoundThrottled(string soundName, float minInterval = 0.08f)
     {
         float now = Time.unscaledTime;
@@ -185,17 +179,13 @@ public class MusicManager : MonoBehaviour
         PlaySound(soundName);
     }
 
-    /// <summary>
-    /// Plays one of the three impact sound effects (<c>Hit1</c>, <c>Hit2</c>, or <c>Hit3</c>) at random.
-    /// </summary>
+    // Plays one of the three impact sound effects (Hit1, Hit2, or Hit3) at random.
     public void PlayHitSound()
     {
         PlaySound("Hit" + Random.Range(1, 4));
     }
 
-    /// <summary>
-    /// Crossfades background music to <paramref name="trackName"/>, continuing seamlessly if the same clip is already playing.
-    /// </summary>
+    // Crossfades background music to trackName, continuing seamlessly if the same clip is already playing.
     public void PlayMusic(string trackName, float fadeDuration = 0.5f)
     {
         if (musicLibrary == null || musicSource == null) return;
@@ -214,9 +204,7 @@ public class MusicManager : MonoBehaviour
         crossfadeCoroutine = StartCoroutine(AnimateMusicCrossfade(nextTrack, fadeDuration));
     }
 
-    /// <summary>
-    /// Fades out and stops the active background music track (e.g., on player defeat).
-    /// </summary>
+    // Fades out and stops the active background music track (e.g., on player defeat).
     public void StopMusic(float fadeDuration = 0.5f)
     {
         if (musicSource == null) return;

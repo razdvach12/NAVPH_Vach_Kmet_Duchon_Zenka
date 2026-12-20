@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// World-space clickable button that ends the player's combat turn when clicked.
-/// </summary>
+// World-space clickable button that ends the player's combat turn when clicked.
 public class EndTurnButton : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;

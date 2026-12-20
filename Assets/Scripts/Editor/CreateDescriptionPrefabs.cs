@@ -4,11 +4,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-/// <summary>
-/// Editor utility that converts "*Description" child objects under "Description"
-/// in the currently open scene (e.g. ChoosingCharacterScene) into reusable prefabs
-/// and reconnects the scene objects to those prefabs.
-/// </summary>
+// Editor utility that converts "*Description" child objects under "Description"
+// in the currently open scene (e.g. ChoosingCharacterScene) into reusable prefabs
+// and reconnects the scene objects to those prefabs.
 public static class CreateDescriptionPrefabs
 {
     private const string Folder = "Assets/Prefabs/CharacterDescriptions";
@@ -19,7 +17,7 @@ public static class CreateDescriptionPrefabs
         GameObject root = GameObject.Find("Description");
         if (root == null)
         {
-            EditorUtility.DisplayDialog("Description prefaby", "V otvorenej scéne sa nenašiel objekt 'Description'.", "OK");
+            EditorUtility.DisplayDialog("Description prefabs", "No 'Description' object was found in the open scene.", "OK");
             return;
         }
 
@@ -39,14 +37,14 @@ public static class CreateDescriptionPrefabs
 			// Skip objects that are already the root of an existing prefab instance to avoid overwriting or nesting.
             if (PrefabUtility.IsPartOfPrefabInstance(go) && PrefabUtility.GetOutermostPrefabInstanceRoot(go) == go)
             {
-                report += $"• {go.name} – už je prefab, preskočené\n";
+                report += $"• {go.name} – already a prefab, skipped\n";
                 continue;
             }
 
             string path = $"{Folder}/{go.name}.prefab";
             if (File.Exists(path))
             {
-                report += $"• {go.name} – {path} už existuje, preskočené\n";
+                report += $"• {go.name} – {path} already exists, skipped\n";
                 continue;
             }
 
@@ -58,7 +56,7 @@ public static class CreateDescriptionPrefabs
             }
             else
             {
-                report += $"• {go.name} – CHYBA pri ukladaní\n";
+                report += $"• {go.name} – ERROR while saving\n";
             }
         }
 
@@ -66,8 +64,8 @@ public static class CreateDescriptionPrefabs
         EditorSceneManager.MarkSceneDirty(root.scene);
         AssetDatabase.SaveAssets();
 
-        EditorUtility.DisplayDialog("Description prefaby",
-            $"Vytvorených prefabov: {created}\n\n{report}\nNezabudni uložiť scénu (Ctrl+S).", "OK");
+        EditorUtility.DisplayDialog("Description prefabs",
+            $"Prefabs created: {created}\n\n{report}\nDon't forget to save the scene (Ctrl+S).", "OK");
     }
 }
 #endif

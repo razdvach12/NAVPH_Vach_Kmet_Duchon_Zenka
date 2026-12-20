@@ -2,36 +2,34 @@
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Displays a weapon's cell footprint grid fitted inside its circular Journal weapon slot while hovered,
-/// temporarily fading out the weapon's 2D icon.
-/// </summary>
+// Displays a weapon's cell footprint grid fitted inside its circular Journal weapon slot while hovered,
+// temporarily fading out the weapon's 2D icon.
 public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-	[Header("Náhľadový grid (inštancia WeaponGrid v MapScene)")]
+	[Header("Preview grid (WeaponGrid instance in MapScene)")]
 	public GridManager weaponTooltipGrid;
 
-	[Header("Nastavenie veľkosti v krúžku")]
+	[Header("Size settings inside the circle")]
 	public float maxPreviewScale = 0.45f;
 	[Range(0.4f, 0.9f)]
 	public float circleFillRatio = 0.62f;
 	[Range(0f, 1f)]
 	public float hoveredIconAlpha = 0f;
 
-	[Header("Cena v stamine (stĺpec vpravo od krúžku)")]
-	[Tooltip("Ikonka staminy (STAMINA_0 z Assets/UI/Grid/STAMINA.png)")]
+	[Header("Stamina cost (column to the right of the circle)")]
+	[Tooltip("Stamina icon (STAMINA_0 from Assets/UI/Grid/STAMINA.png).")]
 	public Sprite staminaSprite;
-	[Tooltip("Políčko pod ikonkou (grid_1 - rovnaké ako vo výbere postavy). Prázdne = iba ikonka")]
+	[Tooltip("Slot under the icon (grid_1 - same as in character selection). Empty = icon only.")]
 	public Sprite staminaSlotSprite;
-	[Tooltip("Najviac koľko ikoniek sa ukáže (v hre je maximálna cena 4)")]
+	[Tooltip("Maximum number of icons shown (the maximum cost in the game is 4).")]
 	public int maxStaminaIcons = 4;
-	[Tooltip("Veľkosť jednej ikonky voči výške krúžku")]
+	[Tooltip("Size of one icon relative to the circle height.")]
 	[Range(0.1f, 0.4f)]
 	public float staminaIconSizeRatio = 0.24f;
-	[Tooltip("Medzera medzi krúžkom a stĺpcom (voči výške krúžku)")]
+	[Tooltip("Gap between the circle and the column (relative to the circle height).")]
 	[Range(0f, 0.3f)]
 	public float staminaColumnGapRatio = 0.05f;
-	[Tooltip("Ikonka staminy je o toľko menšia ako políčko pod ňou")]
+	[Tooltip("The stamina icon is this much smaller than the slot under it.")]
 	[Range(0.5f, 1f)]
 	public float staminaIconInset = 0.92f;
 
@@ -109,10 +107,10 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 		}
 	}
 
-	// --- CENA V STAMINE ---
+	// --- STAMINA COST ---
 
-	// Stĺpec ikoniek vpravo od krúžku = AKTUÁLNA cena zbrane (po upgradoch sa môže zvýšiť), najviac maxStaminaIcons.
-	// Prestavia sa iba keď sa cena alebo veľkosť slotu zmení.
+	// Column of icons to the right of the circle = CURRENT weapon cost (it can go up after upgrades), at most maxStaminaIcons.
+	// The icons are rebuilt only when the cost or the slot size changes.
 	private void UpdateStaminaColumn()
 	{
 		GridPreset preset = GetCurrentWeaponPreset();
@@ -137,7 +135,7 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 		float size = Mathf.Min(circle * staminaIconSizeRatio, circle * 0.98f / cost);
 		float spacing = size * 1.06f;
 
-		// Stĺpec je zvislo vycentrovaný ku krúžku, tesne napravo od neho
+		// The column is vertically centered on the circle, right next to it
 		staminaColumn.localPosition = new Vector3(rect.xMax + circle * staminaColumnGapRatio + size * 0.5f, rect.center.y, 0f);
 		staminaColumn.sizeDelta = new Vector2(size, spacing * cost);
 
@@ -161,7 +159,7 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 		rt.SetParent(transform, false);
 		rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
 
-		// Ak má slot layout, stĺpec ho nesmie posúvať
+		// If the slot has a layout, the column must not move it
 		go.AddComponent<LayoutElement>().ignoreLayout = true;
 		return rt;
 	}
@@ -179,7 +177,7 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 			back = go.AddComponent<Image>();
 			back.sprite = staminaSlotSprite;
 			back.preserveAspect = true;
-			back.raycastTarget = false; // nesmie brániť hoveru / dvojkliku na zbraň
+			back.raycastTarget = false; // must not block hovering / double-clicking the weapon
 		}
 
 		GameObject front = new GameObject("Icon", typeof(RectTransform));
@@ -200,7 +198,7 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 	}
 
 #if UNITY_EDITOR
-	// Pri pridaní skriptu (alebo Reset v Inspectore) sa ikonky doplnia samy
+	// When the script is added (or Reset in the Inspector), the icons are filled in automatically
 	private void Reset() => FillDefaultStaminaSprites();
 
 	private void FillDefaultStaminaSprites()

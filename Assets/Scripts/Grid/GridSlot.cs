@@ -1,9 +1,7 @@
 using UnityEngine;
 
-/// <summary>
-/// Represents a single coordinate cell within a <see cref="GridManager"/>, holding an optional <see cref="SlotValue"/>
-/// block and rendering cell highlights, Max HP / weapon footprint borders, shield icons, and projected damage labels.
-/// </summary>
+// Represents a single coordinate cell within a GridManager, holding an optional SlotValue
+// block and rendering cell highlights, Max HP / weapon footprint borders, shield icons, and projected damage labels.
 public class GridSlot : MonoBehaviour
 {
     public int x { get; private set; }
@@ -50,9 +48,7 @@ public class GridSlot : MonoBehaviour
         isMaxHp = value;
     }
 
-    /// <summary>
-    /// Updates the Max HP perimeter edge lines on sides where this cell does not border another Max HP cell of the same owner.
-    /// </summary>
+    // Updates the Max HP perimeter edge lines on sides where this cell does not border another Max HP cell of the same owner.
     public void SetMaxHpOutline(bool top, bool bottom, bool left, bool right, float spacing, float thickness, Color color)
     {
         float halfSpacing = spacing * 0.5f;

@@ -7,37 +7,37 @@ using UnityEngine.UI;
 
 public class CharacterSelectionManager : MonoBehaviour
 {
-    [Header("Aktuálne zvolená postava v menu")]
+    [Header("Character currently selected in the menu")]
     public CharacterData selectedCharacter;
 
-    [Header("Mapa")]
-    [Tooltip("Z tohto presetu sa po stlačení Start vygeneruje mapa pre celú hru")]
+    [Header("Map")]
+    [Tooltip("When Start is pressed, the map for the whole run is generated from this preset.")]
     public MapPreset mapPreset;
 
-    [Header("Predvolená postava (zvolená hneď po vstupe do scény)")]
-    [Tooltip("Tlačidlo postavy, ktorého OnClick sa zavolá v Start (napr. IceCharacker). Prázdne = hľadá sa tlačidlo s menom začínajúcim na 'Ice'.")]
+    [Header("Default character (selected right after entering the scene)")]
+    [Tooltip("Character button whose OnClick is invoked in Start (e.g. IceCharacker). Empty = looks for a button whose name starts with 'Ice'.")]
     public Button defaultCharacterButton;
-    [Tooltip("Postava, ktorá sa zvolí, ak sa tlačidlo nenájde (IceCharacter).")]
+    [Tooltip("Character selected if the button is not found (IceCharacter).")]
     public CharacterData defaultCharacter;
 
-    [Header("Štvorce zbraní (WeaponBackground1 / WeaponBackground2)")]
-    [Tooltip("Štvorce, do ktorých sa vycentrujú ikony zbraní. Prázdne = nájdu sa automaticky podľa mena 'WeaponBackground'.")]
+    [Header("Weapon boxes (WeaponBackground1 / WeaponBackground2)")]
+    [Tooltip("Boxes the weapon icons are centered in. Empty = found automatically by the name 'WeaponBackground'.")]
     [SerializeField] private List<RectTransform> weaponBoxes = new List<RectTransform>();
-    [Tooltip("Akú časť štvorca môže zabrať ikona zbrane (väčšia ikona sa zmenší)")]
+    [Tooltip("How much of the box a weapon icon may take up (a bigger icon is scaled down).")]
     [Range(0.3f, 1f)] [SerializeField] private float iconFillRatio = 0.8f;
-    [Tooltip("Zapnuté = aj malé ikony sa zväčšia na iconFillRatio (všetky zbrane budú rovnako veľké)")]
+    [Tooltip("On = small icons are also scaled up to iconFillRatio (all weapons end up the same size).")]
     [SerializeField] private bool enlargeSmallIcons = false;
-    [Tooltip("Akú časť štvorca môže zabrať grid zbrane pri hoveri")]
+    [Tooltip("How much of the box the weapon grid may take up on hover.")]
     [Range(0.3f, 1f)] [SerializeField] private float gridFillRatio = 0.8f;
 
-    [Header("Cena zbrane v stamine (naľavo od štvorca)")]
-    [Tooltip("Prefab políčka staminy (GridSlot)")]
+    [Header("Weapon stamina cost (left of the box)")]
+    [Tooltip("Stamina slot prefab (GridSlot).")]
     [SerializeField] private GameObject staminaGridSlotPrefab;
-    [Tooltip("Prefab výplne staminy (SlotStamina)")]
+    [Tooltip("Stamina fill prefab (SlotStamina).")]
     [SerializeField] private GameObject slotStaminaPrefab;
-    [Tooltip("Veľkosť jedného políčka staminy voči výške štvorca")]
+    [Tooltip("Size of one stamina slot relative to the box height.")]
     [Range(0.05f, 0.5f)] [SerializeField] private float staminaSlotSizeRatio = 0.213f;
-    [Tooltip("Medzera medzi stĺpcom staminy a ľavým okrajom štvorca (voči výške štvorca)")]
+    [Tooltip("Gap between the stamina column and the left edge of the box (relative to the box height).")]
     [Range(0f, 0.5f)] [SerializeField] private float staminaColumnGapRatio = 0.06f;
 
     private class WeaponHoverEntry
@@ -46,14 +46,14 @@ public class CharacterSelectionManager : MonoBehaviour
         public RectTransform parentRect;
         public Vector2 localCenter;
         public GridManager weaponGrid;
-        public RectTransform box; // Štvorec, v ktorom zbraň leží (null = starý spôsob detekcie hoveru)
+        public RectTransform box; // The box the weapon sits in (null = old hover detection)
     }
 
     private readonly List<WeaponHoverEntry> weaponHoverEntries = new List<WeaponHoverEntry>();
 
     private void Start()
     {
-        // Výber postavy = začiatok novej hry, stará mapa (ak nejaká ostala) sa zahodí
+        // Selecting a character starts a new run, so any leftover map is thrown away
         MapRunState.Clear();
 
         if (MusicManager.Instance != null)
@@ -66,13 +66,13 @@ public class CharacterSelectionManager : MonoBehaviour
         SelectDefaultCharacter();
     }
 
-    // Po vstupe do scény je už "zakliknutá" predvolená postava (Ice) - dá sa hneď stlačiť START GAME
+    // When the scene opens, the default character (Ice) is already "clicked", so START GAME can be pressed right away
     private void SelectDefaultCharacter()
     {
         Button button = defaultCharacterButton;
         if (button == null)
         {
-            // Fallback: tlačidlo postavy, ktorého meno začína na "Ice"
+            // Fallback: the character button whose name starts with "Ice"
             foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include))
             {
                 if (b != null && b.name.StartsWith("Ice", System.StringComparison.OrdinalIgnoreCase))
@@ -85,7 +85,7 @@ public class CharacterSelectionManager : MonoBehaviour
 
         if (button != null)
         {
-            // Rovnaký efekt ako klik (panely, SelectCharacter...), ale bez zvuku kliknutia
+            // Same effect as a click (panels, SelectCharacter...), but without the click sound
             InvokeWithoutSounds(button.onClick);
 
             AvatarOutline outline = button.GetComponent<AvatarOutline>();
@@ -140,7 +140,7 @@ public class CharacterSelectionManager : MonoBehaviour
             bool isHovered = false;
             if (entry.box != null)
             {
-                // Hover = myš je kdekoľvek v štvorci zbrane
+                // Hover = the mouse is anywhere inside the weapon box
                 isHovered = RectTransformUtility.RectangleContainsScreenPoint(entry.box, screenPos, GetCanvasCamera(entry.box));
             }
             else if (RectTransformUtility.ScreenPointToLocalPointInRectangle(entry.parentRect, screenPos, cam, out Vector2 localPoint))
@@ -192,7 +192,7 @@ public class CharacterSelectionManager : MonoBehaviour
 
             GridPreset weaponPreset = FindWeaponPresetForRenderer(sr, allPresets, allCharacters);
 
-            // Štvorec pre ikonu zbrane (Weapon1 -> WeaponBackground1, Weapon2 -> WeaponBackground2)
+            // Box for the weapon icon (Weapon1 -> WeaponBackground1, Weapon2 -> WeaponBackground2)
             RectTransform box = FindBoxForIcon(sr);
             Vector2 boxCenter = Vector2.zero;
             Vector2 boxSize = Vector2.zero;
@@ -222,7 +222,7 @@ public class CharacterSelectionManager : MonoBehaviour
             }
             else
             {
-                // Fallback (scéna bez štvorcov): pôvodné umiestnenie vedľa HP gridu
+                // Fallback (scene without boxes): the original placement next to the HP grid
                 gridObj.transform.localPosition = new Vector3(
                     sr.transform.localPosition.x,
                     hpGrid.transform.localPosition.y,
@@ -247,7 +247,7 @@ public class CharacterSelectionManager : MonoBehaviour
         }
     }
 
-    // --- ŠTVORCE ZBRANÍ ---
+    // --- WEAPON BOXES ---
 
     private void ResolveWeaponBoxes()
     {
@@ -260,11 +260,11 @@ public class CharacterSelectionManager : MonoBehaviour
         }
     }
 
-    // Stred a veľkosť štvorca vo svetových súradniciach
+    // Center and size of the box in world coordinates
     private static void GetWorldRect(RectTransform rt, out Vector2 center, out Vector2 size)
     {
         Vector3[] corners = new Vector3[4];
-        rt.GetWorldCorners(corners); // 0 = ľavý dolný, 2 = pravý horný
+        rt.GetWorldCorners(corners); // 0 = bottom left, 2 = top right
         center = (corners[0] + corners[2]) * 0.5f;
         size = new Vector2(Mathf.Abs(corners[2].x - corners[0].x), Mathf.Abs(corners[2].y - corners[0].y));
     }
@@ -298,7 +298,7 @@ public class CharacterSelectionManager : MonoBehaviour
         return best;
     }
 
-    // Skutočný stred a veľkosť obrázka zbrane vo svete (nezávisle od pivotu spritu a od toho, či je panel zapnutý)
+    // Real center and size of the weapon image in the world (independent of the sprite pivot and of whether the panel is active)
     private static bool TryGetSpriteWorldBounds(SpriteRenderer sr, out Vector3 center, out Vector2 size)
     {
         center = Vector3.zero;
@@ -316,7 +316,7 @@ public class CharacterSelectionManager : MonoBehaviour
         return size.x > 0.0001f && size.y > 0.0001f;
     }
 
-    // Presunie (a pri prílišnej veľkosti zmenší) ikonu zbrane tak, aby bol jej obrázok presne v strede štvorca
+    // Moves the weapon icon (and scales it down if it is too big) so its image sits exactly in the center of the box
     private void CenterIconInBox(SpriteRenderer icon, RectTransform parentRect, Vector2 boxCenter, Vector2 boxSize)
     {
         if (!TryGetSpriteWorldBounds(icon, out _, out Vector2 iconSize)) return;
@@ -326,8 +326,8 @@ public class CharacterSelectionManager : MonoBehaviour
         Vector3 origIconLocalScale = iconTr.localScale;
         float localBoxCenterX = parentRect.InverseTransformPoint(new Vector3(boxCenter.x, boxCenter.y, parentRect.position.z)).x;
 
-        // Deti ikony (napr. TitleText s názvom zbrane) presunieme priamo pod UI panel postavy,
-        // aby sa nezmenšili so zbraňou a fungovali rovnako aj na vypnutých paneloch postáv
+        // The icon's children (e.g. TitleText with the weapon name) are moved directly under the character's UI panel,
+        // so they don't shrink with the weapon and work the same way on inactive character panels
         var children = new List<Transform>();
         for (int i = 0; i < iconTr.childCount; i++) children.Add(iconTr.GetChild(i));
         foreach (Transform child in children)
@@ -379,11 +379,11 @@ public class CharacterSelectionManager : MonoBehaviour
         }
     }
 
-    // Grid zbrane (pri hoveri) sa vycentruje do štvorca a zmenší tak, aby z neho nevytŕčal
+    // The weapon grid (on hover) is centered in the box and scaled down so it doesn't stick out
     private void FitGridInBox(GridManager grid, GridPreset preset, Vector2 boxCenter, Vector2 boxSize, float z)
     {
         float spacing = grid.Spacing > 0.0001f ? grid.Spacing : 1f;
-        // Malé zbrane sa nenafúknu cez celý štvorec - počítame aspoň s 4 políčkami
+        // Small weapons aren't blown up across the whole box - we always count with at least 4 cells
         float cols = Mathf.Max(preset.width, 4) * spacing;
         float rows = Mathf.Max(preset.height, 4) * spacing;
 
@@ -410,7 +410,7 @@ public class CharacterSelectionManager : MonoBehaviour
         return root.worldCamera != null ? root.worldCamera : Camera.main;
     }
 
-    // --- CENA ZBRANE V STAMINE ---
+    // --- WEAPON STAMINA COST ---
 
     private void ResolveStaminaPrefabs(GridManager hpGrid)
     {
@@ -428,7 +428,7 @@ public class CharacterSelectionManager : MonoBehaviour
 #endif
     }
 
-    // Naľavo od štvorca vytvorí zvislý stĺpec políčok staminy (rovnaké prefaby ako stamina hráča) - počet = cena zbrane
+    // Creates a vertical column of stamina slots left of the box (same prefabs as the player's stamina) - count = weapon cost
     private void CreateStaminaCostColumn(SpriteRenderer icon, GridPreset weapon, Vector2 boxCenter, Vector2 boxSize, GridManager hpGrid)
     {
         ResolveStaminaPrefabs(hpGrid);
@@ -436,7 +436,7 @@ public class CharacterSelectionManager : MonoBehaviour
         int cost = Mathf.Max(0, weapon.staminaCost);
         if (cost == 0 || staminaGridSlotPrefab == null) return;
 
-        Transform parent = icon.transform.parent; // Panel postavy - stĺpec sa skryje spolu s ním
+        Transform parent = icon.transform.parent; // Character panel - the column is hidden together with it
         string columnName = icon.name + "_StaminaCost";
         Transform old = parent.Find(columnName);
         if (old != null) Destroy(old.gameObject);
@@ -474,12 +474,12 @@ public class CharacterSelectionManager : MonoBehaviour
         }
     }
 
-    // Políčka staminy sú len na zobrazenie: bez kolízií a vykreslené v rovnakej vrstve ako ikona zbrane (nad štvorcom)
+    // Stamina slots are display only: no colliders, and drawn on the same layer as the weapon icon (above the box)
     private static void PrepareDisplayOnly(GameObject obj, SpriteRenderer icon)
     {
         foreach (Collider2D col in obj.GetComponents<Collider2D>()) col.enabled = false;
 
-        // Volá sa ešte pred vložením výplne do políčka, takže sa každý renderer upraví len raz
+        // Called before the fill is put into the slot, so each renderer is adjusted only once
         foreach (SpriteRenderer sr in obj.GetComponentsInChildren<SpriteRenderer>(true))
         {
             sr.sortingLayerID = icon.sortingLayerID;
@@ -521,25 +521,25 @@ public class CharacterSelectionManager : MonoBehaviour
         return null;
     }
 
-    // Univerzálna metóda pre hociktorú postavu
+    // Shared method for any character
     public void SelectCharacter(CharacterData character)
     {
         if (character == null) return;
 
         selectedCharacter = character;
-        Debug.Log($"Zvolený hrdina: {character.characterName}");
+        Debug.Log($"Selected hero: {character.characterName}");
 
-        // Hodnoty postavy (goldy, HP grid, zbrane...) sú v PlayerStats uložené hneď po výbere
+        // The character's values (gold, HP grid, weapons...) are stored in PlayerStats right after selecting
         PlayerStats.EnsureInstance().InitializeCharacter(character);
 
-        // Kurzor sa hneď prepne na farbu zvolenej postavy
+        // The cursor switches to the selected character's color right away
         ClassCursor.Refresh();
 
         UpdateStartingValueTexts(character);
     }
 
-    // Texty v paneli postavy (CoinsText = goldy, StaminaText = stamina) boli v scéne napísané ručne a nesedeli.
-    // Teraz sa vždy prepíšu podľa presetu postavy (startingGold / startingStamina) - menia sa iba v StartingStat presete.
+    // The texts in the character panel (CoinsText = gold, StaminaText = stamina) were typed by hand in the scene and didn't match.
+    // Now they are always overwritten from the character preset (startingGold / startingStamina) - change them only in the StartingStat preset.
     private void UpdateStartingValueTexts(CharacterData character)
     {
         foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
@@ -556,24 +556,24 @@ public class CharacterSelectionManager : MonoBehaviour
     {
         if (selectedCharacter == null)
         {
-            Debug.LogWarning("Nie je vybraná žiadna postava!");
+            Debug.LogWarning("No character is selected!");
             return;
         }
 
-        // Mapa už bola vygenerovaná týmto klikom (dvojklik počas loadingu) - negenerujeme ju znova
+        // The map was already generated by this click (double click during loading) - don't generate it again
         if (MapRunState.HasActiveMap && LoadingScene.IsBusy) return;
 
-        // Nová hra nahrádza starú uloženú hru
+        // A new run replaces the old saved game
         SaveSystem.DeleteSave();
 
         PlayerStats.EnsureInstance().InitializeCharacter(selectedCharacter);
 
-        // Nová hra = nová mapa, ostane rovnaká až do konca hry.
-        // Generuje sa aj keď loading už beží (napr. ak tlačidlo volá v OnClick aj SwitchToScene pred týmto) -
-        // mapová scéna si mapu prečíta až po načítaní, takže stihne byť pripravená.
+        // New run = new map, which stays the same until the end of the run.
+        // It is generated even if loading is already running (e.g. if the button's OnClick also calls SwitchToScene before this) -
+        // the map scene reads the map only after loading, so it will be ready in time.
         MapRunState.StartNewRun(mapPreset);
 
-        LoadingScene.Load(SceneIds.Map); // ak loading už beží, toto volanie sa ignoruje
+        LoadingScene.Load(SceneIds.Map); // if loading is already running, this call is ignored
     }
 
     public void OnClickBackToMenuButton()

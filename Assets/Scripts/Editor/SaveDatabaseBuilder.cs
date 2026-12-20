@@ -6,11 +6,9 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 
-/// <summary>
-/// Automatically populates <c>Assets/Resources/SaveDatabase.asset</c> with all saveable
-/// ScriptableObject assets (characters, items, grids, and maps) in the project.
-/// Runs automatically before entering Play Mode and before builds.
-/// </summary>
+// Automatically populates Assets/Resources/SaveDatabase.asset with all saveable
+// ScriptableObject assets (characters, items, grids, and maps) in the project.
+// Runs automatically before entering Play Mode and before builds.
 [InitializeOnLoad]
 public static class SaveDatabaseBuilder
 {
@@ -33,9 +31,7 @@ public static class SaveDatabaseBuilder
         };
     }
 
-	/// <summary>
-	/// Scans the project for all matching assets and updates the SaveDatabase asset if any entries changed.
-	/// </summary>
+	// Scans the project for all matching assets and updates the SaveDatabase asset if any entries changed.
 	[MenuItem("Tools/Save System/Refresh Save Database")]
     public static void Refresh()
     {

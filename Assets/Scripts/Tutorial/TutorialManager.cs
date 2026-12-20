@@ -6,35 +6,33 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Runs the guided practice battle inside the standard <c>Encounter</c> scene when launched via <see cref="StartTraining"/>
-/// (self-destructs immediately during normal map encounters). Initializes a sample character loadout plus a Bomb,
-/// builds a step-by-step pixel-art overlay highlighting combat UI regions, and returns to <c>NewTutorialScene</c> when finished.
-/// Executes before <see cref="TurnManager"/> and <see cref="ShopUIController"/> so <see cref="PlayerStats"/> and the training room are ready in <c>Awake</c>.
-/// </summary>
+// Runs the guided practice battle inside the standard Encounter scene when launched via StartTraining
+// (self-destructs immediately during normal map encounters). Initializes a sample character loadout plus a Bomb,
+// builds a step-by-step pixel-art overlay highlighting combat UI regions, and returns to NewTutorialScene when finished.
+// Executes before TurnManager and ShopUIController so PlayerStats and the training room are ready in Awake.
 [DefaultExecutionOrder(-1000)]
 public class TutorialManager : MonoBehaviour
 {
-    [Header("Výbava hráča v tutoriáli")]
-    [Tooltip("Postava, ktorej štartová výbava (životy, zbrane, stamina) sa v tutoriáli použije")]
+    [Header("Player loadout in the tutorial")]
+    [Tooltip("Character whose starting loadout (HP, weapons, stamina) is used in the tutorial.")]
     [SerializeField] private CharacterData character;
     [SerializeField] private ConsumableData bomb;
 
-    [Header("Tréningový súboj")]
-    [Tooltip("Room, ktorá sa v tutoriáli bojuje (T1_1Random_1 = jeden náhodný nepriateľ tieru 1 z Enemy Pool na TurnManageri)")]
+    [Header("Training battle")]
+    [Tooltip("Room fought in the tutorial (T1_1Random_1 = one random tier 1 enemy from the Enemy Pool on TurnManager).")]
     [SerializeField] private RoomData trainingRoom;
 
-    [Header("Vzhľad (štýl hry)")]
-    [Tooltip("Font textov tutoriálu (prázdne = PressStart2P, pixelový font hry)")]
+    [Header("Look (game style)")]
+    [Tooltip("Font of the tutorial texts (empty = PressStart2P, the game's pixel font).")]
     [SerializeField] private TMP_FontAsset font;
-    [Tooltip("Kamenný rámik panelu")]
+    [Tooltip("Stone frame of the panel.")]
     [SerializeField] private Sprite panelSprite;
-    [Tooltip("Kamenné tlačidlo (ako tlačidlo MENU)")]
+    [Tooltip("Stone button (like the MENU button).")]
     [SerializeField] private Sprite buttonSprite;
     [SerializeField] private Color highlightColor = new Color(1f, 0.85f, 0.2f, 1f);
 
-    [Header("Hudba")]
-    [Tooltip("Track z MusicLibrary, ktorý hrá počas celého tutoriálu dokola")]
+    [Header("Music")]
+    [Tooltip("Track from MusicLibrary that loops during the whole tutorial.")]
     [SerializeField] private string musicTrack = "TutorialBackground";
 
     private const string DefaultFontPath = "Fonts & Materials/PressStart2P-Regular SDF";
@@ -86,9 +84,7 @@ public class TutorialManager : MonoBehaviour
     // Armed exclusively by StartTraining() so normal map encounters never activate TutorialManager.
     private static bool trainingRequested;
 
-    /// <summary>
-    /// Flags the upcoming <c>Encounter</c> load as a guided training battle and initiates the scene transition.
-    /// </summary>
+    // Flags the upcoming Encounter load as a guided training battle and initiates the scene transition.
     public static void StartTraining()
     {
         if (LoadingScene.IsBusy) return;
@@ -108,7 +104,7 @@ public class TutorialManager : MonoBehaviour
         turnManager = FindAnyObjectByType<TurnManager>();
         if (turnManager == null)
         {
-            Debug.LogError("TutorialManager: v scéne chýba TurnManager.");
+            Debug.LogError("TutorialManager: TurnManager is missing in the scene.");
             enabled = false;
             return;
         }
@@ -157,7 +153,7 @@ public class TutorialManager : MonoBehaviour
     // Passes the configured training RoomData to TurnManager via EncounterSelection.
     private void SetupTrainingRoom()
     {
-        if (trainingRoom == null) Debug.LogWarning("TutorialManager: nie je priradená Training Room - TurnManager vyberie náhodnú room.", this);
+        if (trainingRoom == null) Debug.LogWarning("TutorialManager: no Training Room is assigned - TurnManager will pick a random room.", this);
 
         EncounterSelection.NextRoom = trainingRoom;
         EncounterSelection.NextDifficulty = null;
@@ -657,7 +653,7 @@ public class TutorialManager : MonoBehaviour
             return r;
         }
 
-        // World-space 2D object — project its combined Renderer (or Collider2D) bounds into screen space.
+        // World-space 2D object - project its combined Renderer (or Collider2D) bounds into screen space.
         if (worldCam == null) return null;
         Bounds? bounds = null;
         foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>())

@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// High-level category of an <see cref="ItemData"/> preset.
-/// </summary>
+// High-level category of an ItemData preset.
 public enum ItemType 
 { 
     Weapon,
@@ -12,9 +10,7 @@ public enum ItemType
     Info
 }
 
-/// <summary>
-/// Element metadata associated with an <see cref="ItemData"/> upgrade or info preset.
-/// </summary>
+// Element metadata associated with an ItemData upgrade or info preset.
 public enum ElementType 
 { 
     None, 
@@ -25,9 +21,7 @@ public enum ElementType
     Stamina // Used exclusively by Info presets describing stamina (not a grid-cell element).
 }
 
-/// <summary>
-/// Passive combat or economy effect granted by a relic (<see cref="RelicEffect.None"/> relies solely on numeric relic modifiers).
-/// </summary>
+// Passive combat or economy effect granted by a relic (RelicEffect.None relies solely on numeric relic modifiers).
 public enum RelicEffect
 {
     None,
@@ -40,9 +34,7 @@ public enum RelicEffect
     Casa             // Heals random damaged player cells by 20% of total Max HP after each victorious encounter.
 }
 
-/// <summary>
-/// Target mechanic modified by an <see cref="ItemType.Upgrade"/> item.
-/// </summary>
+// Target mechanic modified by an ItemType.Upgrade item.
 public enum UpgradeEffect
 {
     HealthGrid, // Adds a Max HP cell (ElementType.None) or converts an existing cell's element (Lava/Ice/Nature/Rock).
@@ -50,10 +42,8 @@ public enum UpgradeEffect
     MaxStamina  // Permanently increases base maximum stamina by effectValue (defaults to +1 when 0).
 }
 
-/// <summary>
-/// ScriptableObject defining shop/chest items, weapons, upgrades, relics, and double-click info entries,
-/// along with modular passive relic modifiers.
-/// </summary>
+// ScriptableObject defining shop/chest items, weapons, upgrades, relics, and double-click info entries,
+// along with modular passive relic modifiers.
 [CreateAssetMenu(fileName = "NewItem", menuName = "Shop/ItemData")]
 public class ItemData : ScriptableObject 
 {
@@ -62,10 +52,10 @@ public class ItemData : ScriptableObject
     public Sprite icon;
     public int price;
 
-    [Tooltip("0 = po kúpe v obchode zmizne. Viac ako 0 = ostane v obchode a zdražie o túto sumu (platí iba počas jednej návštevy obchodu)")]
+    [Tooltip("0 = disappears from the shop after purchase. More than 0 = stays in the shop and gets more expensive by this amount (only for one shop visit).")]
     [Min(0)] public int priceIncreasePerPurchase = 0;
 
-    [Tooltip("Zapnuté = predmet sa nikdy neobjaví v truhle (dá sa iba kúpiť v obchode)")]
+    [Tooltip("On = the item never appears in a chest (it can only be bought in the shop).")]
     public bool excludeFromChest = false;
 
     public ItemType itemType;
@@ -75,35 +65,35 @@ public class ItemData : ScriptableObject
     public int staminaCost = 1;
     public int effectValue;
 
-    [Tooltip("Iba pre upgrady - čo upgrade robí")]
+    [Tooltip("Upgrades only - what the upgrade does.")]
     public UpgradeEffect upgradeEffect = UpgradeEffect.HealthGrid;
 
-    [Tooltip("Iba pre relikvie - čo relikvia robí v súboji")]
+    [Tooltip("Relics only - what the relic does in combat.")]
     public RelicEffect relicEffect = RelicEffect.None;
 
-    [Header("Relic Modifiers (modulárne nastavenia)")]
-    [Tooltip("Bonus k maximálnej stamine v súboji (napr. 2 pre Fast Feather)")]
+    [Header("Relic Modifiers (modular settings)")]
+    [Tooltip("Bonus to maximum stamina in combat (e.g. 2 for Fast Feather).")]
     public int relicMaxStaminaBonus = 0;
 
-    [Tooltip("Zľava na celý obchod (0.5 = -50 %, stackuje sa s ostatnými zľavami)")]
+    [Tooltip("Discount on the whole shop (0.5 = -50 %, stacks with other discounts).")]
     [Range(0f, 1f)] public float relicShopDiscount = 0f;
 
-    [Tooltip("Extra zľava na consumables (0.3 = -30 %, stackuje sa s relicShopDiscount)")]
+    [Tooltip("Extra discount on consumables (0.3 = -30 %, stacks with relicShopDiscount).")]
     [Range(0f, 1f)] public float relicConsumableDiscount = 0f;
 
-    [Tooltip("Minimálny percentuálny bonus ku goldom za kolo (0.3 = +30 %)")]
+    [Tooltip("Minimum percentage bonus to gold per round (0.3 = +30 %).")]
     [Min(0f)] public float relicGoldBonusMin = 0f;
 
-    [Tooltip("Maximálny percentuálny bonus ku goldom za kolo (0.6 = +60 %)")]
+    [Tooltip("Maximum percentage bonus to gold per round (0.6 = +60 %).")]
     [Min(0f)] public float relicGoldBonusMax = 0f;
 
-    [Tooltip("Živel nepriateľa, ktorého pasívka (napr. lávový zásah na konci kola) sa nepoužije - políčka si živel ponechajú")]
+    [Tooltip("Enemy element whose passive (e.g. the lava hit at the end of the round) is not used - the cells keep their element.")]
     public BlockElement relicNeutralizedEnemyElement = BlockElement.None;
 
-    [Tooltip("Koľko percent Max HP vylieči po vyhranom encountri (0.2 = 20 %; 0 = predvolené podľa efektu, Časa 20 %)")]
+    [Tooltip("What percentage of Max HP is healed after a won encounter (0.2 = 20 %; 0 = default for the effect, Chalice (Casa) 20 %).")]
     [Range(0f, 1f)] public float relicHealAfterEncounter = 0f;
 
-    [Header("Prepojenie na PlayerStats")]
+    [Header("Link to PlayerStats")]
     public GridPreset weaponGridPreset; 
 
     public int GetMaxStaminaBonus()
@@ -148,9 +138,7 @@ public class ItemData : ScriptableObject
         maxPercent = 0f;
     }
 
-    /// <summary>
-    /// Returns the permanent maximum-stamina increase granted by a MaxStamina upgrade (<see cref="effectValue"/>, defaulting to 1).
-    /// </summary>
+    // Returns the permanent maximum-stamina increase granted by a MaxStamina upgrade (effectValue, defaulting to 1).
     public int GetMaxStaminaUpgradeAmount()
     {
         return effectValue > 0 ? effectValue : 1;

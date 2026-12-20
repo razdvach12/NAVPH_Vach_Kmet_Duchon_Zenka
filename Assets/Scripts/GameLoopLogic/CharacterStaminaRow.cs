@@ -1,11 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Populates a row of stamina icons (e.g. inside a character description panel)
-/// to match the character's <see cref="CharacterData.startingStamina"/>.
-/// Uses the first child as a template to clone or trim icons on startup.
-/// </summary>
+// Populates a row of stamina icons (e.g. inside a character description panel)
+// to match the character's CharacterData.startingStamina.
+// Uses the first child as a template to clone or trim icons on startup.
 public class CharacterStaminaRow : MonoBehaviour
 {
 	[Tooltip("Character preset (Assets/Presets/StartingStat) providing the startingStamina count.")]
@@ -22,9 +20,7 @@ public class CharacterStaminaRow : MonoBehaviour
 		Refresh();
 	}
 
-	/// <summary>
-	/// Adjusts the child icon count and positions to match the assigned character's starting stamina.
-	/// </summary>
+	// Adjusts the child icon count and positions to match the assigned character's starting stamina.
 	public void Refresh()
 	{
 		if (character == null)

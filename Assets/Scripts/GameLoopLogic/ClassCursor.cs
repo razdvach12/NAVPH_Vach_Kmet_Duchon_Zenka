@@ -1,17 +1,17 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Kurzor myši podľa classy postavy.
-//  - V menu a v príbehu je kurzor z Player Settings -> Default Cursor (KUROR_BLANK).
-//  - Vo výbere postavy sa kurzor prepne po kliknutí na postavu (CharacterSelectionManager.SelectCharacter).
-//  - V hre (mapa, súboj, obchod, ...) je kurzor z CharacterData.cursorTexture zvolenej postavy.
-// Skript netreba dávať na žiadny objekt - spustí sa sám pri štarte hry a prepne kurzor po každom načítaní scény.
+// Mouse cursor based on the character's class.
+//  - In the menu and the story, the cursor comes from Player Settings -> Default Cursor (KUROR_BLANK).
+//  - In character selection, the cursor switches when a character is clicked (CharacterSelectionManager.SelectCharacter).
+//  - In game (map, combat, shop, ...), the cursor is CharacterData.cursorTexture of the selected character.
+// No need to put this script on any object - it starts by itself when the game launches and updates the cursor after every scene load.
 public static class ClassCursor
 {
-    // Scény pred hrou - v nich je vždy blank kurzor
+    // Scenes before the game - they always use the blank cursor
     private static readonly string[] BlankScenes = { "MenuScene", SceneIds.StoryName };
 
-    // Bod kurzora, ktorý "kliká" (v pixeloch od ľavého horného rohu) - rovnaký ako Cursor Hotspot v Player Settings
+    // The point of the cursor that "clicks" (in pixels from the top left corner) - same as Cursor Hotspot in Player Settings
     private static readonly Vector2 Hotspot = new Vector2(12f, 14f);
 
 
@@ -27,12 +27,12 @@ public static class ClassCursor
         if (mode == LoadSceneMode.Single) Refresh(scene.name);
     }
 
-    // Dá sa zavolať aj ručne (napr. hneď po výbere postavy)
+    // Can also be called manually (e.g. right after selecting a character)
     public static void Refresh() => Refresh(SceneManager.GetActiveScene().name);
 
     private static void Refresh(string sceneName)
     {
-        Texture2D wanted = null; // null = kurzor z Player Settings (blank)
+        Texture2D wanted = null; // null = cursor from Player Settings (blank)
 
         if (!IsBlankScene(sceneName))
         {
@@ -41,17 +41,17 @@ public static class ClassCursor
             if (character != null) wanted = character.cursorTexture;
         }
 
-        // Nastaví sa vždy (aj keď je rovnaký) - editor/systém mohol kurzor medzitým vrátiť na predvolený
+        // Always applied (even if it's the same) - the editor/OS may have reset the cursor to the default in the meantime
         if (wanted == null) Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
         else Cursor.SetCursor(wanted, Hotspot, CursorMode.Auto);
 
         if (LogChanges)
         {
-            Debug.Log($"ClassCursor: scéna {sceneName}, postava {(PlayerStats.Instance != null && PlayerStats.Instance.selectedCharacter != null ? PlayerStats.Instance.selectedCharacter.name : "žiadna")}, kurzor {(wanted != null ? wanted.name : "blank (Player Settings)")}");
+            Debug.Log($"ClassCursor: scene {sceneName}, character {(PlayerStats.Instance != null && PlayerStats.Instance.selectedCharacter != null ? PlayerStats.Instance.selectedCharacter.name : "none")}, cursor {(wanted != null ? wanted.name : "blank (Player Settings)")}");
         }
     }
 
-    // Výpis do Console pri každej zmene kurzora (na odladenie, potom môžeš dať false)
+    // Logs to the Console on every cursor change (for debugging, set to false afterwards)
     private static readonly bool LogChanges = true;
 
     private static bool IsBlankScene(string sceneName)

@@ -1,16 +1,14 @@
 using UnityEngine;
 
-/// <summary>
-/// Defeat overlay controller that reveals the defeat popup panel and returns the player to the menu.
-/// Attached to DefeatCanvas (which may start inactive in the scene).
-/// </summary>
+// Defeat overlay controller that reveals the defeat popup panel and returns the player to the menu.
+// Attached to DefeatCanvas (which may start inactive in the scene).
 public class DefeatPopupUI : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Panel popupu (DefeatPopUp) - na začiatku vypnutý, zapne sa pri prehre")]
+    [Tooltip("Popup panel (DefeatPopUp) - inactive at start, turned on on defeat.")]
     [SerializeField] private GameObject popup;
 
-    [Tooltip("Ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Found automatically if not assigned.")]
     [SerializeField] private TurnManager turnManager;
 
     private void Awake()
@@ -19,9 +17,7 @@ public class DefeatPopupUI : MonoBehaviour
         if (popup != null) popup.SetActive(false);
     }
 
-    /// <summary>
-    /// Activates the canvas and displays the defeat popup. Invoked by <see cref="TurnManager"/> on defeat.
-    /// </summary>
+    // Activates the canvas and displays the defeat popup. Invoked by TurnManager on defeat.
     public void Show()
     {
         // Ensure the host canvas is active as well, since it may be disabled in the scene by default.
@@ -29,9 +25,7 @@ public class DefeatPopupUI : MonoBehaviour
         if (popup != null) popup.SetActive(true);
     }
 
-    /// <summary>
-    /// UI button callback that delegates post-defeat navigation to <see cref="TurnManager"/>.
-    /// </summary>
+    // UI button callback that delegates post-defeat navigation to TurnManager.
     public void OnClickMenu()
     {
         if (turnManager == null) turnManager = FindAnyObjectByType<TurnManager>();

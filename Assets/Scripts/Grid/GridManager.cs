@@ -2,11 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Generates and manages a 2D grid of <see cref="GridSlot"/> cells for the player's health grid,
-/// weapon/attack preview grids, or the multi-enemy combat board. Handles damage, healing, outlines,
-/// reward upgrade placement, and end-of-turn elemental or boss abilities.
-/// </summary>
+// Generates and manages a 2D grid of GridSlot cells for the player's health grid,
+// weapon/attack preview grids, or the multi-enemy combat board. Handles damage, healing, outlines,
+// reward upgrade placement, and end-of-turn elemental or boss abilities.
 public class GridManager : MonoBehaviour
 {
     [Header("Grid Owner Settings")]
@@ -48,7 +46,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] private GameObject weaponHpPrefab;
 
     [Header("Destroyed Max HP Visual Prefab")]
-    [Tooltip("Prefab, ktorý sa zobrazí, keď odomknuté Max HP políčko klesne na 0")]
+    [Tooltip("Prefab shown when an unlocked Max HP cell drops to 0.")]
     [SerializeField] private GameObject destroyedHpPrefab;
 
     // Subtle green tint applied to cells eligible for upgrades (Max HP, weapon cell, or element change).
@@ -56,20 +54,20 @@ public class GridManager : MonoBehaviour
     private static readonly Color UpgradeAvailableColor = new Color(0.75f, 0.95f, 0.78f, 1f);
 
     [Header("Max HP Outline Settings")]
-    [Tooltip("Zobrazí bielu čiaru po obvode všetkých Max HP políčok hráča a nepriateľov")]
+    [Tooltip("Shows a white line around all Max HP cells of the player and the enemies.")]
     [SerializeField] private bool showMaxHpOutline = true;
     [SerializeField] private Color maxHpOutlineColor = Color.white;
     [SerializeField] private Color attackingEnemyOutlineColor = new Color(1f, 0.15f, 0.15f, 1f);
     [SerializeField] private float maxHpOutlineThickness = 0.05f;
 
-    [Header("Weapon Outline (pri mierení na grid nepriateľov)")]
-    [Tooltip("Čiara po obvode tvaru zbrane, aby bolo vidno, kde presne zbraň je")]
+    [Header("Weapon Outline (when aiming at the enemy grid)")]
+    [Tooltip("Line around the weapon shape, so you can see exactly where the weapon is.")]
     [SerializeField] private Color weaponOutlineColor = new Color(1f, 0.9f, 0.2f, 1f);
-    [Tooltip("Hrúbka čiary - zaokrúhli sa na celé pixely obrazovky (najmenej 1 px), aby bola všade rovnako hrubá")]
+    [Tooltip("Line thickness - rounded to whole screen pixels (at least 1 px), so it is equally thick everywhere.")]
     [SerializeField] private float weaponOutlineThickness = 0.03f;
 
-    [Header("HP Upgrade Pulse (aktuálne ↔ maximálne HP)")]
-    [Tooltip("Rýchlosť pulzovania medzi aktuálnymi a maximálnymi životmi počas vylepšovania HP (vyššie číslo = rýchlejšie)")]
+    [Header("HP Upgrade Pulse (current ↔ max HP)")]
+    [Tooltip("Speed of the pulse between current and max HP while upgrading HP (higher number = faster).")]
     [Min(0.1f)]
     [SerializeField] private float hpUpgradePulseSpeed = 2f;
 
@@ -120,9 +118,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Enables or disables the smooth current-to-Max HP pulse across all unlocked Max HP cells on this grid.
-    /// </summary>
+    // Enables or disables the smooth current-to-Max HP pulse across all unlocked Max HP cells on this grid.
     public void SetMaxHpUpgradePulse(bool active)
     {
         isPulsingMaxHpUpgrade = active;
@@ -199,18 +195,14 @@ public class GridManager : MonoBehaviour
         showMaxHpOutline = show;
     }
 
-    /// <summary>
-    /// Highlights the active attacker's Max HP perimeter in red (<c>-1</c> clears the attacker highlight).
-    /// </summary>
+    // Highlights the active attacker's Max HP perimeter in red (-1 clears the attacker highlight).
     public void SetAttackingEnemy(int enemyIndex)
     {
         attackingEnemyIndex = enemyIndex;
         UpdateMaxHpOutline();
     }
 
-    /// <summary>
-    /// Assigns the resolved room enemies prior to generating the combat board in <c>Start()</c>.
-    /// </summary>
+    // Assigns the resolved room enemies prior to generating the combat board in Start().
     public void SetRoomEnemies(List<PlacedEnemy> placedEnemies)
     {
         roomEnemies = placedEnemies;
@@ -263,9 +255,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Rebuilds the outer perimeter outline around all unlocked player Max HP cells or living enemy bodies.
-    /// </summary>
+    // Rebuilds the outer perimeter outline around all unlocked player Max HP cells or living enemy bodies.
     public void UpdateMaxHpOutline()
     {
         if (slots == null) return;
@@ -334,10 +324,8 @@ public class GridManager : MonoBehaviour
 
     // --- PERSISTING PLAYER HP ACROSS ENCOUNTERS ---
 
-    /// <summary>
-    /// Captures current cell HP values (indexed by <c>y * width + x</c>) for cells defined in <paramref name="preset"/>.
-    /// Temporary Nature overgrowth outside the Max HP preset is intentionally excluded.
-    /// </summary>
+    // Captures current cell HP values (indexed by y * width + x) for cells defined in preset.
+    // Temporary Nature overgrowth outside the Max HP preset is intentionally excluded.
     public int[] GetHpSnapshot(GridPreset preset)
     {
         if (slots == null || preset == null) return null;
@@ -380,9 +368,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Saves the player's current health-grid HP snapshot into <see cref="PlayerStats"/> for cross-scene persistence.
-    /// </summary>
+    // Saves the player's current health-grid HP snapshot into PlayerStats for cross-scene persistence.
     public void SavePlayerHpToStats()
     {
         if (!IsPlayerHealthGrid || slots == null || !Application.isPlaying) return;
@@ -445,7 +431,7 @@ public class GridManager : MonoBehaviour
 
             if (start.x < 0 || start.y < 0 || start.x + body.width > boardWidth || start.y + body.height > boardHeight)
             {
-                Debug.LogWarning($"{placed.enemy.enemyName} na pozícii {start} presahuje grid {boardWidth}x{boardHeight}.");
+                Debug.LogWarning($"{placed.enemy.enemyName} at position {start} goes outside the grid {boardWidth}x{boardHeight}.");
             }
 
             for (int ex = 0; ex < body.width; ex++)
@@ -461,7 +447,7 @@ public class GridManager : MonoBehaviour
 
                     if (slots[targetX, targetY].currentBlock != null)
                     {
-                        Debug.LogWarning($"{placed.enemy.enemyName} sa prekrýva s iným nepriateľom na [{targetX},{targetY}].");
+                        Debug.LogWarning($"{placed.enemy.enemyName} overlaps another enemy at [{targetX},{targetY}].");
                         continue;
                     }
 
@@ -607,9 +593,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Calculates the effective HP damage the weapon would deal at <paramref name="centerSlot"/> (clamped to each living unshielded cell's remaining HP).
-    /// </summary>
+    // Calculates the effective HP damage the weapon would deal at centerSlot (clamped to each living unshielded cell's remaining HP).
     public int GetWeaponDamagePreview(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         if (isPlayerGrid || centerSlot == null || weaponPreset == null) return 0;
@@ -639,9 +623,7 @@ public class GridManager : MonoBehaviour
 
     // --- ENEMY ATTACK TARGETING AGAINST PLAYER ---
 
-    /// <summary>
-    /// Selects a target center slot for an enemy attack based on <paramref name="targeting"/> (<c>null</c> if no living cell can be hit).
-    /// </summary>
+    // Selects a target center slot for an enemy attack based on targeting (null if no living cell can be hit).
     public GridSlot FindEnemyAttackTarget(GridPreset attackPreset, EnemyTargeting targeting)
     {
         if (slots == null || attackPreset == null) return null;
@@ -724,9 +706,7 @@ public class GridManager : MonoBehaviour
 
     private GridSlot protectedSlot;
 
-    /// <summary>
-    /// Shields one random living cell if at least <paramref name="minAlive"/> living cells exist; otherwise clears any active shield.
-    /// </summary>
+    // Shields one random living cell if at least minAlive living cells exist; otherwise clears any active shield.
     public void ProtectRandomAliveSlot(Sprite shieldIcon, int minAlive)
     {
         ClearProtectedSlot();
@@ -818,10 +798,8 @@ public class GridManager : MonoBehaviour
         return healedAny;
     }
 
-    /// <summary>
-    /// Heals a fraction of total Max HP one point at a time across random damaged cells (e.g., Chalice relic),
-    /// never exceeding each cell's maximum thickness. Returns the total HP restored.
-    /// </summary>
+    // Heals a fraction of total Max HP one point at a time across random damaged cells (e.g., Chalice relic),
+    // never exceeding each cell's maximum thickness. Returns the total HP restored.
     public int HealPercentOfMaxHpRandomly(float percent)
     {
         if (!isPlayerGrid || slots == null || percent <= 0f) return 0;
@@ -853,9 +831,7 @@ public class GridManager : MonoBehaviour
         return healed;
     }
 
-    /// <summary>
-    /// Visual-only override (e.g., <c>FinalScene</c> run summary) displaying every cell at its <c>maxThickness</c> without modifying <see cref="PlayerStats"/>.
-    /// </summary>
+    // Visual-only override (e.g., FinalScene run summary) displaying every cell at its maxThickness without modifying PlayerStats.
     public void ShowAllAtMaxHp()
     {
         if (slots == null) return;
@@ -868,9 +844,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Restores all unlocked Max HP cells on the player's grid to their individual <c>maxThickness</c> and syncs <see cref="PlayerStats"/>.
-    /// </summary>
+    // Restores all unlocked Max HP cells on the player's grid to their individual maxThickness and syncs PlayerStats.
     public void HealAllToMax()
     {
         if (slots != null)
@@ -901,9 +875,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Unlocks a new Max HP cell on an empty slot or upgrades an existing cell's <c>maxThickness</c> (up to 3).
-    /// </summary>
+    // Unlocks a new Max HP cell on an empty slot or upgrades an existing cell's maxThickness (up to 3).
     public bool UnlockOrUpgradePlayerMaxHp(GridSlot targetSlot, BlockElement newElement, int addThickness = 1)
     {
         if (!isPlayerGrid || targetSlot == null) return false;
@@ -931,10 +903,8 @@ public class GridManager : MonoBehaviour
         return s != null && s.IsUnlockedMaxHp;
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if a Max HP cell upgrade can be placed on <paramref name="slot"/>:
-    /// either an empty cell sharing an orthogonal edge with an unlocked Max HP cell, or an existing Max HP cell with <c>maxThickness &lt; 3</c>.
-    /// </summary>
+    // Returns true if a Max HP cell upgrade can be placed on slot:
+    // either an empty cell sharing an orthogonal edge with an unlocked Max HP cell, or an existing Max HP cell with maxThickness < 3.
     public bool CanAddMaxHpAt(GridSlot slot)
     {
         if (!isPlayerGrid || slot == null || slots == null) return false;
@@ -953,9 +923,7 @@ public class GridManager : MonoBehaviour
         return slot.IsUnlockedMaxHp && slot.currentBlock.maxThickness < 3;
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if <paramref name="slot"/> is an existing unlocked Max HP cell eligible for an element conversion.
-    /// </summary>
+    // Returns true if slot is an existing unlocked Max HP cell eligible for an element conversion.
     public bool CanChangeElementAt(GridSlot slot)
     {
         if (!isPlayerGrid || slot == null || slots == null) return false;
@@ -984,7 +952,7 @@ public class GridManager : MonoBehaviour
             }
             else if (CanStackMaxHpAt(s))
             {
-                // Existing Max HP cell below thickness 3 — eligible to stack +1 Max HP.
+                // Existing Max HP cell below thickness 3 - eligible to stack +1 Max HP.
                 bool isHovered = (s == hoveredSlot);
                 s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor);
             }
@@ -1005,9 +973,7 @@ public class GridManager : MonoBehaviour
         return s != null && s.currentBlock != null;
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if a weapon upgrade can be applied at <paramref name="slot"/> (either stacking +1 damage up to 3 or expanding to an adjacent empty cell).
-    /// </summary>
+    // Returns true if a weapon upgrade can be applied at slot (either stacking +1 damage up to 3 or expanding to an adjacent empty cell).
     public bool CanAddWeaponCellAt(GridSlot slot)
     {
         if (slot == null || slots == null || slot.parentGrid != this) return false;
@@ -1068,10 +1034,8 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Places a new Max HP cell on an adjacent empty slot (or stacks +1 Max HP &amp; current HP onto an existing cell below 3),
-    /// refreshes the Max HP perimeter outline, and persists the change to the runtime health preset.
-    /// </summary>
+    // Places a new Max HP cell on an adjacent empty slot (or stacks +1 Max HP & current HP onto an existing cell below 3),
+    // refreshes the Max HP perimeter outline, and persists the change to the runtime health preset.
     public bool ApplyAddMaxHpCell(GridSlot targetSlot, BlockElement newElement = BlockElement.Basic, int startThickness = 1)
     {
         if (!CanAddMaxHpAt(targetSlot)) return false;
@@ -1136,9 +1100,7 @@ public class GridManager : MonoBehaviour
         SavePlayerHpToStats();
     }
 
-    /// <summary>
-    /// Converts an existing unlocked Max HP cell to <paramref name="newElement"/> while preserving both its current and maximum thickness.
-    /// </summary>
+    // Converts an existing unlocked Max HP cell to newElement while preserving both its current and maximum thickness.
     public bool ApplyChangeCellElement(GridSlot targetSlot, BlockElement newElement)
     {
         if (!CanChangeElementAt(targetSlot) || newElement == BlockElement.None) return false;
@@ -1174,9 +1136,7 @@ public class GridManager : MonoBehaviour
 
     // --- END-OF-ROUND ENEMY ABILITIES (E.G. BOSS MECHANICS) ---
 
-    /// <summary>
-    /// Rotates all cells belonging to <paramref name="enemyIndex"/> 90 degrees clockwise within its square bounding area.
-    /// </summary>
+    // Rotates all cells belonging to enemyIndex 90 degrees clockwise within its square bounding area.
     public void RotateEnemyClockwise(int enemyIndex)
     {
         if (slots == null || enemyIndex < 0 || enemyIndex >= enemyAreas.Count) return;
@@ -1184,12 +1144,12 @@ public class GridManager : MonoBehaviour
         RectInt area = enemyAreas[enemyIndex];
         if (area.width != area.height)
         {
-            Debug.LogWarning($"Otočenie funguje iba pre štvorcového nepriateľa ({area.width}x{area.height}).");
+            Debug.LogWarning($"Rotation only works for a square enemy ({area.width}x{area.height}).");
             return;
         }
         if (area.xMin < 0 || area.yMin < 0 || area.xMax > totalWidth || area.yMax > totalHeight)
         {
-            Debug.LogWarning("Nepriateľ presahuje grid, otočenie sa preskočí.");
+            Debug.LogWarning("The enemy goes outside the grid, rotation is skipped.");
             return;
         }
 
@@ -1222,9 +1182,7 @@ public class GridManager : MonoBehaviour
         UpdateMaxHpOutline();
     }
 
-    /// <summary>
-    /// Advances the element of all non-Basic elemental cells owned by <paramref name="enemyIndex"/> while preserving cell thickness.
-    /// </summary>
+    // Advances the element of all non-Basic elemental cells owned by enemyIndex while preserving cell thickness.
     public void CycleEnemyElements(int enemyIndex)
     {
         if (slots == null) return;
@@ -1266,9 +1224,7 @@ public class GridManager : MonoBehaviour
     // Nature: Each owner spreads 25% of their living Nature cells (rounded up) onto 1 random orthogonal neighbor
     //         (empty -> new 1-HP Nature cell; Basic -> converted to Nature with +1 HP; never spreads onto existing Nature).
 
-    /// <summary>
-    /// Returns <c>true</c> if this grid has at least one living, unneutralized cell with an end-of-turn passive (Lava, Rock, or Nature).
-    /// </summary>
+    // Returns true if this grid has at least one living, unneutralized cell with an end-of-turn passive (Lava, Rock, or Nature).
     public bool HasEndOfTurnElementEffects()
     {
         if (slots == null) return false;
@@ -1436,7 +1392,7 @@ public class GridManager : MonoBehaviour
             if (isEmpty || isBasic) candidates.Add(neighbour);
         }
 
-        // No eligible neighbor — skip spreading for this cell.
+        // No eligible neighbor - skip spreading for this cell.
         if (candidates.Count == 0) return false;
 
         // Spread onto one randomly chosen eligible neighbor.
@@ -1481,10 +1437,8 @@ public class GridManager : MonoBehaviour
         return transform.TransformPoint(new Vector3(0f, topEdge + extraOffset, 0f));
     }
 
-    /// <summary>
-    /// Centers this grid inside <paramref name="boxBounds"/> (such as <c>PlayerWeaponBg</c> or <c>EnemyWeaponBg</c>)
-    /// and uniformly scales it down whenever an expanded footprint would overflow the inner padded frame.
-    /// </summary>
+    // Centers this grid inside boxBounds (such as PlayerWeaponBg or EnemyWeaponBg)
+    // and uniformly scales it down whenever an expanded footprint would overflow the inner padded frame.
     public void FitInsideBounds(Bounds boxBounds, float maxScale = 0.5f, float innerFillRatio = 0.82f)
     {
         int cols = Mathf.Max(1, TotalWidth);

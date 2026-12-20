@@ -4,10 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Instantiates and updates UI visuals for the overworld map: connecting path lines, interactive node icons
-/// with shader soft-glow highlights, procedural background paper stretching, scattered map decorations, and Fog of War syncing.
-/// </summary>
+// Instantiates and updates UI visuals for the overworld map: connecting path lines, interactive node icons
+// with shader soft-glow highlights, procedural background paper stretching, scattered map decorations, and Fog of War syncing.
 public class MapRenderer : MonoBehaviour
 {
 	private class SpawnedLine
@@ -23,10 +21,10 @@ public class MapRenderer : MonoBehaviour
 	public RectTransform nodesContainer;
 	public RectTransform decorationsContainer;
 
-	[Header("Pozadie mapy (papier)")]
-	[Tooltip("Papier mapy (MapBackground). Ak nie je priradený, nájde sa podľa mena. Natiahne sa nahor, aby sa doň zmestili všetky uzly")]
+	[Header("Map background (paper)")]
+	[Tooltip("Map paper (MapBackground). If not assigned, it is found by name. It is stretched upward so all nodes fit on it.")]
 	public RectTransform mapBackground;
-	[Tooltip("Koľko papiera ostane nad najvyšším uzlom (bossom)")]
+	[Tooltip("How much paper is left above the highest node (the boss).")]
 	public float backgroundTopMargin = 320f;
 
 	[Header("Prefabs (from Assets)")]
@@ -116,9 +114,7 @@ public class MapRenderer : MonoBehaviour
 	private static readonly int GlowSizeProp = Shader.PropertyToID("_GlowSize");
 	private static readonly int GlowIntensityProp = Shader.PropertyToID("_GlowIntensity");
 
-	/// <summary>
-	/// Rebuilds the entire map UI hierarchy (connecting lines, node buttons, stretched paper background, and non-overlapping decorations).
-	/// </summary>
+	// Rebuilds the entire map UI hierarchy (connecting lines, node buttons, stretched paper background, and non-overlapping decorations).
 	public void RenderMap(List<MapNodeData> allNodes, Action<MapNodeData> onNodeClickedCallback)
 	{
 		ClearExistingMap();
@@ -332,9 +328,7 @@ public class MapRenderer : MonoBehaviour
 		return Vector2.Distance(p, projection);
 	}
 
-	/// <summary>
-	/// Updates node icons, glow materials, connecting path line highlights, and Fog-of-War positioning for the current map state.
-	/// </summary>
+	// Updates node icons, glow materials, connecting path line highlights, and Fog-of-War positioning for the current map state.
 	public void UpdateAllNodeVisuals(
 		List<MapNodeData> allNodes,
 		HashSet<MapNodeData> visibleNodes,

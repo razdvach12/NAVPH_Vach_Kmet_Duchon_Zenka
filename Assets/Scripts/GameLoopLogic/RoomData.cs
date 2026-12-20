@@ -1,39 +1,31 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Difficulty classification for combat encounter rooms.
-/// </summary>
+// Difficulty classification for combat encounter rooms.
 public enum RoomDifficulty { Easy, Medium, Hard, Boss }
 
-/// <summary>
-/// Defines an enemy spawn slot within a <see cref="RoomData"/> layout, resolved either to a fixed enemy or a random enemy of the given tier.
-/// </summary>
+// Defines an enemy spawn slot within a RoomData layout, resolved either to a fixed enemy or a random enemy of the given tier.
 [System.Serializable]
 public class RoomSlot
 {
     [Range(1, 3)]
     public int tier = 1;
 
-    [Tooltip("Ak je vyplnený, na miesto sa dá vždy tento nepriateľ (napr. boss) - tier sa ignoruje")]
+    [Tooltip("If set, this enemy is always placed here (e.g. a boss) - the tier is ignored.")]
     public EnemyData fixedEnemy;
 
-    [Tooltip("Ľavý horný roh miesta na gride (x = stĺpec zľava, y = riadok zhora)")]
+    [Tooltip("Top left corner of the spot on the grid (x = column from the left, y = row from the top).")]
     public Vector2Int position;
 }
 
-/// <summary>
-/// Resolved enemy instance and its top-left grid coordinates for an active combat encounter.
-/// </summary>
+// Resolved enemy instance and its top-left grid coordinates for an active combat encounter.
 public class PlacedEnemy
 {
     public EnemyData enemy;
     public Vector2Int position;
 }
 
-/// <summary>
-/// ScriptableObject defining an encounter room's difficulty and enemy spawn slots on the combat grid.
-/// </summary>
+// ScriptableObject defining an encounter room's difficulty and enemy spawn slots on the combat grid.
 [CreateAssetMenu(fileName = "NewRoom", menuName = "Combat/Room Data")]
 public class RoomData : ScriptableObject
 {
@@ -49,18 +41,14 @@ public class RoomData : ScriptableObject
         }
     }
 
-    /// <summary>
-    /// Returns the bounding box reserved for a slot of <paramref name="tier"/>, or <c>null</c> to use the enemy's exact preset dimensions.
-    /// </summary>
+    // Returns the bounding box reserved for a slot of tier, or null to use the enemy's exact preset dimensions.
     public static Vector2Int? GetSlotSize(int tier)
     {
         if (tier == 1) return new Vector2Int(5, 5);
         return null;
     }
 
-    /// <summary>
-    /// Resolves each room slot to a fixed or randomly chosen enemy of matching tier and centers it within its reserved slot bounds.
-    /// </summary>
+    // Resolves each room slot to a fixed or randomly chosen enemy of matching tier and centers it within its reserved slot bounds.
     public List<PlacedEnemy> PickEnemies(List<EnemyData> enemyPool)
     {
         var result = new List<PlacedEnemy>();
@@ -75,7 +63,7 @@ public class RoomData : ScriptableObject
 
             if (enemyPool == null || enemyPool.Count == 0)
             {
-                Debug.LogWarning($"Room {name}: zoznam Enemy Pool na TurnManager je prázdny - nie je z koho vyberať.");
+                Debug.LogWarning($"Room {name}: the Enemy Pool list on TurnManager is empty - there is nobody to pick from.");
                 result.Add(null);
                 continue;
             }
@@ -83,7 +71,7 @@ public class RoomData : ScriptableObject
             var candidates = enemyPool.FindAll(e => e != null && e.bodyPreset != null && e.tier == slot.tier);
             if (candidates.Count == 0)
             {
-                Debug.LogWarning($"Room {name}: v zozname nepriateľov nie je nikto z tieru {slot.tier}.");
+                Debug.LogWarning($"Room {name}: the enemy list has nobody of tier {slot.tier}.");
                 result.Add(null);
                 continue;
             }

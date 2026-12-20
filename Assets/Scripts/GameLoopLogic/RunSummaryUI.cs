@@ -5,48 +5,48 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Súhrn runu (FinalScene) - sem sa dostane hráč po porazení bossa aj po smrti.
-//  - Smrť:  najprv FirstInteractionMessage ("YOU HAVE DIED" + PROCEED), po PROCEED stránka AllStatsSummary.
-//  - Výhra: rovno AllStatsSummary.
-// AllStatsSummary: štatistiky runu, HP grid, zbrane (sloty Weapon1..N, plnia sa po riadkoch zľava doprava),
-// relikvie (plnia sa sprava doľava) a animovaná postava, za ktorú hráč hral. Nevyplnené sloty sa skryjú.
-// Skript sa do FinalScene pridá sám (netreba ho ručne dávať na objekt), dá sa ale dať aj ručne.
+// Run summary (FinalScene) - the player gets here after defeating the boss and after dying.
+//  - Death:   first FirstInteractionMessage ("YOU HAVE DIED" + PROCEED), after PROCEED the AllStatsSummary page.
+//  - Victory: straight to AllStatsSummary.
+// AllStatsSummary: run statistics, HP grid, weapons (slots Weapon1..N, filled row by row from left to right),
+// relics (filled from right to left) and the animated character the player played as. Unused slots are hidden.
+// The script adds itself to FinalScene (no need to put it on an object by hand), but it can also be added manually.
 public class RunSummaryUI : MonoBehaviour
 {
-    // Nastaví TurnManager pred načítaním FinalScene (true = porazený boss, false = smrť)
+    // Set by TurnManager before FinalScene loads (true = boss defeated, false = death)
     public static bool LastRunWon;
 
-    // Nastaví TurnManager, keď hráč po smrti klikol Continue v DefeatCanvas - správa o smrti sa už neukáže, rovno štatistiky
+    // Set by TurnManager when the player clicked Continue in DefeatCanvas after dying - the death message is skipped, stats are shown right away
     public static bool SkipDeathMessage;
 
-    [Tooltip("Úvodná stránka po smrti (FirstInteractionMessage). Prázdne = nájde sa podľa mena")]
+    [Tooltip("Intro page after death (FirstInteractionMessage). Empty = found by name.")]
     [SerializeField] private GameObject firstPage;
 
-    [Tooltip("Stránka so štatistikami (AllStatsSummary). Prázdne = nájde sa podľa mena")]
+    [Tooltip("Statistics page (AllStatsSummary). Empty = found by name.")]
     [SerializeField] private GameObject statsPage;
 
-    [Tooltip("Sloty relikvií (Image). Prázdne = nájdu sa objekty s 'Relic' v mene pod AllStatsSummary; ak žiadne nie sú, vytvoria sa vpravo hore")]
+    [Tooltip("Relic slots (Image). Empty = objects with 'Relic' in their name under AllStatsSummary are used; if there are none, they are created in the top right.")]
     [SerializeField] private List<Image> relicSlots = new List<Image>();
 
-    [Header("Automaticky vytvorené sloty relikvií (ak v scéne žiadne nie sú)")]
+    [Header("Automatically created relic slots (if the scene has none)")]
     [SerializeField] private int autoRelicSlotCount = 8;
     [SerializeField] private float autoRelicSlotSize = 77f;
     [SerializeField] private float autoRelicSlotSpacing = 24f;
     [SerializeField] private Vector2 autoRelicMargin = new Vector2(28f, 24f);
 
-    [Header("Veľkosť ikon zbraní a relikvií")]
-    [Tooltip("Koľko zo slotu ikona zaberie (1 = celý slot). Ikona sa zväčší na veľkosť slotu so zachovaným pomerom strán - nie je roztiahnutá")]
+    [Header("Weapon and relic icon size")]
+    [Tooltip("How much of the slot the icon takes up (1 = the whole slot). The icon is scaled to the slot size keeping its aspect ratio - it is not stretched.")]
     [Range(0.2f, 1.5f)] [SerializeField] private float iconFill = 1f;
 
-    // Pôvodná veľkosť slotu zo scény (aby sa ikona vždy prispôsobila slotu, nie predošlej ikone)
+    // Original slot size from the scene (so the icon always fits the slot, not the previous icon)
     private readonly Dictionary<Image, Vector2> slotSizes = new Dictionary<Image, Vector2>();
 
-    [Tooltip("HP grid v náhľade bol navrhnutý pre 4x4 - väčší grid sa zmenší, aby sa zmestil")]
+    [Tooltip("The HP grid preview was designed for 4x4 - a bigger grid is scaled down to fit.")]
     [SerializeField] private int designedGridSize = 4;
 
     private bool filled;
 
-    // --- AUTOMATICKÉ PRIDANIE DO FinalScene ---
+    // --- AUTOMATIC SETUP IN FinalScene ---
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RegisterSceneHook()
@@ -59,7 +59,7 @@ public class RunSummaryUI : MonoBehaviour
     {
         if (!IsFinalScene(scene) && !IsThanksScene(scene)) return;
 
-        // Už je v scéne zapnutý súhrn - netreba pridávať ďalší (vypnutý, napr. v ThanksScene, sa nepočíta)
+        // A summary is already active in the scene - no need to add another one (an inactive one, e.g. in ThanksScene, doesn't count)
         foreach (RunSummaryUI existing in FindObjectsByType<RunSummaryUI>(FindObjectsInactive.Include))
         {
             if (existing.enabled && existing.gameObject.activeInHierarchy) return;
@@ -68,23 +68,23 @@ public class RunSummaryUI : MonoBehaviour
         GameObject stats = FindInScene(scene, "AllStatsSummary");
         if (stats == null)
         {
-            Debug.LogWarning($"RunSummaryUI: v scéne {scene.name} chýba objekt AllStatsSummary.");
+            Debug.LogWarning($"RunSummaryUI: the AllStatsSummary object is missing in scene {scene.name}.");
             return;
         }
 
-        // Na objekt, ktorý je vždy zapnutý (Canvas), aby sa Awake/Start určite zavolali
+        // Put on an object that is always active (Canvas), so Awake/Start are sure to be called
         Transform host = stats.transform.parent != null ? stats.transform.parent : stats.transform;
         host.gameObject.AddComponent<RunSummaryUI>();
     }
 
-    // --- PRIEBEH ---
+    // --- FLOW ---
 
     private void Awake()
     {
-        // Awake sa volá aj na vypnutom komponente - vypnutý RunSummaryUI (napr. v ThanksScene) nesmie nič zobraziť
+        // Awake is called even on a disabled component - a disabled RunSummaryUI (e.g. in ThanksScene) must not show anything
         if (!enabled) return;
 
-        // Súhrn runu patrí do FinalScene a do ThanksScene (poďakovanie + štatistiky)
+        // The run summary belongs to FinalScene and ThanksScene (thanks + stats)
         Scene scene = gameObject.scene;
         bool thanksScene = IsThanksScene(scene);
         if (!IsFinalScene(scene) && !thanksScene)
@@ -97,10 +97,10 @@ public class RunSummaryUI : MonoBehaviour
 
         if (thanksScene)
         {
-            // ThanksScene - štatistiky sa ukážu hneď spolu s poďakovaním; tlačidlo do menu má scéna vlastné
+            // ThanksScene - the stats show right away together with the thanks; the scene has its own menu button
             if (statsPage == null)
             {
-                Debug.LogWarning("RunSummaryUI: v ThanksScene chýba objekt AllStatsSummary.");
+                Debug.LogWarning("RunSummaryUI: the AllStatsSummary object is missing in ThanksScene.");
                 enabled = false;
                 return;
             }
@@ -112,7 +112,7 @@ public class RunSummaryUI : MonoBehaviour
 
         if (statsPage == null)
         {
-            Debug.LogWarning("RunSummaryUI: nie je priradená stránka so štatistikami (AllStatsSummary).");
+            Debug.LogWarning("RunSummaryUI: no statistics page (AllStatsSummary) is assigned.");
             enabled = false;
             return;
         }
@@ -125,19 +125,19 @@ public class RunSummaryUI : MonoBehaviour
 
         if (LastRunWon || firstPage == null || skipDeathMessage)
         {
-            // Výhra (alebo smrť, ktorú už oznámil DefeatCanvas) - rovno súhrn
+            // Victory (or a death already announced by DefeatCanvas) - straight to the summary
             ShowStats();
         }
         else
         {
-            // Smrť - najprv správa "YOU HAVE DIED", súhrn až po PROCEED
+            // Death - first the "YOU HAVE DIED" message, the summary only after PROCEED
             statsPage.SetActive(false);
             firstPage.SetActive(true);
         }
     }
 
-    // ThanksScene: z AllStatsSummary ostane iba postava na podstavci (PlayerSection) - štatistiky, zbrane
-    // a relikvie sa neukážu, aby neprekrývali poďakovanie. Tlačidlo do menu je úplne vpredu.
+    // ThanksScene: only the character on the pedestal (PlayerSection) stays from AllStatsSummary - stats, weapons
+    // and relics are not shown so they don't cover the thanks text. The menu button is in front of everything.
     private void ShowThanksPage()
     {
         statsPage.SetActive(true);
@@ -145,7 +145,7 @@ public class RunSummaryUI : MonoBehaviour
         Transform statsSection = FindChild(statsPage.transform, "StatsSection");
         if (statsSection != null) statsSection.gameObject.SetActive(false);
 
-        // Tlačidlo, ktoré bolo skopírované do AllStatsSummary, sa skryje - funkčné je to priamo na Canvase
+        // The button copied into AllStatsSummary is hidden - the working one is directly on the Canvas
         foreach (Transform t in statsPage.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == "BackToMenuButton") t.gameObject.SetActive(false);
@@ -158,7 +158,7 @@ public class RunSummaryUI : MonoBehaviour
             foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name != "BackToMenuButton" || t.IsChildOf(statsPage.transform)) continue;
-                t.SetAsLastSibling(); // posledné dieťa Canvasu = vykreslí sa nad všetkým
+                t.SetAsLastSibling(); // last child of the Canvas = drawn above everything
             }
         }
     }
@@ -170,7 +170,7 @@ public class RunSummaryUI : MonoBehaviour
         FillStats();
     }
 
-    // Tlačidlo MENU - najprv ThanksScene (poďakovanie), odtiaľ sa ide do menu
+    // MENU button - first ThanksScene (thanks), from there on to the menu
     public void BackToMenu()
     {
         if (LoadingScene.IsBusy) return;
@@ -179,7 +179,7 @@ public class RunSummaryUI : MonoBehaviour
         LoadingScene.Load(SceneIds.ThanksName);
     }
 
-    // Tlačidlá z návrhu majú v OnClick iba prepínanie objektov (SetActive) - vypneme ho a dáme vlastnú akciu
+    // The buttons from the design only toggle objects in OnClick (SetActive) - we turn that off and add our own action
     private static void HookButton(Transform buttonRoot, UnityAction action)
     {
         if (buttonRoot == null) return;
@@ -199,7 +199,7 @@ public class RunSummaryUI : MonoBehaviour
 
     private void FillStats()
     {
-        if (filled) return; // Grid sa nesmie zmenšiť dvakrát
+        if (filled) return; // The grid must not be scaled down twice
         filled = true;
 
         PlayerStats stats = PlayerStats.Instance;
@@ -223,7 +223,7 @@ public class RunSummaryUI : MonoBehaviour
         FitHealthGrid(stats);
     }
 
-    // Text v objekte s daným názvom (alebo v jeho deťoch)
+    // Text in the object with the given name (or in its children)
     private TMP_Text FindText(string objectName)
     {
         foreach (TMP_Text text in statsPage.GetComponentsInChildren<TMP_Text>(true))
@@ -233,7 +233,7 @@ public class RunSummaryUI : MonoBehaviour
         return null;
     }
 
-    // --- ZBRANE: sloty Weapon1..N, plnia sa po riadkoch zhora nadol, v riadku zľava doprava ---
+    // --- WEAPONS: slots Weapon1..N, filled row by row from top to bottom, left to right within a row ---
 
     private void FillWeapons(PlayerStats stats)
     {
@@ -252,8 +252,8 @@ public class RunSummaryUI : MonoBehaviour
             Vector3 pa = a.rectTransform.position;
             Vector3 pb = b.rectTransform.position;
             float rowTolerance = Mathf.Max(a.rectTransform.rect.height, 1f) * Mathf.Abs(a.rectTransform.lossyScale.y) * 0.5f;
-            if (Mathf.Abs(pa.y - pb.y) > rowTolerance) return pb.y.CompareTo(pa.y); // vyšší riadok skôr
-            return pa.x.CompareTo(pb.x); // v riadku zľava doprava
+            if (Mathf.Abs(pa.y - pb.y) > rowTolerance) return pb.y.CompareTo(pa.y); // higher row first
+            return pa.x.CompareTo(pb.x); // left to right within a row
         });
 
         int next = 0;
@@ -262,7 +262,7 @@ public class RunSummaryUI : MonoBehaviour
             if (weapon == null || weapon.weaponIcon == null) continue;
             if (next >= slots.Count)
             {
-                Debug.LogWarning("RunSummaryUI: hráč má viac zbraní, ako je slotov Weapon vo FinalScene.");
+                Debug.LogWarning("RunSummaryUI: the player has more weapons than there are Weapon slots in FinalScene.");
                 break;
             }
             SetSlot(slots[next++], weapon.weaponIcon);
@@ -270,7 +270,7 @@ public class RunSummaryUI : MonoBehaviour
         for (int i = next; i < slots.Count; i++) SetSlot(slots[i], null);
     }
 
-    // --- RELIKVIE: plnia sa sprava doľava (prvá relikvia v slote úplne vpravo) ---
+    // --- RELICS: filled from right to left (the first relic goes in the rightmost slot) ---
 
     private void FillRelics(PlayerStats stats)
     {
@@ -283,7 +283,7 @@ public class RunSummaryUI : MonoBehaviour
             Vector3 pb = b.rectTransform.position;
             float rowTolerance = Mathf.Max(a.rectTransform.rect.height, 1f) * Mathf.Abs(a.rectTransform.lossyScale.y) * 0.5f;
             if (Mathf.Abs(pa.y - pb.y) > rowTolerance) return pb.y.CompareTo(pa.y);
-            return pb.x.CompareTo(pa.x); // sprava doľava
+            return pb.x.CompareTo(pa.x); // right to left
         });
 
         int next = 0;
@@ -292,7 +292,7 @@ public class RunSummaryUI : MonoBehaviour
             if (relic == null || relic.icon == null) continue;
             if (next >= slots.Count)
             {
-                Debug.LogWarning("RunSummaryUI: hráč má viac relikvií, ako je slotov vo FinalScene.");
+                Debug.LogWarning("RunSummaryUI: the player has more relics than there are slots in FinalScene.");
                 break;
             }
             SetSlot(slots[next++], relic.icon);
@@ -322,7 +322,7 @@ public class RunSummaryUI : MonoBehaviour
         return CreateRelicSlots();
     }
 
-    // V scéne nie sú sloty relikvií - vytvoríme rad štvorčekov vpravo hore (rovnaký vzhľad ako sloty zbraní)
+    // The scene has no relic slots - create a row of squares in the top right (same look as the weapon slots)
     private List<Image> CreateRelicSlots()
     {
         var result = new List<Image>();
@@ -369,7 +369,7 @@ public class RunSummaryUI : MonoBehaviour
         return result;
     }
 
-    // Vyplnený slot = ikona (prispôsobená slotu bez deformácie); prázdny slot sa skryje (ostáva na mieste, aby sa rozloženie nepohlo)
+    // Filled slot = icon (fitted to the slot without distortion); an empty slot is hidden (it stays in place so the layout doesn't move)
     private void SetSlot(Image slot, Sprite icon)
     {
         if (!slot.gameObject.activeSelf) slot.gameObject.SetActive(true);
@@ -388,7 +388,7 @@ public class RunSummaryUI : MonoBehaviour
             slot.color = Color.white;
             slot.enabled = true;
 
-            // Ikona vyplní slot, ale so zachovaným pomerom strán (natívna veľkosť pixel-art ikon je príliš malá)
+            // The icon fills the slot but keeps its aspect ratio (the native size of pixel-art icons is too small)
             if (!slotSizes.TryGetValue(slot, out Vector2 size))
             {
                 size = slot.rectTransform.sizeDelta;
@@ -399,7 +399,7 @@ public class RunSummaryUI : MonoBehaviour
         }
     }
 
-    // --- POSTAVA: obrázok + rovnaký animator ako v ChoosingCharacterScene ---
+    // --- CHARACTER: image + the same animator as in ChoosingCharacterScene ---
 
     private void FillAvatar(PlayerStats stats)
     {
@@ -407,8 +407,8 @@ public class RunSummaryUI : MonoBehaviour
         Image image = avatar != null ? avatar.GetComponent<Image>() : null;
         if (image == null) return;
 
-        // Natívna veľkosť (aj pri každom snímku animácie), nohy ostávajú na podstavci.
-        // Nastaví sa vždy - aj keď sa FinalScene spustí priamo v editore bez PlayerStats.
+        // Native size (on every animation frame too), the feet stay on the pedestal.
+        // Always applied - even when FinalScene is started directly in the editor without PlayerStats.
         NativeSizeImage nativeSize = avatar.GetComponent<NativeSizeImage>();
         if (nativeSize == null) nativeSize = avatar.gameObject.AddComponent<NativeSizeImage>();
 
@@ -437,14 +437,14 @@ public class RunSummaryUI : MonoBehaviour
         }
     }
 
-    // HP grid sa vygeneruje sám z PlayerStats (GridManager.Start); väčší grid zmenšíme, aby sa zmestil do rámika
+    // The HP grid generates itself from PlayerStats (GridManager.Start); a bigger grid is scaled down to fit the frame
     private void FitHealthGrid(PlayerStats stats)
     {
         Transform hpSection = FindChild(statsPage.transform, "HPSection");
         GridManager grid = (hpSection != null ? hpSection : statsPage.transform).GetComponentInChildren<GridManager>(true);
         if (grid == null) return;
 
-        // Súhrn ukazuje max health, nie aktuálne HP - až keď sa grid vygeneruje (GridManager.Start)
+        // The summary shows max health, not current HP - once the grid has been generated (GridManager.Start)
         StartCoroutine(ShowMaxHpWhenGenerated(grid));
 
         if (stats == null || stats.playerHealthPreset == null) return;
@@ -456,17 +456,17 @@ public class RunSummaryUI : MonoBehaviour
         }
     }
 
-    // Grid sa generuje v GridManager.Start (po zapnutí stránky) - počkáme, kým to prebehne, a potom ukážeme max HP
+    // The grid is generated in GridManager.Start (after the page is turned on) - wait for that, then show max HP
     private System.Collections.IEnumerator ShowMaxHpWhenGenerated(GridManager grid)
     {
         yield return null;
         if (grid != null) grid.ShowAllAtMaxHp();
     }
 
-    // --- POMOCNÉ ---
+    // --- HELPERS ---
 
-    // Podľa mena scény (nie Build Indexu - ten sa pri zmene poradia v Build Settings posunie a trafil by inú scénu).
-    // Súbor scény sa volá FInalScene, preto obe varianty.
+    // By scene name (not Build Index - that shifts when the order in Build Settings changes and would hit a different scene).
+    // The scene file is called FInalScene, hence the case-insensitive check.
     private static bool IsFinalScene(Scene scene) =>
         string.Equals(scene.name, "FinalScene", System.StringComparison.OrdinalIgnoreCase);
 
@@ -482,7 +482,7 @@ public class RunSummaryUI : MonoBehaviour
         return null;
     }
 
-    // Objekt podľa mena (aj vypnutý) priamo v práve načítanej scéne - nezávisí od toho, ktorá scéna je aktívna
+    // Object by name (inactive ones too) directly in the scene that was just loaded - doesn't depend on which scene is active
     private static GameObject FindInScene(Scene scene, string objectName)
     {
         if (!scene.IsValid() || !scene.isLoaded) return FindSceneObject(objectName);
@@ -497,7 +497,7 @@ public class RunSummaryUI : MonoBehaviour
         return null;
     }
 
-    // Objekt v aktívnej scéne podľa mena (aj vypnutý)
+    // Object by name in the active scene (inactive ones too)
     private static GameObject FindSceneObject(string objectName)
     {
         foreach (Transform t in FindObjectsByType<Transform>(FindObjectsInactive.Include))

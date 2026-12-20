@@ -2,10 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Triggers a mocking merchant speech bubble (<see cref="ItemDescriptionBubble"/>) with a laughing portrait bounce
-/// whenever the player attempts to buy a shop item without enough gold. Self-instantiates on first use.
-/// </summary>
+// Triggers a mocking merchant speech bubble (ItemDescriptionBubble) with a laughing portrait bounce
+// whenever the player attempts to buy a shop item without enough gold. Self-instantiates on first use.
 public class MerchantTaunt : MonoBehaviour
 {
     // {0} is replaced with the missing gold amount.
@@ -25,7 +23,7 @@ public class MerchantTaunt : MonoBehaviour
         "Did you just try to pay me with hopes and dreams?",
     };
 
-    [Tooltip("Ako dlho (v sekundách) obchodník hovorí posmešok")]
+    [Tooltip("How long (in seconds) the merchant says the taunt.")]
     public float showDuration = 2.6f;
 
     private static MerchantTaunt instance;
@@ -35,9 +33,7 @@ public class MerchantTaunt : MonoBehaviour
     private RectTransform merchant;
     private Vector3 merchantBaseScale;
 
-    /// <summary>
-    /// Displays a non-repeating taunt line in the merchant's speech bubble and plays a brief laughing hop on the merchant portrait.
-    /// </summary>
+    // Displays a non-repeating taunt line in the merchant's speech bubble and plays a brief laughing hop on the merchant portrait.
     public static void Taunt(ShopSlotUI slot, int missingGold)
     {
         // Do nothing outside the shop (e.g., ChestScene has no merchant speech bubble).

@@ -1,10 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Keeps a UI <see cref="Image"/> sized to its sprite's native dimensions, even when animated by an Animator.
-/// Optionally anchors the bottom edge so characters stay grounded on pedestals across frame size changes.
-/// </summary>
+// Keeps a UI Image sized to its sprite's native dimensions, even when animated by an Animator.
+// Optionally anchors the bottom edge so characters stay grounded on pedestals across frame size changes.
 [RequireComponent(typeof(Image))]
 public class NativeSizeImage : MonoBehaviour
 {
@@ -37,9 +35,7 @@ public class NativeSizeImage : MonoBehaviour
         if (image.sprite != lastSprite) Apply();
     }
 
-    /// <summary>
-    /// Applies the current sprite's native pixel dimensions to the <see cref="Image"/>.
-    /// </summary>
+    // Applies the current sprite's native pixel dimensions to the Image.
     public void Apply()
     {
         if (image == null) image = GetComponent<Image>();

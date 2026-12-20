@@ -1,14 +1,10 @@
 using UnityEngine;
 
-/// <summary>
-/// Element type of a grid block, governing its visual variant and passive combat behavior.
-/// </summary>
+// Element type of a grid block, governing its visual variant and passive combat behavior.
 public enum BlockElement { None, Basic, Lava, Ice, Rock, Nature }
 
-/// <summary>
-/// Visual and state controller for an individual HP or weapon block inside a <see cref="GridSlot"/>.
-/// Manages 1–3 stacked tower layers, damage/healing/growth, layer-break animations, and Max HP upgrade pulsing.
-/// </summary>
+// Visual and state controller for an individual HP or weapon block inside a GridSlot.
+// Manages 1–3 stacked tower layers, damage/healing/growth, layer-break animations, and Max HP upgrade pulsing.
 public class SlotValue : MonoBehaviour
 {
     public BlockElement element;
@@ -25,7 +21,7 @@ public class SlotValue : MonoBehaviour
     [SerializeField] private GameObject middleLayer;
     [SerializeField] private GameObject topLayer;
 
-    [Header("Break Animation (Animator s triggermi BreakTop / BreakMiddle / BreakBottom)")]
+    [Header("Break Animation (Animator with the triggers BreakTop / BreakMiddle / BreakBottom)")]
     [SerializeField] private RuntimeAnimatorController breakAnimatorController;
 
     // Animator trigger names corresponding to layer 1 (bottom), 2 (middle), and 3 (top).
@@ -81,9 +77,7 @@ public class SlotValue : MonoBehaviour
     // Probability that a living Rock cell grows by +1 HP at the end of the round.
     public const float RockGrowChance = 0.5f;
 
-    /// <summary>
-    /// Returns the dodge probability of an Ice cell based on its current thickness (1 = 20%, 2 = 35%, 3 = 50%).
-    /// </summary>
+    // Returns the dodge probability of an Ice cell based on its current thickness (1 = 20%, 2 = 35%, 3 = 50%).
     public static float GetIceDodgeChance(int thickness)
     {
         return thickness switch
@@ -127,9 +121,7 @@ public class SlotValue : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Increases current thickness (up to 3), raising <see cref="maxThickness"/> as well if exceeded (used by Rock and Nature growth).
-    /// </summary>
+    // Increases current thickness (up to 3), raising maxThickness as well if exceeded (used by Rock and Nature growth).
     public void Grow(int amount)
     {
         if (!IsAlive) return;
@@ -169,10 +161,8 @@ public class SlotValue : MonoBehaviour
         ApplyLayerColors();
     }
 
-    /// <summary>
-    /// Smoothly pulses missing HP layers between current HP (<c>t = 0</c>) and Max HP (<c>t = 1</c>) during HP upgrades or healing targeting,
-    /// letting the player see both current damage and full capacity/element of damaged or depleted cells.
-    /// </summary>
+    // Smoothly pulses missing HP layers between current HP (t = 0) and Max HP (t = 1) during HP upgrades or healing targeting,
+    // letting the player see both current damage and full capacity/element of damaged or depleted cells.
     public void SetMaxHpPulse(bool active, float pulseT)
     {
         bool stateChanged = maxHpPulseActive != active;

@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Combat action triggered when activating a <see cref="ConsumableData"/> item.
-/// </summary>
+// Combat action triggered when activating a ConsumableData item.
 public enum ConsumableEffect
 {
     None,
@@ -14,10 +12,8 @@ public enum ConsumableEffect
 }
 
 
-/// <summary>
-/// ScriptableObject extending <see cref="ItemData"/> for single-use combat consumables,
-/// optionally carrying one or more targetable <see cref="GridPreset"/> footprints.
-/// </summary>
+// ScriptableObject extending ItemData for single-use combat consumables,
+// optionally carrying one or more targetable GridPreset footprints.
 [CreateAssetMenu(fileName = "NewConsumable", menuName = "Shop/ConsumableData")]
 public class ConsumableData : ItemData
 {
@@ -29,9 +25,7 @@ public class ConsumableData : ItemData
     [HideInInspector]
     public ConsumableData sourceAsset;
 
-    /// <summary>
-    /// Randomly picks one footprint from <see cref="consumableShapes"/>, or returns <c>null</c> if none are configured.
-    /// </summary>
+    // Randomly picks one footprint from consumableShapes, or returns null if none are configured.
     public GridPreset GetRandomShape()
     {
         if (consumableShapes == null || consumableShapes.Length == 0) return null;

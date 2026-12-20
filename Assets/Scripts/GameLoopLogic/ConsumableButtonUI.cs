@@ -3,10 +3,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Interactive slot controller for a consumable item. Supports both UI (Canvas) and 2D world sprites,
-/// handling single-click usage and double-click inspection via <see cref="PlayerInfoBubble"/>.
-/// </summary>
+// Interactive slot controller for a consumable item. Supports both UI (Canvas) and 2D world sprites,
+// handling single-click usage and double-click inspection via PlayerInfoBubble.
 public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 {
 	[Header("Consumable in This Slot (null = empty slot)")]
@@ -36,9 +34,7 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 		lastClickTime = -10f;
 	}
 
-	/// <summary>
-	/// Updates the slot's visual icon to match the currently assigned consumable.
-	/// </summary>
+	// Updates the slot's visual icon to match the currently assigned consumable.
 	public void Refresh()
 	{
 		Sprite icon = consumable != null ? consumable.icon : null;
@@ -111,9 +107,7 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 		}
 	}
 
-	/// <summary>
-	/// Executes the assigned consumable's effect (instant buff/flee or entering grid targeting mode).
-	/// </summary>
+	// Executes the assigned consumable's effect (instant buff/flee or entering grid targeting mode).
 	public void UseConsumable()
 	{
 		if (consumable == null || turnManager == null) return;
@@ -160,9 +154,7 @@ public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 		}
 	}
 
-	/// <summary>
-	/// Clears this slot and removes the consumable from <see cref="PlayerStats"/>.
-	/// </summary>
+	// Clears this slot and removes the consumable from PlayerStats.
 	public void ConsumeItem()
 	{
 		if (consumable == null) return;

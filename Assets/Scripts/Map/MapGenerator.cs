@@ -1,24 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Result of procedural map generation containing all floor nodes and the final top boss node.
-/// </summary>
+// Result of procedural map generation containing all floor nodes and the final top boss node.
 public class GeneratedMap
 {
 	public List<MapNodeData> nodes = new List<MapNodeData>();
 	public MapNodeData bossNode;
 }
 
-/// <summary>
-/// Procedurally builds a branching overworld map graph from a <see cref="MapPreset"/>.
-/// Static so it can be invoked from any scene (such as when starting a run from character selection).
-/// </summary>
+// Procedurally builds a branching overworld map graph from a MapPreset.
+// Static so it can be invoked from any scene (such as when starting a run from character selection).
 public static class MapGenerator
 {
-	/// <summary>
-	/// Generates a complete map graph with non-crossing paths, optional pre-boss choice rooms, and rule-validated room types.
-	/// </summary>
+	// Generates a complete map graph with non-crossing paths, optional pre-boss choice rooms, and rule-validated room types.
 	public static GeneratedMap Generate(MapPreset preset)
 	{
 		int width = Mathf.Max(1, preset.mapWidth);
@@ -186,7 +180,7 @@ public static class MapGenerator
 
 					if (candidates.Count == 0)
 					{
-						Debug.LogWarning($"[{preset.name}] Na jednej z ciest sa nepodarilo umiestniť {rule.nodeType} (pravidlo 'na každej ceste') - pravidlá sú príliš prísne.");
+						Debug.LogWarning($"[{preset.name}] Could not place {rule.nodeType} on one of the paths (rule 'on every path') - the rules are too strict.");
 						break;
 					}
 
@@ -214,7 +208,7 @@ public static class MapGenerator
 				if (candidates.Count == 0)
 				{
 					if (current < rule.min)
-						Debug.LogWarning($"[{preset.name}] {rule.nodeType}: umiestnených iba {current} z minimálne {rule.min} - pravidlá (poschodia/rozostupy) sú príliš prísne.");
+						Debug.LogWarning($"[{preset.name}] {rule.nodeType}: only {current} of at least {rule.min} placed - the rules (floors/spacing) are too strict.");
 					break;
 				}
 

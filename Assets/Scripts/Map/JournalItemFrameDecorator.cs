@@ -2,22 +2,20 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Dynamically pools and positions decorative background frames behind every visible relic and consumable icon
-/// in the map Journal UI, adapting automatically as inventory counts change.
-/// </summary>
+// Dynamically pools and positions decorative background frames behind every visible relic and consumable icon
+// in the map Journal UI, adapting automatically as inventory counts change.
 public class JournalItemFrameDecorator : MonoBehaviour
 {
-	[Header("Kontajnery v PlayerSection (Relics, Consumables)")]
+	[Header("Containers in PlayerSection (Relics, Consumables)")]
 	public Transform[] slotContainers;
 
-	[Header("Vizuál rámika")]
+	[Header("Frame visuals")]
 	public Sprite frameSprite;
 	public Color frameColor = Color.white;
 	public Image.Type imageType = Image.Type.Simple; // Switch to Sliced when using a 9-sliced frame sprite.
-	[Tooltip("O koľko pixelov bude rámik väčší než samotná ikonka")]
+	[Tooltip("How many pixels bigger the frame is than the icon itself.")]
 	public Vector2 framePadding = new Vector2(18f, 18f);
-	[Tooltip("Vynúti štvorcový rámik podľa dlhšej strany ikonky")]
+	[Tooltip("Forces a square frame based on the longer side of the icon.")]
 	public bool makeSquare = true;
 
 	private RectTransform framesParent;

@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Simple UI button helper forwarding named scene transitions through <see cref="LoadingScene"/>.
-/// </summary>
+// Simple UI button helper forwarding named scene transitions through LoadingScene.
 public class SceneController : MonoBehaviour
 {
     public void ChangeScene(string sceneName)

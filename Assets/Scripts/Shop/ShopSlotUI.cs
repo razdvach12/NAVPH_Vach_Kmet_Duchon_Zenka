@@ -3,11 +3,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
-/// <summary>
-/// UI card representing a single purchasable shop offering or free chest reward.
-/// Displays icon, name, relic-discounted price, merchant description bubble on hover, live footprint grid preview
-/// when hovering over weapon/consumable icons, and handles purchase validation, taunts, and upgrade targeting.
-/// </summary>
+// UI card representing a single purchasable shop offering or free chest reward.
+// Displays icon, name, relic-discounted price, merchant description bubble on hover, live footprint grid preview
+// when hovering over weapon/consumable icons, and handles purchase validation, taunts, and upgrade targeting.
 public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Image iconImage;
@@ -15,18 +13,18 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     public TextMeshProUGUI priceText;
     public Button buyButton;
 
-    [Tooltip("Ďalšie tlačidlá, ktoré robia to isté ako buyButton (napr. viditeľný BUY button). Ak je prázdne, automaticky sa nájde child 'BuyButton2'.")]
+    [Tooltip("Other buttons that do the same as buyButton (e.g. the visible BUY button). If empty, the child 'BuyButton2' is found automatically.")]
     public Button[] extraBuyButtons;
 
-    [Tooltip("Ak je zapnuté (alebo ak chýba priceText, napr. v ChestScene), predmet je zadarmo")]
+    [Tooltip("If on (or if priceText is missing, e.g. in ChestScene), the item is free.")]
     public bool isFreeReward = false;
 
-    [Header("Náhľad gridu pri hoveri (zbrane a tvarové consumables)")]
-    [Tooltip("Maximálna lokálna mierka náhľadového gridu v Canvase (väčšie gridy sa zmenšia do plochy ikonky)")]
+    [Header("Grid preview on hover (weapons and shaped consumables)")]
+    [Tooltip("Maximum local scale of the preview grid in the Canvas (bigger grids are scaled down to the icon area).")]
     public float previewMaxLocalScale = 95f;
-    [Tooltip("Akú časť plochy ikonky môže náhľadový grid zabrať")]
+    [Tooltip("How much of the icon area the preview grid may take up.")]
     [Range(0.5f, 1.2f)] public float previewFillRatio = 0.92f;
-    [Tooltip("O koľko zvýšiť Sorting Order náhľadového gridu, aby bol vždy nad kartou predmetu")]
+    [Tooltip("How much to raise the Sorting Order of the preview grid so it is always above the item card.")]
     public int previewSortingOrderBoost = 10;
 
     [HideInInspector]
@@ -49,9 +47,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private float iconOriginalAlphaThreshold;
     private static GridManager cachedTemplateGrid;
 
-    /// <summary>
-    /// Effective price of the assigned item including repeatable-purchase markups and owned relic discounts (without mutating the asset).
-    /// </summary>
+    // Effective price of the assigned item including repeatable-purchase markups and owned relic discounts (without mutating the asset).
     public int CurrentPrice
     {
         get
@@ -147,9 +143,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    /// <summary>
-    /// Populates this slot with <paramref name="newItem"/> (or hides the slot when <c>null</c>) and rolls any preview footprint.
-    /// </summary>
+    // Populates this slot with newItem (or hides the slot when null) and rolls any preview footprint.
     public void SetItem(ItemData newItem)
     {
         HideGridPreview();
@@ -499,9 +493,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         MerchantTaunt.Taunt(this, missing);
     }
 
-    /// <summary>
-    /// Attempts to purchase or claim the assigned item, validating gold and inventory capacity or initiating grid-upgrade targeting.
-    /// </summary>
+    // Attempts to purchase or claim the assigned item, validating gold and inventory capacity or initiating grid-upgrade targeting.
     public void TryBuyItem()
     {
         if (assignedItem == null) return;
@@ -514,7 +506,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         {
             if (!free && stats.money < CurrentPrice)
             {
-                Debug.Log("Nemáš dosť goldov na tento upgrade!");
+                Debug.Log("You don't have enough gold for this upgrade!");
                 OnNotEnoughMoney(stats);
                 return;
             }
@@ -563,20 +555,20 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             // --- INVENTORY CAPACITY & UNIQUENESS CHECKS (max 4 weapons, max 4 consumables, unique relics) ---
             if (assignedItem.itemType == ItemType.Weapon && stats.unlockedWeapons.Count >= 4)
             {
-                Debug.Log("Máš plný arzenál! Nemôžeš niesť viac ako 4 zbrane.");
+                Debug.Log("Your arsenal is full! You can't carry more than 4 weapons.");
                 return; 
             }
 
             if (assignedItem.itemType == ItemType.Consumable && stats.consumables.Count >= 4)
             {
-                Debug.Log("Máš plný inventár potionov! Nemôžeš niesť viac ako 4 potiony.");
+                Debug.Log("Your potion inventory is full! You can't carry more than 4 potions.");
                 return;
             }
 
             // Relics have no slot limit, but each distinct relic can only be owned once.
             if (assignedItem.itemType == ItemType.Relic && stats.HasRelicItem(assignedItem))
             {
-                Debug.Log($"Relikviu {assignedItem.itemName} už máš! Každú relikviu môžeš mať len raz.");
+                Debug.Log($"You already have the relic {assignedItem.itemName}! You can only have each relic once.");
                 return;
             }
 
@@ -584,8 +576,8 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             if (free || stats.TrySpendMoney(paidPrice))
             {
                 Debug.Log(free
-                    ? $"Vyberám odmenu: {assignedItem.itemName}."
-                    : $"Kupujem {assignedItem.itemName} za {paidPrice} goldov.");
+                    ? $"Picking reward: {assignedItem.itemName}."
+                    : $"Buying {assignedItem.itemName} for {paidPrice} gold.");
 
                 ItemData itemToAdd = CreatePurchasedItemWithLockedShape(assignedItem);
                 stats.AddPurchasedItem(itemToAdd);
@@ -608,7 +600,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             }
             else
             {
-                Debug.Log("Nemáš dosť goldov na tento predmet!");
+                Debug.Log("You don't have enough gold for this item!");
                 OnNotEnoughMoney(stats);
             }
         }
@@ -625,13 +617,13 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         {
             if (!stats.TrySpendMoney(CurrentPrice))
             {
-                Debug.Log("Nemáš dosť goldov na tento upgrade!");
+                Debug.Log("You don't have enough gold for this upgrade!");
                 OnNotEnoughMoney(stats);
                 return;
             }
         }
 
-        Debug.Log($"Aplikovaný upgrade: {assignedItem.itemName}");
+        Debug.Log($"Upgrade applied: {assignedItem.itemName}");
         PlayPurchaseSound();
 
         // Keep repeatable upgrades stocked at their increased price in the shop (free chest rewards clear normally).

@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Constrains the minimum and maximum occurrences of a room type along every generated path within a floor range.
-/// </summary>
+// Constrains the minimum and maximum occurrences of a room type along every generated path within a floor range.
 [System.Serializable]
 public class PathCountRule
 {
@@ -18,9 +16,7 @@ public class PathCountRule
 	public int maxFloor = 10;
 }
 
-/// <summary>
-/// Enforces a minimum number of intervening nodes along connected paths before the same room type may repeat.
-/// </summary>
+// Enforces a minimum number of intervening nodes along connected paths before the same room type may repeat.
 [System.Serializable]
 public class CooldownRule
 {
@@ -29,37 +25,31 @@ public class CooldownRule
 	public int minDistanceBetween = 2;
 }
 
-/// <summary>
-/// Constrains the total global count (rolled between <see cref="min"/> and <see cref="max"/>) and floor range for a room type across the whole map.
-/// </summary>
+// Constrains the total global count (rolled between min and max) and floor range for a room type across the whole map.
 [System.Serializable]
 public class RoomCountRule
 {
 	public NodeType nodeType = NodeType.Shop;
-	[Tooltip("Minimálny počet na celej mape")]
+	[Tooltip("Minimum count across the whole map.")]
 	public int min = 2;
-	[Tooltip("Maximálny počet na celej mape (min = max -> presný počet)")]
+	[Tooltip("Maximum count across the whole map (min = max -> exact count).")]
 	public int max = 3;
-	[Tooltip("Od ktorého poschodia sa môže objaviť (0 = spodné)")]
+	[Tooltip("From which floor it can appear (0 = bottom).")]
 	public int minFloor = 1;
-	[Tooltip("Po ktoré poschodie sa môže objaviť")]
+	[Tooltip("Up to which floor it can appear.")]
 	public int maxFloor = 11;
 }
 
-/// <summary>
-/// Forces every node on a specific floor index to be assigned a fixed <see cref="NodeType"/> (e.g., floor 0 = Encounter).
-/// </summary>
+// Forces every node on a specific floor index to be assigned a fixed NodeType (e.g., floor 0 = Encounter).
 [System.Serializable]
 public class FixedFloorRule
 {
-	[Tooltip("Číslo poschodia (0 = spodné)")]
+	[Tooltip("Floor number (0 = bottom).")]
 	public int floor = 0;
 	public NodeType nodeType = NodeType.Encounter;
 }
 
-/// <summary>
-/// Maps an inclusive floor range to a combat <see cref="RoomDifficulty"/> for standard Encounter nodes.
-/// </summary>
+// Maps an inclusive floor range to a combat RoomDifficulty for standard Encounter nodes.
 [System.Serializable]
 public class EncounterDifficultyRule
 {
@@ -68,14 +58,10 @@ public class EncounterDifficultyRule
 	public RoomDifficulty difficulty = RoomDifficulty.Easy;
 }
 
-/// <summary>
-/// Validates cooldown spacing constraints along forward and backward graph edges during procedural room assignment.
-/// </summary>
+// Validates cooldown spacing constraints along forward and backward graph edges during procedural room assignment.
 public static class MapRuleValidator
 {
-	/// <summary>
-	/// Returns <c>true</c> if placing <paramref name="typeToPlace"/> on <paramref name="targetNode"/> satisfies all configured <see cref="CooldownRule"/> distances.
-	/// </summary>
+	// Returns true if placing typeToPlace on targetNode satisfies all configured CooldownRule distances.
 	public static bool CanPlaceNodeType(
 		MapNodeData targetNode,
 		NodeType typeToPlace,

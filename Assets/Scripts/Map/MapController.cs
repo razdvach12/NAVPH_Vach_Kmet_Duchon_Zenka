@@ -2,30 +2,28 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Coordinates the overworld map scene: renders the active <see cref="MapRunState"/>, applies character-specific
-/// hand sprites holding the map, drives Fog-of-War visibility and camera scrolling, and loads encounter/event scenes when nodes are clicked.
-/// </summary>
+// Coordinates the overworld map scene: renders the active MapRunState, applies character-specific
+// hand sprites holding the map, drives Fog-of-War visibility and camera scrolling, and loads encounter/event scenes when nodes are clicked.
 public class MapController : MonoBehaviour
 {
 	[Header("References")]
-	[Tooltip("Použije sa iba ak mapa ešte nebola vygenerovaná (napr. MapScene spustená priamo v editore). Normálne sa mapa generuje pri odchode z výberu postavy.")]
+	[Tooltip("Used only if the map has not been generated yet (e.g. MapScene started directly in the editor). Normally the map is generated when leaving character selection.")]
 	public MapPreset fallbackPreset;
 	public MapRenderer mapRenderer;
 	public RectTransform mapContent; // The scrollable panel containing the map
 
-	[Header("Ruky podľa postavy")]
-	[Tooltip("Ruka držiaca mapu. Ak nie je priradená, hľadá sa objekt s menom RightHand.")]
+	[Header("Hands based on the character")]
+	[Tooltip("Hand holding the map. If not assigned, an object named RightHand is looked up.")]
 	public UnityEngine.UI.Image handImage;
-	[Tooltip("Prst ukazujúci na mapu. Ak nie je priradený, hľadá sa objekt s menom Prsticek.")]
+	[Tooltip("Finger pointing at the map. If not assigned, an object named Prsticek is looked up.")]
 	public UnityEngine.UI.Image fingerImage;
-	[Tooltip("Ľavá ruka za mapou. Ak nie je priradená, hľadá sa LeftHand/Hand.")]
+	[Tooltip("Left hand behind the map. If not assigned, LeftHand/Hand is looked up.")]
 	public UnityEngine.UI.Image leftHandImage;
-	[Tooltip("Palec ľavej ruky cez mapu. Ak nie je priradený, hľadá sa LeftHand/Finger.")]
+	[Tooltip("Left thumb over the map. If not assigned, LeftHand/Finger is looked up.")]
 	public UnityEngine.UI.Image leftThumbImage;
 
 	[Header("Visibility & Scroll Settings")]
-	[Tooltip("Ak je vypnuté, mapa sa rovno otvorí dole bez úvodného preletu od bossa")]
+	[Tooltip("If off, the map opens straight at the bottom without the intro pan from the boss.")]
 	public bool playIntroPan = false;
 	[Tooltip("How many steps ahead the player can see (2 or 3)")]
 	public int visionRange = 3;
@@ -33,9 +31,9 @@ public class MapController : MonoBehaviour
 	public float introPanDuration = 3.0f;
 	[Tooltip("Vertical offset to keep the current node nicely centered on screen")]
 	public float verticalScreenOffset = -250f;
-	[Tooltip("Ako dlho sa čaká po kliku na uzol (posun mapy), kým sa začne načítavať scéna")]
+	[Tooltip("How long to wait after clicking a node (map scroll) before the scene starts loading.")]
 	public float enterNodeDelay = 0.5f;
-	[Tooltip("Zápornejšie číslo = kamera na začiatku intra začína vyššie nad Bossom")]
+	[Tooltip("More negative number = the camera starts higher above the Boss at the start of the intro.")]
 	public float introTopOffset = -150f;
 
 	private bool canPlayerClick = false;
@@ -43,10 +41,8 @@ public class MapController : MonoBehaviour
 	// Active MapController instance while MapScene is loaded (null outside MapScene).
 	private static MapController active;
 
-	/// <summary>
-	/// True only while the player is idle on the map ready to select their next node
-	/// (excludes intro pan, node-entry scrolling, and post-boss transitions; gates manual saving).
-	/// </summary>
+	// True only while the player is idle on the map ready to select their next node
+	// (excludes intro pan, node-entry scrolling, and post-boss transitions; gates manual saving).
 	public static bool IsWaitingForPlayer => active != null && active.canPlayerClick;
 
 	private void Awake() => active = this;
@@ -70,7 +66,7 @@ public class MapController : MonoBehaviour
 
 		if (!MapRunState.HasActiveMap)
 		{
-			Debug.LogWarning("MapController: mapa ešte nebola vygenerovaná (scéna spustená priamo?) - generujem z Fallback Preset.");
+			Debug.LogWarning("MapController: the map hasn't been generated yet (scene started directly?) - generating from Fallback Preset.");
 			MapRunState.StartNewRun(fallbackPreset);
 			if (!MapRunState.HasActiveMap) return;
 		}
@@ -90,7 +86,7 @@ public class MapController : MonoBehaviour
 		}
 		else
 		{
-			// Returning from a room — snap directly to the current node and set Fog of War immediately without replaying the intro.
+			// Returning from a room - snap directly to the current node and set Fog of War immediately without replaying the intro.
 			mapContent.anchoredPosition = GetScrollPositionFor(MapRunState.CurrentNode);
 			UpdateFogOfWar(updateFogVisual: true, instantFog: true);
 			canPlayerClick = true;
@@ -160,7 +156,7 @@ public class MapController : MonoBehaviour
 		{
 			if (image.name == childName && image.transform.parent != null && image.transform.parent.name == parentName) return image;
 		}
-		Debug.LogWarning($"MapController: v scéne sa nenašiel objekt '{parentName}/{childName}' pre ľavú ruku postavy.");
+		Debug.LogWarning($"MapController: object '{parentName}/{childName}' for the character's left hand was not found in the scene.");
 		return null;
 	}
 
@@ -170,7 +166,7 @@ public class MapController : MonoBehaviour
 		{
 			if (image.name == objectName) return image;
 		}
-		Debug.LogWarning($"MapController: v scéne sa nenašiel objekt '{objectName}' pre ruku postavy.");
+		Debug.LogWarning($"MapController: object '{objectName}' for the character's hand was not found in the scene.");
 		return null;
 	}
 
@@ -364,7 +360,7 @@ public class MapController : MonoBehaviour
 		yield return new WaitWhile(() => LoadingScene.IsBusy);
 		yield return new WaitForSeconds(1.5f);
 
-		Debug.Log("Boss porazený - koniec hry, návrat do menu.");
+		Debug.Log("Boss defeated - end of the game, returning to the menu.");
 		SaveSystem.DeleteSave();
 		MapRunState.Clear();
 		LoadingScene.Load(SceneIds.Menu);

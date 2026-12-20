@@ -1,6 +1,4 @@
-/// <summary>
-/// Holds the encounter configuration selected on the map across scene transitions.
-/// </summary>
+// Holds the encounter configuration selected on the map across scene transitions.
 public static class EncounterSelection
 {
     // Specific room override; takes precedence over NextDifficulty when assigned.

@@ -3,38 +3,36 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Animated gold counter UI that ticks smoothly toward updated balances with scale punches and color flashes,
-/// and bursts the coin icon into orbiting particle shards that reassemble whenever gold is spent.
-/// </summary>
+// Animated gold counter UI that ticks smoothly toward updated balances with scale punches and color flashes,
+// and bursts the coin icon into orbiting particle shards that reassemble whenever gold is spent.
 public class CoinCounterUI : MonoBehaviour
 {
     public TextMeshProUGUI coinText;
 
-    [Header("Odpočítavanie hodnoty")]
-    [Tooltip("Najviac koľko krokov má odpočítavanie (pri -120 a 12 krokoch ide po 10)")]
+    [Header("Value count-down")]
+    [Tooltip("Maximum number of steps in the count-down (with -120 and 12 steps it goes by 10).")]
     [SerializeField] private int maxCountSteps = 12;
-    [Tooltip("Čas medzi krokmi odpočítavania (sekundy)")]
+    [Tooltip("Time between count-down steps (seconds).")]
     [SerializeField] private float stepInterval = 0.045f;
-    [Tooltip("O koľko sa text počas odpočítavania zväčší (1.2 = +20 %)")]
+    [Tooltip("How much the text grows during the count-down (1.2 = +20 %).")]
     [SerializeField] private float textPunchScale = 1.2f;
     [SerializeField] private Color spendColor = new Color(1f, 0.45f, 0.4f, 1f);
     [SerializeField] private Color gainColor = new Color(0.55f, 1f, 0.5f, 1f);
 
-    [Header("Rozbitie ikonky mince (Particle System)")]
-    [Tooltip("Ikonka mince - ak nie je priradená, nájde sa automaticky vedľa textu")]
+    [Header("Coin icon break (Particle System)")]
+    [Tooltip("Coin icon - if not assigned, it is found automatically next to the text.")]
     [SerializeField] private Image coinIcon;
     [SerializeField] private bool breakIconOnSpend = true;
     [SerializeField] private int pieceCount = 9;
-    [Tooltip("Ako ďaleko úlomky odletia (násobok veľkosti ikonky)")]
+    [Tooltip("How far the pieces fly out (multiple of the icon size).")]
     [SerializeField] private float pieceSpread = 1.1f;
-    [Tooltip("Veľkosť úlomku (násobok veľkosti ikonky)")]
+    [Tooltip("Piece size (multiple of the icon size).")]
     [SerializeField] private float pieceSize = 0.38f;
-    [Tooltip("Celkový čas rozbitia a poskladania (sekundy)")]
+    [Tooltip("Total time of breaking and reassembling (seconds).")]
     [SerializeField] private float breakDuration = 0.55f;
-    [Tooltip("Voliteľný materiál pre úlomky - ak je prázdny, použije sa predvolený UI materiál")]
+    [Tooltip("Optional material for the pieces - if empty, the default UI material is used.")]
     [SerializeField] private Material pieceMaterial;
-    [Tooltip("Poradie vykreslenia úlomkov (musí byť nad Canvasom)")]
+    [Tooltip("Sorting order of the pieces (must be above the Canvas).")]
     [SerializeField] private int pieceSortingOrder = 100;
 
     private bool started;
@@ -114,7 +112,7 @@ public class CoinCounterUI : MonoBehaviour
         bool spent = newValue < targetValue;
         targetValue = newValue;
 
-        // Inactive components cannot start coroutines — update the displayed text directly instead.
+        // Inactive components cannot start coroutines - update the displayed text directly instead.
         if (!isActiveAndEnabled)
         {
             displayedValue = targetValue;

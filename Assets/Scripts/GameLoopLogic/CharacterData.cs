@@ -7,31 +7,31 @@ public class CharacterData : ScriptableObject
     public string characterName;
     public Sprite characterSprite;
 
-    [Tooltip("Animator postavy (rovnaký ako v ChoosingCharacterScene) - použije sa aj vo FinalScene")]
+    [Tooltip("Character animator (same as in ChoosingCharacterScene). Also used in FinalScene.")]
     public RuntimeAnimatorController characterAnimator;
 
-    [Tooltip("Pozadie ľavého panelu hráča (PlayerSection -> backgroundLeft)")]
+    [Tooltip("Background of the player's left panel (PlayerSection -> backgroundLeft).")]
     public Sprite backgroundSprite;
 
-    [Header("Mapa")]
-    [Tooltip("Ruka držiaca mapu (MapScene -> RightHand), napr. ruky_mapa_lava")]
+    [Header("Map")]
+    [Tooltip("Hand holding the map (MapScene -> RightHand), e.g. ruky_mapa_lava.")]
     public Sprite mapHandSprite;
-    [Tooltip("Prst ukazujúci na mapu (MapScene -> Prsticek), napr. prst_lava")]
+    [Tooltip("Finger pointing at the map (MapScene -> Prsticek), e.g. prst_lava.")]
     public Sprite mapFingerSprite;
-    [Tooltip("Ľavá ruka za mapou (MapScene -> LeftHand/Hand), napr. ruky_mapa_lava_back")]
+    [Tooltip("Left hand behind the map (MapScene -> LeftHand/Hand), e.g. ruky_mapa_lava_back.")]
     public Sprite mapLeftHandSprite;
-    [Tooltip("Palec ľavej ruky cez mapu (MapScene -> LeftHand/Finger), napr. ruky_mapa_lava_palec")]
+    [Tooltip("Left thumb over the map (MapScene -> LeftHand/Finger), e.g. ruky_mapa_lava_palec.")]
     public Sprite mapLeftThumbSprite;
 
-    [Header("Kurzor")]
-    [Tooltip("Kurzor myši počas hry za túto postavu (Texture Type = Cursor), napr. KUROR_LAVA. V menu a pri výbere postavy je kurzor z Player Settings (KUROR_BLANK)")]
+    [Header("Cursor")]
+    [Tooltip("Mouse cursor used in game while playing this character (Texture Type = Cursor), e.g. KUROR_LAVA. The menu and story use the Default Cursor from Player Settings (KUROR_BLANK).")]
     public Texture2D cursorTexture;
 
-    [Header("Počiatočné hodnoty")]
+    [Header("Starting Values")]
     public int startingGold = 100;
     public int startingStamina = 5;
 
-    [Header("Grid a Zbrane")]
-    public GridPreset healthGridPreset;       // Počiatočný Grid postavy
-    public List<GridPreset> startingWeapons;  // Počiatočné zbrane (napr. Weapon 1 a Weapon 2)
+    [Header("Grid and Weapons")]
+    public GridPreset healthGridPreset;       // The character's starting HP grid
+    public List<GridPreset> startingWeapons;  // Starting weapons (e.g. Weapon 1 and Weapon 2)
 }

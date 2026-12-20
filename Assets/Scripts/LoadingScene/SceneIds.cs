@@ -1,4 +1,4 @@
-// Build Indexy scén (File -> Build Settings) na jednom mieste
+// Scene Build Indexes (File -> Build Settings) in one place
 public static class SceneIds
 {
 	public const int Menu = 0;
@@ -10,11 +10,11 @@ public static class SceneIds
 	public const int Encounter = 7;
 	public const int Meadow = 8;
 	public const int Thanks = 9;
-	public const int Final = 10; // FinalScene - výhra nad bossom aj smrť (súhrn runu); TutorialScene bola zmazaná, preto 10
+	public const int Final = 10; // FinalScene - both boss victory and death (run summary); TutorialScene was deleted, hence 10
 
-	// Tieto scény sa načítavajú podľa mena (nezáleží na ich poradí v Build Settings)
+	// These scenes are loaded by name (their order in Build Settings doesn't matter)
 	public const string TutorialRulesName = "NewTutorialScene";
-	public const string StoryName = "StoryTimeScene"; // príbeh pri spustení hry
-	public const string FinalName = "FInalScene";   // súhrn runu (súbor sa volá FInalScene)
-	public const string ThanksName = "ThanksScene"; // poďakovanie + štatistiky
+	public const string StoryName = "StoryTimeScene"; // story shown when the game starts
+	public const string FinalName = "FInalScene";   // run summary (the file is called FInalScene)
+	public const string ThanksName = "ThanksScene"; // thanks + stats
 }

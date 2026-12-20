@@ -5,39 +5,37 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Speech bubble near the player portrait in <c>UpperPart</c> (shared across Encounter, Meadow, Chest, Shop, and Tutorial).
-/// Displays the name and description from an <see cref="ItemData"/> preset when double-clicking a weapon, consumable,
-/// relic, chest reward, stamina slot, or elemental HP cell (both player and enemy).
-/// </summary>
+// Speech bubble near the player portrait in UpperPart (shared across Encounter, Meadow, Chest, Shop, and Tutorial).
+// Displays the name and description from an ItemData preset when double-clicking a weapon, consumable,
+// relic, chest reward, stamina slot, or elemental HP cell (both player and enemy).
 public class PlayerInfoBubble : MonoBehaviour
 {
     public static PlayerInfoBubble Instance { get; private set; }
 
-    [Header("UI Odkazy (v UpperPart)")]
-    [Tooltip("Vizuálny objekt bubliny (zapína/vypína sa pri zobrazení). Predvolene je skrytý.")]
+    [Header("UI References (in UpperPart)")]
+    [Tooltip("Visual object of the bubble (turned on/off when shown). Hidden by default.")]
     public GameObject bubbleRoot;
-    [Tooltip("TMP text vo vnútri bubliny")]
+    [Tooltip("TMP text inside the bubble.")]
     public TMP_Text descriptionText;
 
-    [Header("Časovanie (nastaviteľné v Inspectore)")]
-    [Tooltip("Po koľkých sekundách sa bublina automaticky skryje (0 = neskrýva sa automaticky)")]
+    [Header("Timing (adjustable in the Inspector)")]
+    [Tooltip("After how many seconds the bubble hides automatically (0 = never hides automatically).")]
     [Min(0f)] public float displayDuration = 5f;
 
-    [Tooltip("Maximálny čas medzi dvoma klikmi (v sekundách), aby sa brali ako dvojklik")]
+    [Tooltip("Maximum time between two clicks (in seconds) for them to count as a double click.")]
     [Range(0.1f, 0.8f)] public float doubleClickMaxDelay = 0.3f;
 
-    [Tooltip("Čas čakania pri okamžitých consumables (Smoke Bomb, Mystic Powder), či príde druhý klik")]
+    [Tooltip("How long instant consumables (Smoke Bomb, Mystic Powder) wait for a possible second click.")]
     [Range(0.05f, 0.5f)] public float instantConsumableDelay = 0.22f;
 
-    [Tooltip("Zavrieť bublinu po kliknutí mimo")]
+    [Tooltip("Close the bubble when clicking outside of it.")]
     public bool hideOnClickOutside = true;
 
-    [Header("Informačné presety (ItemData) - priradené priamo v UpperPart prefabe pre build")]
-    [Tooltip("Informačné ItemData presety pre 5 typov HP políčok (Basic, Lava, Ice, Nature, Rock)")]
+    [Header("Info presets (ItemData) - assigned directly in the UpperPart prefab for builds")]
+    [Tooltip("Info ItemData presets for the 5 types of HP cells (Basic, Lava, Ice, Nature, Rock).")]
     public List<ItemData> elementInfoItems = new List<ItemData>();
 
-    [Tooltip("ItemData presety zbraní (prepojené cez weaponGridPreset)")]
+    [Tooltip("Weapon ItemData presets (linked through weaponGridPreset).")]
     public List<ItemData> weaponInfoItems = new List<ItemData>();
 
     public static float DoubleClickDelay => Instance != null ? Instance.doubleClickMaxDelay : 0.3f;
@@ -167,9 +165,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return Instance;
     }
 
-    /// <summary>
-    /// Displays the speech bubble with the name and description of the given <see cref="ItemData"/>.
-    /// </summary>
+    // Displays the speech bubble with the name and description of the given ItemData.
     public static bool ShowItem(ItemData item)
     {
         if (item == null) return false;
@@ -178,9 +174,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(item);
     }
 
-    /// <summary>
-    /// Displays the speech bubble for the weapon matching the given <see cref="GridPreset"/>.
-    /// </summary>
+    // Displays the speech bubble for the weapon matching the given GridPreset.
     public static bool ShowWeapon(GridPreset weaponPreset)
     {
         if (weaponPreset == null) return false;
@@ -192,9 +186,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
-    /// <summary>
-    /// Displays the speech bubble explaining the specified grid-cell <see cref="BlockElement"/>.
-    /// </summary>
+    // Displays the speech bubble explaining the specified grid-cell BlockElement.
     public static bool ShowElement(BlockElement element)
     {
         if (element == BlockElement.None) return false;
@@ -206,9 +198,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
-    /// <summary>
-    /// Displays the speech bubble explaining the stamina mechanic.
-    /// </summary>
+    // Displays the speech bubble explaining the stamina mechanic.
     public static bool ShowStamina()
     {
         PlayerInfoBubble bubble = EnsureInstance();
@@ -219,9 +209,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
-    /// <summary>
-    /// Hides the speech bubble if an instance is currently active.
-    /// </summary>
+    // Hides the speech bubble if an instance is currently active.
     public static void Hide()
     {
         if (Instance != null) Instance.HideInternal();
@@ -525,7 +513,7 @@ public class PlayerInfoBubble : MonoBehaviour
         }
 
         UnityEditor.EditorUtility.SetDirty(this);
-        Debug.Log($"PlayerInfoBubble: načítaných {elementInfoItems.Count} elementov a {weaponInfoItems.Count} zbraní.");
+        Debug.Log($"PlayerInfoBubble: loaded {elementInfoItems.Count} elements and {weaponInfoItems.Count} weapons.");
     }
 #endif
 }

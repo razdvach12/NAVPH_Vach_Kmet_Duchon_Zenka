@@ -1,9 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-/// <summary>
-/// Animates the treasure chest UI with continuous subtle breathing and periodic sudden mimic-like twitches.
-/// </summary>
+// Animates the treasure chest UI with continuous subtle breathing and periodic sudden mimic-like twitches.
 public class ChestShaking : MonoBehaviour
 {
     private RectTransform rectTransform;
@@ -13,23 +11,23 @@ public class ChestShaking : MonoBehaviour
     private Quaternion originalRotation;
     private Vector3 originalScale;
 
-    [Header("Nastavenia záchvevov (Twitch/Shake)")]
-    [Tooltip("Ako ďaleko truhla odskočí pri zatrasení")]
+    [Header("Twitch/Shake settings")]
+    [Tooltip("How far the chest jumps when it shakes.")]
     public float shakeIntensity = 8f; 
-    [Tooltip("Ako veľmi sa nakloní (rotácia)")]
+    [Tooltip("How much it tilts (rotation).")]
     public float shakeRotation = 4f;   
-    [Tooltip("Ako dlho trvá jeden záchvev")]
+    [Tooltip("How long one twitch lasts.")]
     public float shakeDuration = 0.2f; 
-    [Tooltip("Minimálny čas kľudu medzi záchvevmi")]
+    [Tooltip("Minimum rest time between twitches.")]
     public float minTimeBetweenShakes = 1.5f; 
-    [Tooltip("Maximálny čas kľudu medzi záchvevmi")]
+    [Tooltip("Maximum rest time between twitches.")]
     public float maxTimeBetweenShakes = 4f; 
 
-    [Header("Dýchanie (Breathing)")]
+    [Header("Breathing")]
     public bool enableBreathing = true;
-    [Tooltip("Rýchlosť dýchania")]
+    [Tooltip("Breathing speed.")]
     public float breathSpeed = 1.5f;
-    [Tooltip("Ako veľmi sa truhla pri dýchaní nafúkne")]
+    [Tooltip("How much the chest swells while breathing.")]
     public float breathAmount = 0.03f;
 
     private void Start()

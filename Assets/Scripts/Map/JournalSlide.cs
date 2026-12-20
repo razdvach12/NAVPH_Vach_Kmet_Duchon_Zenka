@@ -3,34 +3,32 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-/// <summary>
-/// Controls the slide-in / slide-out animation of the map Journal UI.
-/// Peaks from the corner while closed, slides open with slight overshoot when clicked, and retracts when clicking the finger (<c>Prsticek</c>).
-/// Automatically attached by <see cref="MapController"/> unless manually placed in <c>MapScene</c>.
-/// </summary>
+// Controls the slide-in / slide-out animation of the map Journal UI.
+// Peaks from the corner while closed, slides open with slight overshoot when clicked, and retracts when clicking the finger (Prsticek).
+// Automatically attached by MapController unless manually placed in MapScene.
 public class JournalSlide : MonoBehaviour
 {
-    [Header("Objekty")]
+    [Header("Objects")]
     public RectTransform journal;
-    [Tooltip("Tlačidlo, ktorým sa journal vysunie (objekt Journal, On Click -> JournalSlide.Open)")]
+    [Tooltip("Button that slides the journal out (the Journal object, On Click -> JournalSlide.Open).")]
     public Button journalButton;
-    [Tooltip("Voliteľné - samostatné tlačidlo, ktoré journal vysunie / zasunie (netreba, journal sa otvára klikom naň)")]
+    [Tooltip("Optional - separate button that slides the journal out / in (not needed, the journal opens when clicked).")]
     public Button openButton;
-    [Tooltip("Prst na journale - klik naň journal zasunie")]
+    [Tooltip("Finger on the journal - clicking it slides the journal back in.")]
     public Image closeFinger;
 
-    [Header("Pozície journalu (Pos X, Pos Y z RectTransformu)")]
-    [Tooltip("Zatvorený journal - napr. v rohu tak, aby vykúkal iba jeho kúsok")]
+    [Header("Journal positions (Pos X, Pos Y from the RectTransform)")]
+    [Tooltip("Closed journal - e.g. in the corner so only a piece of it peeks out.")]
     public Vector2 closedPosition = new Vector2(0f, -862f);
-    [Tooltip("Vysunutý journal")]
+    [Tooltip("Open journal.")]
     public Vector2 openPosition = new Vector2(0f, -13f);
 
-    [Header("Animácia")]
+    [Header("Animation")]
     public float openDuration = 0.45f;
     public float closeDuration = 0.35f;
-    [Tooltip("Jemný prekmit na konci vysunutia (0 = žiadny)")]
+    [Tooltip("Slight overshoot at the end of sliding out (0 = none).")]
     [Range(0f, 3f)] public float overshoot = 1.2f;
-    [Tooltip("Skryť JournalButton, kým je journal vysunutý (zasunúť sa dá potom len prstom)")]
+    [Tooltip("Hide JournalButton while the journal is open (it can then only be closed with the finger).")]
     public bool hideOpenButtonWhileOpen = false;
 
     public bool IsOpen { get; private set; }
@@ -46,7 +44,7 @@ public class JournalSlide : MonoBehaviour
 
         if (journal == null)
         {
-            Debug.LogWarning("JournalSlide: v scéne sa nenašiel objekt 'Journal'.", this);
+            Debug.LogWarning("JournalSlide: no 'Journal' object was found in the scene.", this);
             enabled = false;
             return;
         }
@@ -60,7 +58,7 @@ public class JournalSlide : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("JournalSlide: nie je priradený Journal Button (objekt Journal, On Click -> JournalSlide.Open).", this);
+            Debug.LogWarning("JournalSlide: no Journal Button is assigned (the Journal object, On Click -> JournalSlide.Open).", this);
         }
 
         // If the close finger lives on a separate Canvas for sorting order rather than as a child of the journal,
@@ -98,17 +96,15 @@ public class JournalSlide : MonoBehaviour
         // Validate that the finger button (Prsticek, OnClick -> JournalSlide.Close) is present to close the journal.
         if (closeFinger == null)
         {
-            Debug.LogWarning("JournalSlide: nenašiel sa prst 'Prsticek' - journal sa nebude dať zasunúť.", this);
+            Debug.LogWarning("JournalSlide: the 'Prsticek' finger was not found - the journal can't be closed.", this);
         }
         else if (closeFinger.GetComponent<Button>() == null)
         {
-            Debug.LogWarning("JournalSlide: na prste 'Prsticek' chýba Button (On Click -> JournalSlide.Close).", closeFinger);
+            Debug.LogWarning("JournalSlide: the 'Prsticek' finger has no Button (On Click -> JournalSlide.Close).", closeFinger);
         }
     }
 
-    /// <summary>
-    /// Slides the journal into its open position.
-    /// </summary>
+    // Slides the journal into its open position.
     public void Open()
     {
         if (IsOpen) return;
@@ -118,9 +114,7 @@ public class JournalSlide : MonoBehaviour
         StartSlide(openPosition, openDuration, opening: true);
     }
 
-    /// <summary>
-    /// Slides the journal back to its closed corner position.
-    /// </summary>
+    // Slides the journal back to its closed corner position.
     public void Close()
     {
         if (!IsOpen) return;
@@ -134,9 +128,7 @@ public class JournalSlide : MonoBehaviour
         if (openButtonRoot != null) openButtonRoot.SetActive(true);
     }
 
-    /// <summary>
-    /// Toggles the journal between open and closed states.
-    /// </summary>
+    // Toggles the journal between open and closed states.
     public void Toggle()
     {
         if (IsOpen) Close();

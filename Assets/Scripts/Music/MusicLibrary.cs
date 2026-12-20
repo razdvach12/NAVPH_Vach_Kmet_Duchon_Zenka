@@ -1,8 +1,6 @@
 using UnityEngine;
  
-/// <summary>
-/// Associates a string track identifier with an <see cref="AudioClip"/> inside <see cref="MusicLibrary"/>.
-/// </summary>
+// Associates a string track identifier with an AudioClip inside MusicLibrary.
 [System.Serializable]
 public struct MusicTrack
 {
@@ -10,16 +8,12 @@ public struct MusicTrack
     public AudioClip clip;
 }
  
-/// <summary>
-/// Lookup table of named music tracks and sound-effect clips used by <see cref="MusicManager"/>.
-/// </summary>
+// Lookup table of named music tracks and sound-effect clips used by MusicManager.
 public class MusicLibrary : MonoBehaviour
 {
     public MusicTrack[] tracks;
  
-    /// <summary>
-    /// Returns the <see cref="AudioClip"/> registered under <paramref name="trackName"/>, or <c>null</c> if not found.
-    /// </summary>
+    // Returns the AudioClip registered under trackName, or null if not found.
     public AudioClip GetClipFromName(string trackName)
     {
         foreach (var track in tracks)

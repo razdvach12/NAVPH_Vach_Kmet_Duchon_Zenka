@@ -1,9 +1,7 @@
 using UnityEngine;
 
-/// <summary>
-/// UI button helper providing Inspector-bindable callbacks for scene navigation, test encounter triggers,
-/// and the Meadow healing pot interaction.
-/// </summary>
+// UI button helper providing Inspector-bindable callbacks for scene navigation, test encounter triggers,
+// and the Meadow healing pot interaction.
 public class LoadingSceneManager : MonoBehaviour
 {
     // Test navigation buttons used in MapTemplate.
@@ -22,9 +20,7 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Map);
     }
 
-    /// <summary>
-    /// Saves current player HP (if in combat) and transitions back to the map scene (used in Chest, Meadow, and Encounter).
-    /// </summary>
+    // Saves current player HP (if in combat) and transitions back to the map scene (used in Chest, Meadow, and Encounter).
     public void OnClickReturnToMap()
     {
         TurnManager turnManager = FindAnyObjectByType<TurnManager>();
@@ -36,9 +32,7 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Map);
     }
 
-    /// <summary>
-    /// Clears active map run state and returns to the main menu (e.g., from <c>FinalScene</c>).
-    /// </summary>
+    // Clears active map run state and returns to the main menu (e.g., from FinalScene).
     public void OnClickMenu()
     {
         MapRunState.Clear();
@@ -55,9 +49,7 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Meadow);
     }
 
-    /// <summary>
-    /// Restores all player health-grid cells to full Max HP when clicking the Healing Pot in the Meadow scene.
-    /// </summary>
+    // Restores all player health-grid cells to full Max HP when clicking the Healing Pot in the Meadow scene.
     public void OnClickHealingPot()
     {
         PlayerStats.EnsureInstance().HealToMax();
