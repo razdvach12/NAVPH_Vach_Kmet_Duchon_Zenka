@@ -135,7 +135,7 @@ public class ShopManager : MonoBehaviour
     // Nájde Button na objekte s daným menom alebo v jeho deťoch (aj neaktívnych)
     private static Button FindButtonByName(string objectName)
     {
-        Transform[] all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Transform[] all = FindObjectsByType<Transform>(FindObjectsInactive.Include);
         foreach (Transform t in all)
         {
             if (t == null || t.name != objectName) continue;

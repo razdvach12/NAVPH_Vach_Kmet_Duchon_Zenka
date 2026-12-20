@@ -23,6 +23,10 @@ public class CharacterData : ScriptableObject
     [Tooltip("Palec ľavej ruky cez mapu (MapScene -> LeftHand/Finger), napr. ruky_mapa_lava_palec")]
     public Sprite mapLeftThumbSprite;
 
+    [Header("Kurzor")]
+    [Tooltip("Kurzor myši počas hry za túto postavu (Texture Type = Cursor), napr. KUROR_LAVA. V menu a pri výbere postavy je kurzor z Player Settings (KUROR_BLANK)")]
+    public Texture2D cursorTexture;
+
     [Header("Počiatočné hodnoty")]
     public int startingGold = 100;
     public int startingStamina = 5;

@@ -145,7 +145,7 @@ public class TurnManager : MonoBehaviour
         // Ak playerGrid nie je priradený alebo je vo vypnutom objekte, nájdeme aktívny hráčov grid v scéne
         if (playerGrid == null || !playerGrid.gameObject.activeInHierarchy)
         {
-            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsSortMode.None);
+            GridManager[] allGrids = FindObjectsByType<GridManager>();
             foreach (GridManager gm in allGrids)
             {
                 if (gm != null && gm.isPlayerGrid && gm.gameObject.name != "WeaponGrid")
@@ -233,7 +233,7 @@ public class TurnManager : MonoBehaviour
 
     private void RefreshUpperPartEnemies(int attackingEnemyIndex = -1)
     {
-        if (shopUI == null) shopUI = FindFirstObjectByType<ShopUIController>();
+        if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
         if (shopUI != null) shopUI.UpdateEnemyPortraits(attackingEnemyIndex);
     }
 
@@ -874,7 +874,7 @@ public class TurnManager : MonoBehaviour
             SaveSystem.DeleteSave(); // Hra dohraná
             MapRunState.Clear();
             RunSummaryUI.LastRunWon = true;
-            LoadingScene.Load(SceneIds.Final);
+            LoadingScene.Load(SceneIds.FinalName);
             return;
         }
 
@@ -914,7 +914,7 @@ public class TurnManager : MonoBehaviour
         MapRunState.Clear();
         RunSummaryUI.LastRunWon = false;
         RunSummaryUI.SkipDeathMessage = skipDeathMessage;
-        LoadingScene.Load(SceneIds.Final);
+        LoadingScene.Load(SceneIds.FinalName);
     }
 
     // Tlačidlo "Continue" v DefeatCanvas (DefeatPopupUI.OnClickMenu) - presunie hráča rovno na štatistiky runu

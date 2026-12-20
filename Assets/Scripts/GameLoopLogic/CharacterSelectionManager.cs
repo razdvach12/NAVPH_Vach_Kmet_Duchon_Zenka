@@ -531,6 +531,24 @@ public class CharacterSelectionManager : MonoBehaviour
 
         // Hodnoty postavy (goldy, HP grid, zbrane...) sú v PlayerStats uložené hneď po výbere
         PlayerStats.EnsureInstance().InitializeCharacter(character);
+
+        // Kurzor sa hneď prepne na farbu zvolenej postavy
+        ClassCursor.Refresh();
+
+        UpdateStartingValueTexts(character);
+    }
+
+    // Texty v paneli postavy (CoinsText = goldy, StaminaText = stamina) boli v scéne napísané ručne a nesedeli.
+    // Teraz sa vždy prepíšu podľa presetu postavy (startingGold / startingStamina) - menia sa iba v StartingStat presete.
+    private void UpdateStartingValueTexts(CharacterData character)
+    {
+        foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
+        {
+            if (text.gameObject.scene != gameObject.scene) continue;
+
+            if (text.name == "CoinsText") text.text = $"{character.startingGold} ";
+            else if (text.name == "StaminaText") text.text = $"{character.startingStamina}x ";
+        }
     }
 
 

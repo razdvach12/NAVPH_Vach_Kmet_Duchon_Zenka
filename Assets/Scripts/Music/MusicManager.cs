@@ -85,7 +85,7 @@ public class MusicManager : MonoBehaviour
 
     private void BindVolumeSliders()
     {
-        Slider[] allSliders = FindObjectsByType<Slider>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        Slider[] allSliders = FindObjectsByType<Slider>(FindObjectsInactive.Include);
         foreach (Slider slider in allSliders)
         {
             if (slider == null) continue;
@@ -141,7 +141,7 @@ public class MusicManager : MonoBehaviour
             soundSource.volume = soundVolume;
         }
 
-        AudioSource[] allSources = FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        AudioSource[] allSources = FindObjectsByType<AudioSource>(FindObjectsInactive.Include);
         foreach (AudioSource source in allSources)
         {
             if (source != null && source != musicSource)

@@ -57,13 +57,18 @@ public class RunSummaryUI : MonoBehaviour
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.buildIndex != SceneIds.Final && scene.name != "FinalScene") return;
-        if (FindAnyObjectByType<RunSummaryUI>(FindObjectsInactive.Include) != null) return;
+        if (!IsFinalScene(scene) && !IsThanksScene(scene)) return;
 
-        GameObject stats = FindSceneObject("AllStatsSummary");
+        // Už je v scéne zapnutý súhrn - netreba pridávať ďalší (vypnutý, napr. v ThanksScene, sa nepočíta)
+        foreach (RunSummaryUI existing in FindObjectsByType<RunSummaryUI>(FindObjectsInactive.Include))
+        {
+            if (existing.enabled && existing.gameObject.activeInHierarchy) return;
+        }
+
+        GameObject stats = FindInScene(scene, "AllStatsSummary");
         if (stats == null)
         {
-            Debug.LogWarning("RunSummaryUI: vo FinalScene chýba objekt AllStatsSummary.");
+            Debug.LogWarning($"RunSummaryUI: v scéne {scene.name} chýba objekt AllStatsSummary.");
             return;
         }
 
@@ -79,16 +84,31 @@ public class RunSummaryUI : MonoBehaviour
         // Awake sa volá aj na vypnutom komponente - vypnutý RunSummaryUI (napr. v ThanksScene) nesmie nič zobraziť
         if (!enabled) return;
 
-        // Súhrn runu patrí iba do FinalScene
+        // Súhrn runu patrí do FinalScene a do ThanksScene (poďakovanie + štatistiky)
         Scene scene = gameObject.scene;
-        if (scene.buildIndex != SceneIds.Final && scene.name != "FinalScene")
+        bool thanksScene = IsThanksScene(scene);
+        if (!IsFinalScene(scene) && !thanksScene)
         {
             enabled = false;
             return;
         }
 
-        if (statsPage == null) statsPage = FindSceneObject("AllStatsSummary");
-        if (firstPage == null) firstPage = FindSceneObject("FirstInteractionMessage");
+        if (statsPage == null) statsPage = FindInScene(scene, "AllStatsSummary");
+
+        if (thanksScene)
+        {
+            // ThanksScene - štatistiky sa ukážu hneď spolu s poďakovaním; tlačidlo do menu má scéna vlastné
+            if (statsPage == null)
+            {
+                Debug.LogWarning("RunSummaryUI: v ThanksScene chýba objekt AllStatsSummary.");
+                enabled = false;
+                return;
+            }
+            SkipDeathMessage = false;
+            ShowThanksPage();
+            return;
+        }
+        if (firstPage == null) firstPage = FindInScene(scene, "FirstInteractionMessage");
 
         if (statsPage == null)
         {
@@ -116,6 +136,33 @@ public class RunSummaryUI : MonoBehaviour
         }
     }
 
+    // ThanksScene: z AllStatsSummary ostane iba postava na podstavci (PlayerSection) - štatistiky, zbrane
+    // a relikvie sa neukážu, aby neprekrývali poďakovanie. Tlačidlo do menu je úplne vpredu.
+    private void ShowThanksPage()
+    {
+        statsPage.SetActive(true);
+
+        Transform statsSection = FindChild(statsPage.transform, "StatsSection");
+        if (statsSection != null) statsSection.gameObject.SetActive(false);
+
+        // Tlačidlo, ktoré bolo skopírované do AllStatsSummary, sa skryje - funkčné je to priamo na Canvase
+        foreach (Transform t in statsPage.GetComponentsInChildren<Transform>(true))
+        {
+            if (t.name == "BackToMenuButton") t.gameObject.SetActive(false);
+        }
+
+        FillAvatar(PlayerStats.Instance);
+
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "BackToMenuButton" || t.IsChildOf(statsPage.transform)) continue;
+                t.SetAsLastSibling(); // posledné dieťa Canvasu = vykreslí sa nad všetkým
+            }
+        }
+    }
+
     public void ShowStats()
     {
         if (firstPage != null) firstPage.SetActive(false);
@@ -129,7 +176,7 @@ public class RunSummaryUI : MonoBehaviour
         if (LoadingScene.IsBusy) return;
         LastRunWon = false;
         MapRunState.Clear();
-        LoadingScene.Load(SceneIds.Thanks);
+        LoadingScene.Load(SceneIds.ThanksName);
     }
 
     // Tlačidlá z návrhu majú v OnClick iba prepínanie objektov (SetActive) - vypneme ho a dáme vlastnú akciu
@@ -418,12 +465,34 @@ public class RunSummaryUI : MonoBehaviour
 
     // --- POMOCNÉ ---
 
+    // Podľa mena scény (nie Build Indexu - ten sa pri zmene poradia v Build Settings posunie a trafil by inú scénu).
+    // Súbor scény sa volá FInalScene, preto obe varianty.
+    private static bool IsFinalScene(Scene scene) =>
+        string.Equals(scene.name, "FinalScene", System.StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsThanksScene(Scene scene) => scene.name == "ThanksScene";
+
     private static Transform FindChild(Transform root, string childName)
     {
         if (root == null) return null;
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == childName) return t;
+        }
+        return null;
+    }
+
+    // Objekt podľa mena (aj vypnutý) priamo v práve načítanej scéne - nezávisí od toho, ktorá scéna je aktívna
+    private static GameObject FindInScene(Scene scene, string objectName)
+    {
+        if (!scene.IsValid() || !scene.isLoaded) return FindSceneObject(objectName);
+
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == objectName) return t.gameObject;
+            }
         }
         return null;
     }

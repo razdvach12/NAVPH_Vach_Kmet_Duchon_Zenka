@@ -14,6 +14,23 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 	[Range(0f, 1f)]
 	public float hoveredIconAlpha = 0f;
 
+	[Header("Cena v stamine (stĺpec vpravo od krúžku)")]
+	[Tooltip("Ikonka staminy (STAMINA_0 z Assets/UI/Grid/STAMINA.png)")]
+	public Sprite staminaSprite;
+	[Tooltip("Políčko pod ikonkou (grid_1 - rovnaké ako vo výbere postavy). Prázdne = iba ikonka")]
+	public Sprite staminaSlotSprite;
+	[Tooltip("Najviac koľko ikoniek sa ukáže (v hre je maximálna cena 4)")]
+	public int maxStaminaIcons = 4;
+	[Tooltip("Veľkosť jednej ikonky voči výške krúžku")]
+	[Range(0.1f, 0.4f)]
+	public float staminaIconSizeRatio = 0.24f;
+	[Tooltip("Medzera medzi krúžkom a stĺpcom (voči výške krúžku)")]
+	[Range(0f, 0.3f)]
+	public float staminaColumnGapRatio = 0.05f;
+	[Tooltip("Ikonka staminy je o toľko menšia ako políčko pod ňou")]
+	[Range(0.5f, 1f)]
+	public float staminaIconInset = 0.92f;
+
 	private static JournalWeaponHoverPreview activeOwner;
 
 	private DoubleClickInfoTrigger infoTrigger;
@@ -23,6 +40,10 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 	private bool isHovered;
 	private RectTransform slotRect;
 	private readonly Vector3[] worldCorners = new Vector3[4];
+
+	private RectTransform staminaColumn;
+	private int shownStaminaCost = -1;
+	private Vector2 shownSlotSize;
 
 	private void Awake()
 	{
@@ -54,6 +75,8 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 
 	private void LateUpdate()
 	{
+		UpdateStaminaColumn();
+
 		if (isHovered && activeOwner == this && weaponTooltipGrid != null && weaponTooltipGrid.gameObject.activeSelf)
 		{
 			FitGridIntoCircle();
@@ -81,6 +104,116 @@ public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IP
 			}
 		}
 	}
+
+	// --- CENA V STAMINE ---
+
+	// Stĺpec ikoniek vpravo od krúžku = AKTUÁLNA cena zbrane (po upgradoch sa môže zvýšiť), najviac maxStaminaIcons.
+	// Prestavia sa iba keď sa cena alebo veľkosť slotu zmení.
+	private void UpdateStaminaColumn()
+	{
+		GridPreset preset = GetCurrentWeaponPreset();
+		int cost = preset != null && staminaSprite != null ? Mathf.Clamp(preset.staminaCost, 0, Mathf.Max(0, maxStaminaIcons)) : 0;
+		Vector2 slotSize = slotRect != null ? slotRect.rect.size : Vector2.zero;
+
+		if (cost == shownStaminaCost && slotSize == shownSlotSize) return;
+		shownStaminaCost = cost;
+		shownSlotSize = slotSize;
+
+		if (cost == 0 || slotRect == null)
+		{
+			if (staminaColumn != null) staminaColumn.gameObject.SetActive(false);
+			return;
+		}
+
+		if (staminaColumn == null) staminaColumn = CreateStaminaColumn();
+		staminaColumn.gameObject.SetActive(true);
+
+		Rect rect = slotRect.rect;
+		float circle = rect.height;
+		float size = Mathf.Min(circle * staminaIconSizeRatio, circle * 0.98f / cost);
+		float spacing = size * 1.06f;
+
+		// Stĺpec je zvislo vycentrovaný ku krúžku, tesne napravo od neho
+		staminaColumn.localPosition = new Vector3(rect.xMax + circle * staminaColumnGapRatio + size * 0.5f, rect.center.y, 0f);
+		staminaColumn.sizeDelta = new Vector2(size, spacing * cost);
+
+		float topY = (cost - 1) * 0.5f * spacing;
+		for (int i = 0; i < Mathf.Max(cost, staminaColumn.childCount); i++)
+		{
+			RectTransform icon = i < staminaColumn.childCount ? (RectTransform)staminaColumn.GetChild(i) : CreateStaminaIcon(i);
+			bool visible = i < cost;
+			icon.gameObject.SetActive(visible);
+			if (!visible) continue;
+
+			icon.sizeDelta = new Vector2(size, size);
+			icon.anchoredPosition = new Vector2(0f, topY - i * spacing);
+		}
+	}
+
+	private RectTransform CreateStaminaColumn()
+	{
+		GameObject go = new GameObject("StaminaCost", typeof(RectTransform));
+		RectTransform rt = (RectTransform)go.transform;
+		rt.SetParent(transform, false);
+		rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+
+		// Ak má slot layout, stĺpec ho nesmie posúvať
+		go.AddComponent<LayoutElement>().ignoreLayout = true;
+		return rt;
+	}
+
+	private RectTransform CreateStaminaIcon(int index)
+	{
+		GameObject go = new GameObject($"Stamina_{index + 1}", typeof(RectTransform));
+		RectTransform rt = (RectTransform)go.transform;
+		rt.SetParent(staminaColumn, false);
+		rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+
+		Image back = null;
+		if (staminaSlotSprite != null)
+		{
+			back = go.AddComponent<Image>();
+			back.sprite = staminaSlotSprite;
+			back.preserveAspect = true;
+			back.raycastTarget = false; // nesmie brániť hoveru / dvojkliku na zbraň
+		}
+
+		GameObject front = new GameObject("Icon", typeof(RectTransform));
+		RectTransform frt = (RectTransform)front.transform;
+		frt.SetParent(rt, false);
+		frt.anchorMin = Vector2.zero;
+		frt.anchorMax = Vector2.one;
+		float inset = (1f - (back != null ? staminaIconInset : 1f)) * 0.5f;
+		frt.anchorMin = new Vector2(inset, inset);
+		frt.anchorMax = new Vector2(1f - inset, 1f - inset);
+		frt.offsetMin = frt.offsetMax = Vector2.zero;
+
+		Image img = front.AddComponent<Image>();
+		img.sprite = staminaSprite;
+		img.preserveAspect = true;
+		img.raycastTarget = false;
+		return rt;
+	}
+
+#if UNITY_EDITOR
+	// Pri pridaní skriptu (alebo Reset v Inspectore) sa ikonky doplnia samy
+	private void Reset() => FillDefaultStaminaSprites();
+
+	private void FillDefaultStaminaSprites()
+	{
+		if (staminaSprite == null) staminaSprite = LoadSprite("Assets/UI/Grid/STAMINA.png");
+		if (staminaSlotSprite == null) staminaSlotSprite = LoadSprite("Assets/UI/Grid/grid_1.png");
+	}
+
+	private static Sprite LoadSprite(string path)
+	{
+		foreach (Object asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
+		{
+			if (asset is Sprite sprite) return sprite;
+		}
+		return null;
+	}
+#endif
 
 	private GridPreset GetCurrentWeaponPreset()
 	{

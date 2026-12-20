@@ -255,17 +255,17 @@ public class ShopUIController : MonoBehaviour
     {
         if (turnManager == null)
         {
-            turnManager = FindFirstObjectByType<TurnManager>();
+            turnManager = FindAnyObjectByType<TurnManager>();
         }
 
         if (targetingController == null)
         {
-            targetingController = FindFirstObjectByType<WeaponTargetingController>();
+            targetingController = FindAnyObjectByType<WeaponTargetingController>();
         }
 
         if (weaponTooltipGrid == null && (turnManager != null || targetingController != null))
         {
-            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsInactive.Include);
             foreach (GridManager gm in allGrids)
             {
                 if (gm != null && gm != playerHealthGrid && gm.gameObject.name == "WeaponGrid" && gm.transform.root.gameObject.activeInHierarchy)

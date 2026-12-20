@@ -14,6 +14,15 @@ public class MenuController : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStoryShown() => storyShown = false;
 
+    // Príbeh patrí iba na úplný začiatok hry - ak sa hra (napr. v editore) spustí v inej scéne ako v menu,
+    // príbeh sa už neukáže (inak by sa spustil až pri prvom návrate do menu, napr. po porazení bossa)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void SkipStoryIfNotLaunchedInMenu()
+    {
+        Scene first = SceneManager.GetActiveScene();
+        if (first.buildIndex != SceneIds.Menu) storyShown = true;
+    }
+
     // Táto metóda sa spustí automaticky hneď po načítaní scény
     private void Start()
     {
@@ -34,6 +43,7 @@ public class MenuController : MonoBehaviour
     private bool OpenStoryOnLaunch()
     {
         if (storyShown || LoadingScene.IsBusy) return false;
+        if (gameObject.scene.buildIndex != SceneIds.Menu) return false; // príbeh sa spúšťa iba z hlavného menu
 
         int storyIndex = LoadingScene.GetBuildIndex(SceneIds.StoryName);
         if (storyIndex < 0) return false; // príbeh nie je v Build Settings
