@@ -288,6 +288,7 @@ GameObject:
   - component: {fileID: 43236631}
   - component: {fileID: 43236632}
   - component: {fileID: 43236633}
+  - component: {fileID: 43236634}
   m_Layer: 0
   m_Name: CombatManager
   m_TagString: Untagged
@@ -402,6 +403,26 @@ MonoBehaviour:
   staminaPulseSpeed: 7
   staminaMinPulseAlpha: 0.2
   staminaUnusableColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+--- !u!114 &43236634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 43236630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6349fb67b4a54f69a12939a7631035b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
+  character: {fileID: 11400000, guid: df1eb920a963547429376e6ac78185fb, type: 2}
+  bomb: {fileID: 11400000, guid: 68ff715e74c2e454786224fb492fe2f8, type: 2}
+  trainingRoom: {fileID: 11400000, guid: 019f6d46d40e49d79fa98c063523afe6, type: 2}
+  font: {fileID: 0}
+  panelSprite: {fileID: -1146372116895769953, guid: 95e5c9151862827438b88d2a1cff810c, type: 3}
+  buttonSprite: {fileID: -2720922381176439266, guid: c1e500573201dcd4f975f975f35cdc4b, type: 3}
+  highlightColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  musicTrack: TutorialBackground
 --- !u!1 &70855070
 GameObject:
   m_ObjectHideFlags: 0

@@ -6,32 +6,29 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Interaktívny tutoriál v TutorialScene (kópia Encounter scény).
-// Pripraví ľahký súboj a v krátkych krokoch vysvetlí hru (zvýrazní, o čom sa práve hovorí). Na konci vráti hráča do menu.
-// Akčný krok sa dá preskočiť (SKIP), celý tutoriál ukončiť (EXIT). Vzhľad: kamenný rámik + pixelový font ako zvyšok hry.
+// Skúšobný boj tutoriálu - beží v obyčajnej scéne Encounter (komponent je na CombatManager).
+// Zapne sa, iba ak boj spustil StartTraining() (tlačidlo Training Battle), inak sa hneď odstráni.
+// Hráč dostane štartovú výbavu postavy + Bombu, bojuje sa room z Inspectora. V krátkych krokoch ukáže,
+// kde čo na obrazovke je (pravidlá vysvetľuje scéna NewTutorialScene). Na konci (aj cez EXIT) vráti hráča na pravidlá.
 // Awake musí bežať PRED TurnManagerom a ShopUIControllerom - pripraví PlayerStats a tréningovú room.
 [DefaultExecutionOrder(-1000)]
 public class TutorialManager : MonoBehaviour
 {
     [Header("Výbava hráča v tutoriáli")]
-    [Tooltip("Z tejto postavy sa vezmú zbrane a portrét")]
+    [Tooltip("Postava, ktorej štartová výbava (životy, zbrane, stamina) sa v tutoriáli použije")]
     [SerializeField] private CharacterData character;
-    [SerializeField] private int tutorialStamina = 6;
     [SerializeField] private ConsumableData bomb;
-    [SerializeField] private ConsumableData healthPotion;
-    [Tooltip("Relikvie, ktoré hráč v tutoriáli má (napr. Shield of Courage, Fast Feather)")]
-    [SerializeField] private List<ItemData> relics = new List<ItemData>();
 
-    [Header("Tréningový nepriateľ")]
-    [SerializeField] private string enemyName = "Training Golem";
-    [SerializeField] private Sprite enemySprite;
+    [Header("Tréningový súboj")]
+    [Tooltip("Room, ktorá sa v tutoriáli bojuje (T1_1Random_1 = jeden náhodný nepriateľ tieru 1 z Enemy Pool na TurnManageri)")]
+    [SerializeField] private RoomData trainingRoom;
 
     [Header("Vzhľad (štýl hry)")]
     [Tooltip("Font textov tutoriálu (prázdne = PressStart2P, pixelový font hry)")]
     [SerializeField] private TMP_FontAsset font;
-    [Tooltip("Kamenný rámik panelu (prázdne = big_UI_anebo_weapon_select_pozadi)")]
+    [Tooltip("Kamenný rámik panelu")]
     [SerializeField] private Sprite panelSprite;
-    [Tooltip("Kamenné tlačidlo (prázdne = blank, ako tlačidlo MENU)")]
+    [Tooltip("Kamenné tlačidlo (ako tlačidlo MENU)")]
     [SerializeField] private Sprite buttonSprite;
     [SerializeField] private Color highlightColor = new Color(1f, 0.85f, 0.2f, 1f);
 
@@ -85,8 +82,25 @@ public class TutorialManager : MonoBehaviour
     private Button skipStepButton;
     private Button exitButton;
 
+    // Skúšobný boj sa spúšťa iba cez StartTraining - bežný súboj z mapy tutoriál nezapne
+    private static bool trainingRequested;
+
+    public static void StartTraining()
+    {
+        if (LoadingScene.IsBusy) return;
+        trainingRequested = true;
+        LoadingScene.Load(SceneIds.Encounter);
+    }
+
     private void Awake()
     {
+        if (!trainingRequested)
+        {
+            Destroy(this);
+            return;
+        }
+        trainingRequested = false;
+
         turnManager = FindAnyObjectByType<TurnManager>();
         if (turnManager == null)
         {
@@ -128,119 +142,21 @@ public class TutorialManager : MonoBehaviour
 
     // --- PRÍPRAVA SÚBOJA ---
 
+    // Ako začiatok nového runu (plné životy, štartové zbrane a stamina postavy) + Bomba na vyskúšanie
     private void SetupPlayer()
     {
         stats = PlayerStats.EnsureInstance();
         if (character != null) stats.InitializeCharacter(character);
-
-        stats.maxStamina = tutorialStamina;
-        stats.playerHealthPreset = BuildPreset("TutorialPlayerHp", new[]
-        {
-            "........",
-            "..BBBB..",
-            ".BLBBIB.",
-            ".BBBBBB.",
-            ".NBBBBR.",
-            ".BBBBBB.",
-            "..BBBB..",
-            "........"
-        }, (x, y) => 2);
-
-        // Hráč začína trochu zranený, aby mal čo liečiť Health Potionom
-        GridPreset hp = stats.playerHealthPreset;
-        stats.playerCurrentHp = new int[hp.width * hp.height];
-        for (int x = 0; x < hp.width; x++)
-        {
-            for (int y = 0; y < hp.height; y++)
-            {
-                CellSetup cell = hp.GetCell(x, y);
-                if (cell.element != BlockElement.None) stats.playerCurrentHp[y * hp.width + x] = cell.thickness;
-            }
-        }
-        foreach (Vector2Int damaged in new[] { new Vector2Int(2, 3), new Vector2Int(3, 3), new Vector2Int(4, 5), new Vector2Int(3, 6) })
-        {
-            stats.playerCurrentHp[damaged.y * hp.width + damaged.x] = 1;
-        }
-
-        stats.consumables.Clear();
         if (bomb != null) stats.TryAddConsumable(bomb);
-        if (healthPotion != null) stats.TryAddConsumable(healthPotion);
-
-        stats.relics.Clear();
-        foreach (ItemData relic in relics)
-        {
-            if (relic != null) stats.AddPurchasedItem(relic);
-        }
     }
 
+    // Tréningový súboj je obyčajná room z hry (nepriateľa vyberie TurnManager rovnako ako v bežnom súboji)
     private void SetupTrainingRoom()
     {
-        GridPreset body = BuildPreset("TrainingGolem", new[]
-        {
-            ".BBB.",
-            "BLBIB",
-            "BBRBB",
-            "BNBBB",
-            ".BBB."
-        }, (x, y) => (x >= 1 && x <= 3 && y >= 1 && y <= 3) ? 2 : 1);
-        body.weaponIcon = enemySprite;
+        if (trainingRoom == null) Debug.LogWarning("TutorialManager: nie je priradená Training Room - TurnManager vyberie náhodnú room.", this);
 
-        GridPreset poke = BuildPreset("Poke", new[] { "B", "B" }, (x, y) => 1);
-
-        EnemyData enemy = ScriptableObject.CreateInstance<EnemyData>();
-        enemy.name = enemyName;
-        enemy.enemyName = enemyName;
-        enemy.enemySprite = enemySprite;
-        enemy.tier = 1;
-        enemy.bodyPreset = body;
-        enemy.goldReward = 0;
-        enemy.attacks = new List<EnemyAttack> { new EnemyAttack { pattern = poke, targeting = EnemyTargeting.Random } };
-
-        Vector2Int board = turnManager.enemyGrid != null ? turnManager.enemyGrid.BoardSize : new Vector2Int(20, 8);
-        RoomData room = ScriptableObject.CreateInstance<RoomData>();
-        room.name = "TutorialRoom";
-        room.difficulty = RoomDifficulty.Easy;
-        room.slots = new List<RoomSlot>
-        {
-            new RoomSlot
-            {
-                tier = 1,
-                fixedEnemy = enemy,
-                position = new Vector2Int(Mathf.Max(0, (board.x - body.width) / 2), Mathf.Max(0, (board.y - body.height) / 2))
-            }
-        };
-
-        EncounterSelection.NextRoom = room;
+        EncounterSelection.NextRoom = trainingRoom;
         EncounterSelection.NextDifficulty = null;
-    }
-
-    // Vytvorí grid z textu: B = Basic, L = Lava, I = Ice, N = Nature, R = Rock, . = prázdne
-    private static GridPreset BuildPreset(string presetName, string[] rows, Func<int, int, int> thickness)
-    {
-        GridPreset preset = ScriptableObject.CreateInstance<GridPreset>();
-        preset.name = presetName;
-        preset.height = rows.Length;
-        preset.width = rows[0].Length;
-        preset.actionType = CellSetup.Gridtype.Character;
-        preset.cells = new CellSetup[preset.width * preset.height];
-
-        for (int y = 0; y < preset.height; y++)
-        {
-            for (int x = 0; x < preset.width; x++)
-            {
-                BlockElement element = rows[y][x] switch
-                {
-                    'B' => BlockElement.Basic,
-                    'L' => BlockElement.Lava,
-                    'I' => BlockElement.Ice,
-                    'N' => BlockElement.Nature,
-                    'R' => BlockElement.Rock,
-                    _ => BlockElement.None
-                };
-                preset.cells[y * preset.width + x] = new CellSetup { element = element, thickness = Mathf.Clamp(thickness(x, y), 1, 3) };
-            }
-        }
-        return preset;
     }
 
     // --- HUDBA ---
@@ -254,51 +170,42 @@ public class TutorialManager : MonoBehaviour
     }
 
     // --- OBSAH TUTORIÁLU (krátke kroky, málo textu) ---
+    // Pravidlá (životy, živly, ovládanie zbraní, druhy itemov) vysvetľuje scéna s pravidlami (NewTutorialScene),
+    // tu sa neopakujú - boj ukazuje, kde čo na obrazovke je, a nechá hráča všetko vyskúšať.
 
     private void BuildSteps()
     {
-        InfoStep("Welcome!",
-            "Learn the basics in one quick fight.\nGoal of the game: reach the end of the map and beat the <b>Boss</b>.");
+        InfoStep("Training battle",
+            "Try out what you learned in one quick fight.");
 
         InfoStep("This is you",
-            "Every cell is a piece of your health. Lose them all and the run is over.", PlayerGridRect);
+            "If you lose all your cells the run is over.", PlayerGridRect);
         InfoStep("The enemy",
             "Destroy <b>all</b> enemy cells to win the fight.", EnemyGridRect);
         InfoStep("Stamina",
-            "Weapons and items cost stamina. It refills every turn.", StaminaRect);
+            "Your stamina refills every turn.", StaminaRect);
 
         ActionStep("Attack!",
-            "Click a weapon, aim at the enemy and <b>left click</b>.\n<b>Right click</b> rotates the weapon.",
+            "Hit the enemy with a weapon.",
             WeaponsAndEnemyRect, () => weaponsUsed > weaponsAtStepStart, onEnter: () => weaponsAtStepStart = weaponsUsed);
         ActionStep("Throw the Bomb",
-            "Items are used once. Click the <b>Bomb</b> and place it on the enemy.",
+            "Use the <b>Bomb</b> on the enemy.",
             ConsumablesAndEnemyRect, () => bomb == null || !stats.consumables.Contains(bomb));
-        InfoStep("Relics",
-            "Relics give you a passive bonus for the whole run.", RelicsRect);
 
         ActionStep("End your turn",
             "Done? Click <b>End Turn</b>.",
             EndTurnRect, () => playerTurnsStarted >= 2 || turnManager.State == TurnState.EnemyTurn,
             onSkip: ForceEndTurn);
         WaitStep("Enemy turn",
-            "<color=#FF5555>Red cells</color> show where the enemy hits.",
+            "<color=#C27BFF>Purple cells</color> show where the enemy hits.",
             PlayerGridRect, () => playerTurnsStarted >= 2);
 
-        InfoStep("Elements",
-            "Colored cells have powers that trigger after their owner's turn:\n" +
-            "<color=#FF8A3D>Lava</color> burns  <color=#7FD4FF>Ice</color> dodges  " +
-            "<color=#7CD66B>Nature</color> grows  <color=#C9B79C>Rock</color> hardens", PlayerGridRect);
-
-        ActionStep("Heal up",
-            "Use the <b>Health Potion</b> on <b>your own</b> cells.",
-            ConsumablesAndPlayerRect, () => healthPotion == null || !stats.consumables.Contains(healthPotion));
-
         ActionStep("Finish it!",
-            "Destroy the golem. End your turn when you run out of stamina.",
+            "Destroy the enemy. End your turn when you run out of stamina.",
             EnemyGridRect, () => combatOver);
 
         InfoStep("After a fight",
-            "Pick a reward, then choose your path on the map: fights, shops, chests and rests.");
+            "Pick a reward, then choose your path on the map.");
         steps.Add(new Step
         {
             title = "You are ready!",
@@ -405,7 +312,10 @@ public class TutorialManager : MonoBehaviour
         exiting = true;
 
         if (turnManager != null) turnManager.InputLocked = true;
-        LoadingScene.Load(SceneIds.Menu);
+
+        // Späť na scénu s pravidlami (ak ešte nie je v Build Settings, do menu)
+        if (LoadingScene.GetBuildIndex(SceneIds.TutorialRulesName) >= 0) LoadingScene.Load(SceneIds.TutorialRulesName);
+        else LoadingScene.Load(SceneIds.Menu);
     }
 
     private Step CurrentStep => displayedStep;
@@ -438,7 +348,7 @@ public class TutorialManager : MonoBehaviour
 
         bool waitsForGame = step.isDone != null;
         nextButton.gameObject.SetActive(!waitsForGame);
-        nextButtonLabel.text = step.isFinal ? "MENU" : "NEXT";
+        nextButtonLabel.text = step.isFinal ? "RULES" : "NEXT";
         skipStepButton.gameObject.SetActive(waitsForGame);
         exitButton.gameObject.SetActive(!step.isFinal);
 
@@ -495,7 +405,7 @@ public class TutorialManager : MonoBehaviour
 
     private void BuildUI()
     {
-        ResolveStyleAssets();
+        if (font == null) font = Resources.Load<TMP_FontAsset>(DefaultFontPath);
 
         var canvasGo = new GameObject("TutorialCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasGo.transform.SetParent(transform, false);
@@ -564,27 +474,6 @@ public class TutorialManager : MonoBehaviour
         exitButton = CreateButton(panel, "EXIT", ExitTutorial);
         PlaceButton(exitButton, offset: 256f, width: 170f);
     }
-
-    // Font a sprity v štýle hry - ak nie sú priradené v Inspectore, nájdu sa samé
-    private void ResolveStyleAssets()
-    {
-        if (font == null) font = Resources.Load<TMP_FontAsset>(DefaultFontPath);
-#if UNITY_EDITOR
-        if (panelSprite == null) panelSprite = LoadEditorSprite("Assets/UI/Buttons/big_UI_anebo_weapon_select_pozadi.png");
-        if (buttonSprite == null) buttonSprite = LoadEditorSprite("Assets/UI/Buttons/blank.png");
-#endif
-    }
-
-#if UNITY_EDITOR
-    private static Sprite LoadEditorSprite(string path)
-    {
-        foreach (UnityEngine.Object asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path))
-        {
-            if (asset is Sprite sprite) return sprite;
-        }
-        return null;
-    }
-#endif
 
     // Kamenný sprite roztiahnutý ako 9-slice (okraje sa nedeformujú, ostanú pixelové)
     private static void ApplyStoneSprite(Image image, Sprite source, float borderFraction, Color fallbackColor)
@@ -696,28 +585,11 @@ public class TutorialManager : MonoBehaviour
 
     private Rect? StaminaRect() => turnManager.StaminaContainer != null ? ScreenRectOf(new Component[] { turnManager.StaminaContainer }) : null;
 
-    private Rect? PortraitsRect()
-    {
-        if (shopUI == null) return null;
-        var parts = new List<Component>();
-        if (shopUI.CharacterPortraitImage != null) parts.Add(shopUI.CharacterPortraitImage);
-        if (shopUI.EnemyPortraitImages != null)
-        {
-            foreach (Image img in shopUI.EnemyPortraitImages)
-            {
-                if (img != null && img.enabled && img.sprite != null) parts.Add(img);
-            }
-        }
-        return ScreenRectOf(parts);
-    }
-
     private Rect? WeaponsRect() => SlotsRect(shopUI != null ? shopUI.WeaponSlotObjects : null);
     private Rect? ConsumablesRect() => SlotsRect(shopUI != null ? shopUI.ConsumableSlotObjects : null);
-    private Rect? RelicsRect() => SlotsRect(shopUI != null ? shopUI.RelicSlotObjects : null);
 
     private Rect? WeaponsAndEnemyRect() => Union(WeaponsRect(), EnemyGridRect());
     private Rect? ConsumablesAndEnemyRect() => Union(ConsumablesRect(), EnemyGridRect());
-    private Rect? ConsumablesAndPlayerRect() => Union(ConsumablesRect(), PlayerGridRect());
 
     private Rect? EndTurnRect()
     {
@@ -727,20 +599,6 @@ public class TutorialManager : MonoBehaviour
             if (button.isActiveAndEnabled) parts.Add(button);
         }
         return ScreenRectOf(parts);
-    }
-
-    // Prvé živé políčko daného živlu - najprv u hráča, potom u nepriateľa
-    private Rect? ElementRect(BlockElement element)
-    {
-        foreach (GridManager grid in new[] { turnManager.playerGrid, turnManager.enemyGrid })
-        {
-            if (grid == null) continue;
-            foreach (SlotValue block in grid.GetComponentsInChildren<SlotValue>())
-            {
-                if (block.IsAlive && block.element == element) return ScreenRectOf(new Component[] { block });
-            }
-        }
-        return PlayerGridRect();
     }
 
     private static Rect? SlotsRect(GameObject[] slots)

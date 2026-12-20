@@ -2056,6 +2056,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 556347621}
   middleLayer: {fileID: 1627089079}
   topLayer: {fileID: 698686825}
+  breakAnimatorController: {fileID: 0}
 --- !u!1001 &408870606
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3026,6 +3027,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 1500769818}
   middleLayer: {fileID: 1411187264}
   topLayer: {fileID: 607663082}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &555884649
 GameObject:
   m_ObjectHideFlags: 0
@@ -5200,6 +5202,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 1876964425}
   middleLayer: {fileID: 1439788963}
   topLayer: {fileID: 2044222474}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &971293476
 GameObject:
   m_ObjectHideFlags: 0
@@ -5292,6 +5295,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 319576195}
   middleLayer: {fileID: 745344883}
   topLayer: {fileID: 486295021}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &1026529162
 GameObject:
   m_ObjectHideFlags: 0
@@ -5346,6 +5350,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 292229005}
   middleLayer: {fileID: 1967671256}
   topLayer: {fileID: 861017938}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &1086939187
 GameObject:
   m_ObjectHideFlags: 0
@@ -6063,6 +6068,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 2047663365}
   middleLayer: {fileID: 667745690}
   topLayer: {fileID: 862436048}
+  breakAnimatorController: {fileID: 0}
 --- !u!1001 &1222458797
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6521,6 +6527,9 @@ MonoBehaviour:
   maxHpOutlineColor: {r: 1, g: 1, b: 1, a: 1}
   attackingEnemyOutlineColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   maxHpOutlineThickness: 0.05
+  weaponOutlineColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  weaponOutlineThickness: 0.03
+  hpUpgradePulseSpeed: 2
 --- !u!1001 &1261573918
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7056,6 +7065,7 @@ MonoBehaviour:
   autoRelicSlotSize: 77
   autoRelicSlotSpacing: 24
   autoRelicMargin: {x: 28, y: 24}
+  iconFill: 1
   designedGridSize: 4
 --- !u!1001 &1495564323
 PrefabInstance:
@@ -7935,6 +7945,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 643508580}
   middleLayer: {fileID: 1897615725}
   topLayer: {fileID: 10668474}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &1627089079
 GameObject:
   m_ObjectHideFlags: 0
@@ -8210,6 +8221,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 1746082013}
   middleLayer: {fileID: 575035926}
   topLayer: {fileID: 441027969}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &1658482081
 GameObject:
   m_ObjectHideFlags: 0
@@ -8457,6 +8469,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 1655296411}
   middleLayer: {fileID: 38894734}
   topLayer: {fileID: 2093829265}
+  breakAnimatorController: {fileID: 0}
 --- !u!1 &1737969999
 GameObject:
   m_ObjectHideFlags: 0
@@ -8511,6 +8524,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 1506389704}
   middleLayer: {fileID: 106949576}
   topLayer: {fileID: 1236046140}
+  breakAnimatorController: {fileID: 0}
 --- !u!1001 &1744262341
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9499,6 +9513,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 555884649}
   middleLayer: {fileID: 7546485}
   topLayer: {fileID: 1177949079}
+  breakAnimatorController: {fileID: 0}
 --- !u!1001 &1954589398
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10379,6 +10394,7 @@ MonoBehaviour:
   bottomLayer: {fileID: 516691403}
   middleLayer: {fileID: 575063119}
   topLayer: {fileID: 1563018887}
+  breakAnimatorController: {fileID: 0}
 --- !u!1001 &2075886751
 PrefabInstance:
   m_ObjectHideFlags: 0

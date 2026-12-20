@@ -296,7 +296,8 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
     // Mäkký kruhový gradient (stred plný, okraj priehľadný) - vygeneruje sa raz pre celú hru
-    private static Sprite GetGlowSprite()
+    // (používa ho aj TutorialWeaponGlow v scéne s pravidlami)
+    public static Sprite GetGlowSprite()
     {
         if (glowSprite != null) return glowSprite;
 

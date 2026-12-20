@@ -784,8 +784,9 @@ public class TurnManager : MonoBehaviour
             State = TurnState.Defeat;
             Debug.Log("Prehra - hráč prišiel o všetky životy.");
 
-            // Smrť ukončí run - uložená hra sa zmaže (len v skutočnom súboji, nie v tutoriáli)
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == SceneIds.Encounter)
+            // Smrť ukončí run - uložená hra sa zmaže (len v skutočnom súboji, nie v skúšobnom boji tutoriálu)
+            if (!HandleCombatEndExternally
+                && UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == SceneIds.Encounter)
             {
                 SaveSystem.DeleteSave();
             }

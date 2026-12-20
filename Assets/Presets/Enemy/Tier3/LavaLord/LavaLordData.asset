@@ -17,9 +17,9 @@ MonoBehaviour:
   tier: 2
   bodyPreset: {fileID: 11400000, guid: b2862f74bcea6b940b6ae426c5b4b5f1, type: 2}
   attacks:
-  - pattern: {fileID: 11400000, guid: e5a303679281e364f90878f226cb68d7, type: 2}
-    targeting: 1
-    hitCount: 1
+  - pattern: {fileID: 11400000, guid: db6c55b3c1a598c4c99f068dc8a80783, type: 2}
+    targeting: 0
+    hitCount: 2
   - pattern: {fileID: 11400000, guid: 3baf3a0250bd7c344b3fecf4921ed84d, type: 2}
     targeting: 1
     hitCount: 1

@@ -61,9 +61,9 @@ MonoBehaviour:
     minDistanceBetween: 5
   encounterDifficulty:
   - minFloor: 0
-    maxFloor: 9
+    maxFloor: 10
     difficulty: 0
-  - minFloor: 10
+  - minFloor: 11
     maxFloor: 99
     difficulty: 1
   defaultEncounterDifficulty: 0
