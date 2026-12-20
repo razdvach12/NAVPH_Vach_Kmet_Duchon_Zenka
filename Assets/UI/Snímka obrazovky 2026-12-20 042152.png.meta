@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 7bcb3ec69477c5e4c91ee5cfd1111a02
+guid: 82b407c3ab79aa740845edf745942741
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6458643512563879596
-    second: Nature_Health_proto_2_0
+      213: 3834184255724683225
+    second: "Sn\xEDmka obrazovky 2026-12-20 042152_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -24,7 +24,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 1
+  isReadable: 0
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -98,43 +98,17 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Nature_Health_proto_2_0
+      name: "Sn\xEDmka obrazovky 2026-12-20 042152_0"
       rect:
         serializedVersion: 2
-        x: 1
-        y: 1
-        width: 62
-        height: 62
+        x: 0
+        y: 0
+        width: 255
+        height: 278
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cae40492e06b1a950800000000000000
-      internalID: 6458643512563879596
+      spriteID: 9df7dd52442c53530800000000000000
+      internalID: 3834184255724683225
       vertices: []
       indices: 
       edges: []
@@ -163,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Nature_Health_proto_2_0: 6458643512563879596
+      "Sn\xEDmka obrazovky 2026-12-20 042152_0": 3834184255724683225
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

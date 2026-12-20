@@ -113,6 +113,23 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     // Výber zbrane na upgrade (Victory / Shop) - zbraň svieti rovnako ako pri výbere na použitie
     [HideInInspector] public bool upgradeHighlight;
+    // Pri upgrade: true = ďalší upgrade by zvýšil cenu v stamine (žiara a obrys sú červené, inak biele)
+    [HideInInspector] public bool upgradeRaisesCost;
+
+    [Header("Farba žiary pri výbere zbrane na upgrade")]
+    [Tooltip("Žiara a obrys zbrane, ktorej upgrade nezvýši cenu v stamine")]
+    public Color upgradeGlowColor = new Color(1f, 1f, 1f, 0.75f);
+    [Tooltip("Žiara a obrys zbrane, ktorej upgrade by zvýšil cenu v stamine")]
+    public Color upgradeCostGlowColor = new Color(1f, 0.15f, 0.15f, 0.75f);
+
+    private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
+    private Color materialOutlineColor; // Pôvodná farba obrysu z materiálu (pri bežnom výbere zbrane)
+    private Color fadeGlowColor;        // Farba žiary použitá aj pri jej zhasínaní
+
+    // Farba žiary podľa toho, prečo zbraň svieti (výber na upgrade má vlastné farby)
+    private Color CurrentGlowColor => upgradeHighlight && !IsSelected
+        ? (upgradeRaisesCost ? upgradeCostGlowColor : upgradeGlowColor)
+        : glowColor;
 
     private void OnDisable()
     {
@@ -156,6 +173,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         bool lit = shouldShow || upgradeHighlight; // Outline + žiara + zväčšenie
 
         if (lit != outlineShown) SetOutline(lit);
+        else if (lit) UpdateOutlineColor();
 
         // Vybraná zbraň (alebo kliknutá zbraň bez dostatku staminy): jej grid a náhľad ceny v stamine ostávajú zobrazené aj bez hoveru.
         // (Pri hoveri nad inou zbraňou sa dočasne ukáže tá, po odchode myši sa vráti pôvodná.)
@@ -201,10 +219,26 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             // Vlastná kópia, aby sa outline nezapínal na všetkých zbraniach naraz
             outlineInstance = new Material(outlineMaterial);
             outlineThickness = outlineMaterial.GetFloat(OutlineThicknessId);
+            if (outlineMaterial.HasProperty(OutlineColorId)) materialOutlineColor = outlineMaterial.GetColor(OutlineColorId);
             outlineIcon.material = outlineInstance;
         }
 
         outlineInstance.SetFloat(OutlineThicknessId, show ? outlineThickness : 0f);
+        UpdateOutlineColor();
+    }
+
+    // Obrys má pri výbere na upgrade rovnakú farbu ako žiara (biela / červená), inak farbu z materiálu
+    private void UpdateOutlineColor()
+    {
+        if (outlineInstance == null || !outlineInstance.HasProperty(OutlineColorId)) return;
+
+        Color target = materialOutlineColor;
+        if (upgradeHighlight && !IsSelected)
+        {
+            target = CurrentGlowColor;
+            target.a = 1f;
+        }
+        if (outlineInstance.GetColor(OutlineColorId) != target) outlineInstance.SetColor(OutlineColorId, target);
     }
 
     // Zväčšenie ikonky + žiara pod ňou podľa highlightAmount (0..1)
@@ -227,7 +261,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         // Žiara jemne "dýcha"
         float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * glowPulseSpeed);
-        Color c = glowColor;
+        // Kým zbraň svieti, farba sa sleduje; pri zhasínaní ostane posledná (bez preblesknutia na inú farbu)
+        if (outlineShown) fadeGlowColor = CurrentGlowColor;
+        Color c = fadeGlowColor;
         c.a *= k * pulse;
         glowImage.color = c;
         glowImage.rectTransform.localScale = iconBaseScale * Mathf.Lerp(0.8f, 1f, k) * (0.95f + 0.05f * pulse);
@@ -260,7 +296,8 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     }
 
     // Mäkký kruhový gradient (stred plný, okraj priehľadný) - vygeneruje sa raz pre celú hru
-    private static Sprite GetGlowSprite()
+    // (používa ho aj TutorialWeaponGlow v scéne s pravidlami)
+    public static Sprite GetGlowSprite()
     {
         if (glowSprite != null) return glowSprite;
 

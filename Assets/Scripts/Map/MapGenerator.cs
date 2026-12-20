@@ -215,6 +215,14 @@ public static class MapGenerator
 				current++;
 			}
 		}
+
+		// STEP E: bežné Encountery na poschodiach s obtiažnosťou Medium (podľa 'Obtiažnosť Encounterov') sa zmenia
+		// na Medium Encounter, aby bolo už na mape vidno, že sú ťažké
+		foreach (var node in allNodes)
+		{
+			if (node.type == NodeType.Encounter && preset.GetEncounterDifficulty(node.y) == RoomDifficulty.Medium)
+				node.type = NodeType.MediumEncounter;
+		}
 	}
 
 	private static bool IsPlaceableType(NodeType type) => type != NodeType.Encounter && type != NodeType.Boss;

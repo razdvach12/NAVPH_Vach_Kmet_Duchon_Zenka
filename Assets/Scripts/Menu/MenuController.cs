@@ -7,9 +7,18 @@ using UnityEngine.UI;
 
 public class MenuController : MonoBehaviour
 {
+    // Príbeh (StoryTimeScene) sa ukáže pri každom spustení hry - iba prvýkrát, keď sa otvorí menu
+    private static bool storyShown;
+
+    // Projekt má vypnutý Domain Reload, statické premenné by inak prežili aj medzi spusteniami Play v editore
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStoryShown() => storyShown = false;
+
     // Táto metóda sa spustí automaticky hneď po načítaní scény
     private void Start()
     {
+        if (OpenStoryOnLaunch()) return;
+
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.PlayMusic("MenuBackground");
@@ -19,6 +28,19 @@ public class MenuController : MonoBehaviour
         HookTutorialButton();
         HookExitButton();
         SetupContinueButton();
+    }
+
+    // Po spustení hry presmeruje z menu na príbeh (na jeho konci sa hra vráti do menu)
+    private bool OpenStoryOnLaunch()
+    {
+        if (storyShown || LoadingScene.IsBusy) return false;
+
+        int storyIndex = LoadingScene.GetBuildIndex(SceneIds.StoryName);
+        if (storyIndex < 0) return false; // príbeh nie je v Build Settings
+
+        storyShown = true;
+        LoadingScene.Load(storyIndex);
+        return true;
     }
 
     [Tooltip("Tlačidlo Pokračovať (uložená hra). Ak nie je priradené, hľadá sa objekt s menom ContinueButton.")]
@@ -78,15 +100,25 @@ public class MenuController : MonoBehaviour
         LoadingScene.Load(sceneName);
     }
 
-    // Tlačidlo TUTORIAL - načíta TutorialScene cez loading obrazovku (rovnako ako ostatné scény)
+    // Tlačidlo TUTORIAL - načíta scénu s pravidlami (z nej sa ide do skúšobného boja v scéne Encounter).
+    // Ak scéna s pravidlami ešte nie je v Build Settings, otvorí sa rovno skúšobný boj.
     public void OpenTutorial()
     {
         if (LoadingScene.IsBusy) return;
-        LoadingScene.Load(SceneIds.Tutorial);
+
+        if (LoadingScene.GetBuildIndex(SceneIds.TutorialRulesName) >= 0)
+        {
+            LoadingScene.Load(SceneIds.TutorialRulesName);
+        }
+        else
+        {
+            Debug.LogWarning($"Scéna '{SceneIds.TutorialRulesName}' nie je v Build Settings - otváram rovno skúšobný boj.");
+            TutorialManager.StartTraining();
+        }
     }
 
     // Tlačidlo Tutorial v menu (TutorialButtton) pôvodne iba zapínalo panel TutorialMenu.
-    // Vypneme jeho SetActive volania (zvuk kliknutia ostáva) a namiesto toho otvoríme TutorialScene.
+    // Vypneme jeho SetActive volania (zvuk kliknutia ostáva) a namiesto toho otvoríme tutoriál.
     private void HookTutorialButton()
     {
         foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))

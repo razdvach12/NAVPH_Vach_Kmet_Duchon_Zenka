@@ -10,6 +10,9 @@ public static class SceneIds
 	public const int Encounter = 7;
 	public const int Meadow = 8;
 	public const int Thanks = 9;
-	public const int Tutorial = 10;
 	public const int Final = 11; // FinalScene - výhra nad bossom aj smrť (súhrn runu)
+
+	// Tieto scény sa načítavajú podľa mena (nezáleží na ich poradí v Build Settings)
+	public const string TutorialRulesName = "NewTutorialScene";
+	public const string StoryName = "StoryTimeScene"; // príbeh pri spustení hry
 }

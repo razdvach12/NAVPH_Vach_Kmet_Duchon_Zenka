@@ -19,6 +19,12 @@ public class MapRenderer : MonoBehaviour
 	public RectTransform nodesContainer;
 	public RectTransform decorationsContainer;
 
+	[Header("Pozadie mapy (papier)")]
+	[Tooltip("Papier mapy (MapBackground). Ak nie je priradený, nájde sa podľa mena. Natiahne sa nahor, aby sa doň zmestili všetky uzly")]
+	public RectTransform mapBackground;
+	[Tooltip("Koľko papiera ostane nad najvyšším uzlom (bossom)")]
+	public float backgroundTopMargin = 320f;
+
 	[Header("Prefabs (from Assets)")]
 	public GameObject nodePrefab;
 	public GameObject linePrefab;
@@ -138,8 +144,58 @@ public class MapRenderer : MonoBehaviour
 			UpdateNodeVisual(node, isVisible: true, isClickable: false, isCurrentPlayerNode: false);
 		}
 
+		// Papier mapy sa natiahne nahor, ak by boss (vyššia mapa) bol nad jeho okrajom
+		FitBackgroundToNodes(allNodes);
+
 		// 3. Spawn random decorations across all open spaces (edges + middle), avoiding nodes & paths
 		SpawnDecorations(allNodes);
+	}
+
+	private float? backgroundBaseHeight; // Výška papiera zo scény (pred natiahnutím)
+
+	// Natiahne MapBackground nahor (spodok ostáva na mieste), aby nad najvyšším uzlom ostalo backgroundTopMargin papiera.
+	// Stredná časť papiera je tiled, takže sa pri natiahnutí neroztiahne obrázok.
+	private void FitBackgroundToNodes(List<MapNodeData> allNodes)
+	{
+		if (mapBackground == null)
+		{
+			GameObject bg = GameObject.Find("MapBackground");
+			if (bg != null) mapBackground = bg.GetComponent<RectTransform>();
+		}
+		if (mapBackground == null || mapBackground.parent == null) return;
+
+		Canvas.ForceUpdateCanvases();
+		RectTransform parent = (RectTransform)mapBackground.parent;
+
+		// Najvyšší uzol v súradniciach rodiča papiera
+		float highestNode = float.MinValue;
+		foreach (var node in allNodes)
+		{
+			if (node.spawnedButton == null) continue;
+			float y = parent.InverseTransformPoint(node.spawnedButton.transform.position).y;
+			if (y > highestNode) highestNode = y;
+		}
+		if (highestNode == float.MinValue) return;
+
+		// Výška papiera zo scény si zapamätáme raz, aby sa pri ďalšom vykreslení nenaťahoval stále viac
+		if (!backgroundBaseHeight.HasValue) backgroundBaseHeight = mapBackground.rect.height;
+
+		Vector3[] corners = new Vector3[4];
+		mapBackground.GetWorldCorners(corners); // 0 = ľavý dolný
+		float bottom = parent.InverseTransformPoint(corners[0]).y;
+
+		float neededHeight = highestNode + backgroundTopMargin - bottom;
+		float targetHeight = Mathf.Max(backgroundBaseHeight.Value, neededHeight);
+
+		// Pivot papiera je dole (y = 0), takže zmena výšky ho natiahne iba nahor
+		float heightChange = targetHeight - mapBackground.rect.height;
+		if (Mathf.Abs(heightChange) > 0.5f)
+		{
+			Vector2 pivot = mapBackground.pivot;
+			mapBackground.sizeDelta += new Vector2(0f, heightChange);
+			// Ak by pivot nebol dole, posunieme papier tak, aby spodok ostal na mieste
+			mapBackground.anchoredPosition += new Vector2(0f, heightChange * pivot.y);
+		}
 	}
 
 	private void SpawnDecorations(List<MapNodeData> allNodes)

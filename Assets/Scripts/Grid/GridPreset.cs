@@ -123,16 +123,27 @@ public class GridPreset : ScriptableObject
     // Cena 2 -> hranica 8, cena 3 -> hranica 15. Vráti true, ak sa cena zvýšila.
     public bool ApplyDamageStaminaIncrease()
     {
-        int limit = staminaCost switch
+        if (GetTotalDamage() <= GetDamageStaminaLimit()) return false;
+
+        staminaCost++;
+        return true;
+    }
+
+    // Či by ďalší upgrade (každý pridá +1 damage) zvýšil stamina cost zbrane
+    public bool WouldNextUpgradeIncreaseStamina()
+    {
+        return GetTotalDamage() + 1 > GetDamageStaminaLimit();
+    }
+
+    // Najvyšší celkový damage, pri ktorom zbraň ešte stojí svoju aktuálnu staminu
+    private int GetDamageStaminaLimit()
+    {
+        return staminaCost switch
         {
             2 => 8,
             3 => 15,
             _ => int.MaxValue
         };
-        if (GetTotalDamage() <= limit) return false;
-
-        staminaCost++;
-        return true;
     }
 
     public void SetCell(int x, int y, CellSetup cell)
