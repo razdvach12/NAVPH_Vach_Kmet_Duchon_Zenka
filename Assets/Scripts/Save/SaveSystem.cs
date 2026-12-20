@@ -4,11 +4,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Single-slot JSON save/load system persisting the active run to <c>Application.persistentDataPath/save.json</c>.
-/// Saving is permitted only while idle on the overworld map (<see cref="CanSaveNow"/>); the save file is deleted
-/// automatically on starting a new run, dying in combat, or defeating the final boss.
-/// </summary>
+// Single-slot JSON save/load system persisting the active run to Application.persistentDataPath/save.json.
+// Saving is permitted only while idle on the overworld map (CanSaveNow); the save file is deleted
+// automatically on starting a new run, dying in combat, or defeating the final boss.
 public static class SaveSystem
 {
     private const string FileName = "save.json";
@@ -27,14 +25,12 @@ public static class SaveSystem
 
     // --- SAVING ---
 
-    /// <summary>
-    /// Serializes the current player state and map graph atomically to disk if <see cref="CanSaveNow"/> is true.
-    /// </summary>
+    // Serializes the current player state and map graph atomically to disk if CanSaveNow is true.
     public static bool Save()
     {
         if (!CanSaveNow)
         {
-            Debug.LogWarning("SaveSystem: uložiť sa dá iba na mape, keď vyberáš ďalšiu miestnosť.");
+            Debug.LogWarning("SaveSystem: you can only save on the map while picking the next room.");
             return false;
         }
 
@@ -53,12 +49,12 @@ public static class SaveSystem
             if (File.Exists(SavePath)) File.Delete(SavePath);
             File.Move(tempPath, SavePath);
 
-            Debug.Log($"SaveSystem: hra uložená ({SavePath})");
+            Debug.Log($"SaveSystem: game saved ({SavePath})");
             return true;
         }
         catch (Exception e)
         {
-            Debug.LogError($"SaveSystem: uloženie zlyhalo - {e}");
+            Debug.LogError($"SaveSystem: saving failed - {e}");
             return false;
         }
     }
@@ -184,16 +180,14 @@ public static class SaveSystem
     {
         if (asset == null) return null;
         string id = db.GetId(asset);
-        if (id == null) Debug.LogWarning($"SaveSystem: '{asset.name}' nie je v SaveDatabase - neuloží sa. (Tools -> Save System -> Refresh Save Database)");
+        if (id == null) Debug.LogWarning($"SaveSystem: '{asset.name}' is not in SaveDatabase - it won't be saved. (Tools -> Save System -> Refresh Save Database)");
         return id;
     }
 
     // --- LOADING ---
 
-    /// <summary>
-    /// Deserializes the saved run, restores <see cref="PlayerStats"/> and <see cref="MapRunState"/>, and loads <c>MapScene</c>.
-    /// Returns <c>false</c> if the save file is missing, unreadable, or incompatible.
-    /// </summary>
+    // Deserializes the saved run, restores PlayerStats and MapRunState, and loads MapScene.
+    // Returns false if the save file is missing, unreadable, or incompatible.
     public static bool LoadAndContinue()
     {
         if (!HasSave || LoadingScene.IsBusy) return false;
@@ -208,20 +202,20 @@ public static class SaveSystem
         }
         catch (Exception e)
         {
-            Debug.LogError($"SaveSystem: save sa nedá prečítať - {e.Message}");
+            Debug.LogError($"SaveSystem: the save can't be read - {e.Message}");
             return false;
         }
 
         if (data == null || data.version != RunSaveData.CurrentVersion || data.nodes == null || data.nodes.Count == 0)
         {
-            Debug.LogError("SaveSystem: save je poškodený alebo zo staršej verzie hry.");
+            Debug.LogError("SaveSystem: the save is corrupted or from an older version of the game.");
             return false;
         }
 
         CharacterData character = db.Find<CharacterData>(data.characterId);
         if (character == null)
         {
-            Debug.LogError("SaveSystem: uložená postava sa nenašla v SaveDatabase.");
+            Debug.LogError("SaveSystem: the saved character was not found in SaveDatabase.");
             return false;
         }
 
@@ -294,14 +288,14 @@ public static class SaveSystem
             return template != null ? UnityEngine.Object.Instantiate(template) : null;
         }
 
-        // Unmodified catalog asset (e.g., an unupgraded starting weapon) — return the asset reference directly.
+        // Unmodified catalog asset (e.g., an unupgraded starting weapon) - return the asset reference directly.
         GridPreset asset = db.Find<GridPreset>(gs.assetId);
         if (asset != null && !forceCopy) return asset;
 
         if (template == null) template = asset != null ? asset : db.FindGridByName(gs.name, gs.actionType);
 
         GridPreset grid = template != null ? UnityEngine.Object.Instantiate(template) : ScriptableObject.CreateInstance<GridPreset>();
-        if (template == null) Debug.LogWarning($"SaveSystem: originál gridu '{gs.name}' sa nenašiel - chýba ikona.");
+        if (template == null) Debug.LogWarning($"SaveSystem: the original of grid '{gs.name}' was not found - the icon is missing.");
 
         grid.name = gs.name;
         grid.width = gs.width;
@@ -363,9 +357,7 @@ public static class SaveSystem
 
     // --- DELETION ---
 
-    /// <summary>
-    /// Deletes the active save file from disk if one exists.
-    /// </summary>
+    // Deletes the active save file from disk if one exists.
     public static void DeleteSave()
     {
         try
@@ -373,12 +365,12 @@ public static class SaveSystem
             if (File.Exists(SavePath))
             {
                 File.Delete(SavePath);
-                Debug.Log("SaveSystem: uložená hra zmazaná.");
+                Debug.Log("SaveSystem: saved game deleted.");
             }
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"SaveSystem: save sa nepodarilo zmazať - {e.Message}");
+            Debug.LogWarning($"SaveSystem: the save could not be deleted - {e.Message}");
         }
     }
 }

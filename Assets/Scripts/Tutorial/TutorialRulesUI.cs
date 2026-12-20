@@ -2,18 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Controls the multi-section rules overview screen (<c>NewTutorialScene</c>), binding Back/Forward navigation arrows,
-/// launching the guided practice battle (<see cref="TutorialManager.StartTraining"/>), and returning to the main menu.
-/// </summary>
+// Controls the multi-section rules overview screen (NewTutorialScene), binding Back/Forward navigation arrows,
+// launching the guided practice battle (TutorialManager.StartTraining), and returning to the main menu.
 public class TutorialRulesUI : MonoBehaviour
 {
-    [Tooltip("Sekcie v poradí, v akom sa zobrazujú. Ak je zoznam prázdny, použijú sa deti objektu Sections Root s menom končiacim na 'Section'.")]
+    [Tooltip("Sections in the order they are shown. If the list is empty, children of Sections Root whose name ends with 'Section' are used.")]
     [SerializeField] private List<GameObject> sections = new List<GameObject>();
-    [Tooltip("Objekt, v ktorom sú sekcie (ak nie je nastavený, použije sa tento objekt)")]
+    [Tooltip("Object that holds the sections (if not set, this object is used).")]
     [SerializeField] private Transform sectionsRoot;
 
-    [Header("Tlačidlá (ak nie sú priradené, hľadajú sa podľa mena)")]
+    [Header("Buttons (if not assigned, they are looked up by name)")]
     [SerializeField] private Button backButton;
     [SerializeField] private Button forwardButton;
     [SerializeField] private Button battleButton;
@@ -40,7 +38,7 @@ public class TutorialRulesUI : MonoBehaviour
         {
             if (child.name.EndsWith("Section")) sections.Add(child.gameObject);
         }
-        if (sections.Count == 0) Debug.LogWarning("TutorialRulesUI: nenašla sa žiadna sekcia (objekt s menom končiacim na 'Section').", this);
+        if (sections.Count == 0) Debug.LogWarning("TutorialRulesUI: no section was found (an object whose name ends with 'Section').", this);
     }
 
     public void ShowNext() => ShowSection(currentIndex + 1);
@@ -61,14 +59,10 @@ public class TutorialRulesUI : MonoBehaviour
         if (forwardButton != null) forwardButton.interactable = currentIndex < sections.Count - 1;
     }
 
-    /// <summary>
-    /// Starts the interactive training encounter controlled by <see cref="TutorialManager"/>.
-    /// </summary>
+    // Starts the interactive training encounter controlled by TutorialManager.
     public void OpenTrainingBattle() => TutorialManager.StartTraining();
 
-    /// <summary>
-    /// Returns to the main menu scene.
-    /// </summary>
+    // Returns to the main menu scene.
     public void BackToMenu()
     {
         if (LoadingScene.IsBusy) return;
@@ -81,7 +75,7 @@ public class TutorialRulesUI : MonoBehaviour
         if (button == null) button = FindButton(objectName);
         if (button == null)
         {
-            Debug.LogWarning($"TutorialRulesUI: tlačidlo '{objectName}' sa nenašlo.", this);
+            Debug.LogWarning($"TutorialRulesUI: button '{objectName}' was not found.", this);
             return null;
         }
 

@@ -2,11 +2,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Static controller for the merchant's speech bubble (<c>ItemDesctiptionTextBubble</c>) in <c>ShopScene</c>.
-/// Displays truncated item descriptions while hovering over a <see cref="ShopSlotUI"/> and yields priority to temporary custom dialogue (such as <see cref="MerchantTaunt"/>).
-/// Safely no-ops in scenes where the bubble is absent (e.g., <c>ChestScene</c>).
-/// </summary>
+// Static controller for the merchant's speech bubble (ItemDesctiptionTextBubble) in ShopScene.
+// Displays truncated item descriptions while hovering over a ShopSlotUI and yields priority to temporary custom dialogue (such as MerchantTaunt).
+// Safely no-ops in scenes where the bubble is absent (e.g., ChestScene).
 public static class ItemDescriptionBubble
 {
     public const int MaxLength = 125;
@@ -24,9 +22,7 @@ public static class ItemDescriptionBubble
 
     public static GameObject BubbleObject => Resolve() ? bubble : null;
 
-    /// <summary>
-    /// Shows the hovered shop slot's item description inside the merchant's speech bubble.
-    /// </summary>
+    // Shows the hovered shop slot's item description inside the merchant's speech bubble.
     public static void Show(ShopSlotUI slot)
     {
         if (slot == null || slot.assignedItem == null || !Resolve()) return;
@@ -46,9 +42,7 @@ public static class ItemDescriptionBubble
         pop.Pop();
     }
 
-    /// <summary>
-    /// Hides the bubble unconditionally when <paramref name="slot"/> is <c>null</c>, or only if <paramref name="slot"/> currently owns it.
-    /// </summary>
+    // Hides the bubble unconditionally when slot is null, or only if slot currently owns it.
     public static void Hide(ShopSlotUI slot = null)
     {
         if (slot != null && slot != shownFor) return;
@@ -57,9 +51,7 @@ public static class ItemDescriptionBubble
         if (Resolve()) bubble.SetActive(false);
     }
 
-    /// <summary>
-    /// Displays an untruncated custom merchant line (such as a taunt), locking out hover descriptions until <see cref="EndCustom"/> is called.
-    /// </summary>
+    // Displays an untruncated custom merchant line (such as a taunt), locking out hover descriptions until EndCustom is called.
     public static bool ShowCustom(string message)
     {
         if (!Resolve()) return false;
@@ -70,9 +62,7 @@ public static class ItemDescriptionBubble
         return true;
     }
 
-    /// <summary>
-    /// Ends custom merchant speech, restoring the hovered item's description if the cursor is still over a slot or hiding the bubble otherwise.
-    /// </summary>
+    // Ends custom merchant speech, restoring the hovered item's description if the cursor is still over a slot or hiding the bubble otherwise.
     public static void EndCustom()
     {
         customLocked = false;

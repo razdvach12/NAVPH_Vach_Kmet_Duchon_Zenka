@@ -1,16 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Handles mouse targeting, 90-degree clockwise rotation, grid hover previews, and execution for selected weapons
-/// and shaped consumables (such as Health Potions, Restorative Flowers, and Bombs) during combat.
-/// </summary>
+// Handles mouse targeting, 90-degree clockwise rotation, grid hover previews, and execution for selected weapons
+// and shaped consumables (such as Health Potions, Restorative Flowers, and Bombs) during combat.
 public class WeaponTargetingController : MonoBehaviour
 {
     [Header("Currently Selected Weapon")]
     public GridPreset selectedWeapon;
 
-    [Header("Ťahy a stamina (voliteľné)")]
+    [Header("Turns and stamina (optional)")]
     public TurnManager turnManager;
 
     private GridSlot lastHoveredSlot;
@@ -35,9 +33,7 @@ public class WeaponTargetingController : MonoBehaviour
     private bool IsHealSelected => pendingConsumable != null && pendingConsumable.consumable != null
         && pendingConsumable.consumable.consumableEffect == ConsumableEffect.HealPlayer;
 
-    /// <summary>
-    /// Begins grid targeting for a shaped consumable (e.g., Health Potion, Restorative Flower, or Bomb) using its rolled footprint.
-    /// </summary>
+    // Begins grid targeting for a shaped consumable (e.g., Health Potion, Restorative Flower, or Bomb) using its rolled footprint.
     public void SelectConsumable(GridPreset shape, ConsumableButtonUI source)
     {
         SetHealPulse(false);
@@ -55,9 +51,7 @@ public class WeaponTargetingController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Selects <paramref name="weaponPreset"/> for combat targeting if it is the player's turn and sufficient stamina is available.
-    /// </summary>
+    // Selects weaponPreset for combat targeting if it is the player's turn and sufficient stamina is available.
     public void SelectWeapon(GridPreset weaponPreset)
     {
         SetHealPulse(false);
@@ -67,7 +61,7 @@ public class WeaponTargetingController : MonoBehaviour
 
         if (turnManager != null && !turnManager.HasStaminaFor(weaponPreset))
         {
-            Debug.Log("Nedá sa útočiť - nie je tvoj ťah alebo nemáš dosť staminy.");
+            Debug.Log("Can't attack - it's not your turn or you don't have enough stamina.");
             selectedWeapon = null;
             return;
         }
@@ -84,9 +78,7 @@ public class WeaponTargetingController : MonoBehaviour
         SetHealPulse(false);
     }
 
-    /// <summary>
-    /// Deselects any active weapon or consumable, stops HP pulsing, and clears grid hover previews.
-    /// </summary>
+    // Deselects any active weapon or consumable, stops HP pulsing, and clears grid hover previews.
     public void CancelSelection()
     {
         SetHealPulse(false);

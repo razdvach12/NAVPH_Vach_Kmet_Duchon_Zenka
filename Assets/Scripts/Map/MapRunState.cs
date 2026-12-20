@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Static cross-scene store holding the active run's generated map graph, current player node, and intro-pan flag.
-/// Generated when leaving character selection and preserved across room transitions until the run ends or resets.
-/// </summary>
+// Static cross-scene store holding the active run's generated map graph, current player node, and intro-pan flag.
+// Generated when leaving character selection and preserved across room transitions until the run ends or resets.
 public static class MapRunState
 {
 	public static MapPreset Preset { get; private set; }
@@ -19,16 +17,14 @@ public static class MapRunState
 
 	public static bool HasActiveMap => Nodes != null && Nodes.Count > 0;
 
-	/// <summary>
-	/// Clears previous map state and procedurally generates a fresh run map from <paramref name="preset"/>.
-	/// </summary>
+	// Clears previous map state and procedurally generates a fresh run map from preset.
 	public static void StartNewRun(MapPreset preset)
 	{
 		Clear();
 
 		if (preset == null)
 		{
-			Debug.LogError("MapRunState: nie je priradený MapPreset - mapa sa nevygenerovala.");
+			Debug.LogError("MapRunState: no MapPreset is assigned - the map was not generated.");
 			return;
 		}
 
@@ -38,9 +34,7 @@ public static class MapRunState
 		BossNode = map.bossNode;
 	}
 
-	/// <summary>
-	/// Restores a previously serialized map graph and player position from <see cref="SaveSystem"/>.
-	/// </summary>
+	// Restores a previously serialized map graph and player position from SaveSystem.
 	public static void RestoreRun(MapPreset preset, List<MapNodeData> nodes, MapNodeData bossNode, MapNodeData currentNode, bool introPlayed)
 	{
 		Preset = preset;
@@ -50,9 +44,7 @@ public static class MapRunState
 		IntroPlayed = introPlayed;
 	}
 
-	/// <summary>
-	/// Clears all active map graph state.
-	/// </summary>
+	// Clears all active map graph state.
 	public static void Clear()
 	{
 		Preset = null;

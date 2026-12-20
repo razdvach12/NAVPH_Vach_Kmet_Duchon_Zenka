@@ -1,6 +1,4 @@
-/// <summary>
-/// Centralized scene Build Index constants (matching <c>File -&gt; Build Settings</c>) and name-based scene identifiers.
-/// </summary>
+// Scene Build Indexes (File -> Build Settings) in one place
 public static class SceneIds
 {
 	public const int Menu = 0;
@@ -12,9 +10,11 @@ public static class SceneIds
 	public const int Encounter = 7;
 	public const int Meadow = 8;
 	public const int Thanks = 9;
-	public const int Final = 11; // FinalScene — end-of-run summary shown after boss victory or player death.
+	public const int Final = 10; // FinalScene - both boss victory and death (run summary); TutorialScene was deleted, hence 10
 
-	// Loaded by scene name so their order in Build Settings does not matter.
+	// These scenes are loaded by name (their order in Build Settings doesn't matter)
 	public const string TutorialRulesName = "NewTutorialScene";
-	public const string StoryName = "StoryTimeScene"; // Opening story sequence shown on launch.
+	public const string StoryName = "StoryTimeScene"; // story shown when the game starts
+	public const string FinalName = "FInalScene";   // run summary (the file is called FInalScene)
+	public const string ThanksName = "ThanksScene"; // thanks + stats
 }

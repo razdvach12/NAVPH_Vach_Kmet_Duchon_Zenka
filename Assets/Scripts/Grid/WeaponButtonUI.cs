@@ -3,10 +3,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Interactive weapon slot button supporting hover footprint &amp; stamina-cost previews, single-click selection
-/// for <see cref="WeaponTargetingController"/>, double-click info bubbles, and shader outline + breathing glow highlights.
-/// </summary>
+// Interactive weapon slot button supporting hover footprint & stamina-cost previews, single-click selection
+// for WeaponTargetingController, double-click info bubbles, and shader outline + breathing glow highlights.
 public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [Header("Weapon Preset (e.g. 3x3 Sword)")]
@@ -15,36 +13,36 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [Header("References")]
     public GridManager weaponTooltipGrid; // Small preview GridManager displaying this weapon's cell footprint.
     public WeaponTargetingController targetingController;
-    [Tooltip("Štvorec (SpriteRenderer), v ktorom sa vycentruje a ohraničí náhľad zbrane (napr. PlayerWeaponBg)")]
+    [Tooltip("Box (SpriteRenderer) the weapon preview is centered and bounded in (e.g. PlayerWeaponBg).")]
     public SpriteRenderer previewBox;
 
     [Header("Preview Box Fit Settings")]
-    [Tooltip("Maximálna (základná) mierka gridu zbrane v štvorci; pri väčšej zbrani sa automaticky zmenší")]
+    [Tooltip("Maximum (base) scale of the weapon grid in the box; a bigger weapon is scaled down automatically.")]
     public float maxPreviewScale = 0.5f;
-    [Tooltip("Akú časť štvorca môže grid zabrať (0.82 = 82 %, zvyšok je rezerva pre rámik štvorca)")]
+    [Tooltip("How much of the box the grid may take up (0.82 = 82 %, the rest is room for the box frame).")]
     [Range(0.5f, 1f)]
     public float boxInnerFillRatio = 0.82f;
 
-    [Header("Tooltip Position Offset (Fallback ak chýba previewBox)")]
+    [Header("Tooltip Position Offset (fallback if previewBox is missing)")]
     public Vector3 tooltipOffset = new Vector3(2.2f, 0f, 0f); // Fallback world offset next to the weapon column when no previewBox is assigned.
 
-    [Tooltip("Horný slot zbraní - náhľad sa vždy zobrazí vedľa neho (horný okraj gridu = horný okraj slotu). Ak nie je nastavený, použije sa táto zbraň.")]
+    [Tooltip("Top weapon slot - the preview is always shown next to it (top edge of the grid = top edge of the slot). If not set, this weapon is used.")]
     public Transform tooltipAnchor;
 
-    [Header("Outline vybranej zbrane")]
-    [Tooltip("Materiál s outline shaderom (WeaponOutlineMat). Farba a hrúbka sa berú z materiálu.")]
+    [Header("Selected weapon outline")]
+    [Tooltip("Material with the outline shader (WeaponOutlineMat). Color and thickness come from the material.")]
     public Material outlineMaterial;
 
-    [Header("Zväčšenie a žiara vybranej zbrane")]
-    [Tooltip("O koľko sa ikonka zbrane zväčší, keď je vybraná (1 = bez zmeny)")]
+    [Header("Scale-up and glow of the selected weapon")]
+    [Tooltip("How much the weapon icon grows when selected (1 = no change).")]
     public float selectedIconScale = 1.15f;
-    [Tooltip("Farba žiary pod vybranou zbraňou (alfa = sila žiary)")]
+    [Tooltip("Color of the glow under the selected weapon (alpha = glow strength).")]
     public Color glowColor = new Color(1f, 0.45f, 0.2f, 0.75f);
-    [Tooltip("Veľkosť žiary oproti ikonke (1.6 = o 60 % väčšia)")]
+    [Tooltip("Size of the glow relative to the icon (1.6 = 60 % bigger).")]
     public float glowSize = 1.6f;
-    [Tooltip("Rýchlosť jemného pulzovania žiary")]
+    [Tooltip("Speed of the gentle glow pulse.")]
     public float glowPulseSpeed = 2f;
-    [Tooltip("Rýchlosť prechodu (zväčšenie / zobrazenie žiary). 6 = prechod trvá cca 1/6 sekundy")]
+    [Tooltip("Transition speed (scale-up / glow fade-in). 6 = the transition takes about 1/6 of a second.")]
     public float highlightAnimSpeed = 6f;
 
     private static readonly int OutlineThicknessId = Shader.PropertyToID("_OutlineThickness");
@@ -120,10 +118,10 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     // During weapon upgrades: true if the next upgrade would increase staminaCost (switches glow/outline from white to red).
     [HideInInspector] public bool upgradeRaisesCost;
 
-    [Header("Farba žiary pri výbere zbrane na upgrade")]
-    [Tooltip("Žiara a obrys zbrane, ktorej upgrade nezvýši cenu v stamine")]
+    [Header("Glow color when picking a weapon to upgrade")]
+    [Tooltip("Glow and outline of a weapon whose upgrade won't raise its stamina cost.")]
     public Color upgradeGlowColor = new Color(1f, 1f, 1f, 0.75f);
-    [Tooltip("Žiara a obrys zbrane, ktorej upgrade by zvýšil cenu v stamine")]
+    [Tooltip("Glow and outline of a weapon whose upgrade would raise its stamina cost.")]
     public Color upgradeCostGlowColor = new Color(1f, 0.15f, 0.15f, 0.75f);
 
     private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
@@ -298,9 +296,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         glowImage.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0f);
     }
 
-    /// <summary>
-    /// Returns a shared procedural soft circular gradient sprite (also reused by <see cref="TutorialWeaponGlow"/>).
-    /// </summary>
+    // Returns a shared procedural soft circular gradient sprite (also reused by TutorialWeaponGlow).
     public static Sprite GetGlowSprite()
     {
         if (glowSprite != null) return glowSprite;
@@ -400,9 +396,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         weaponTooltipGrid.gameObject.SetActive(false);
     }
 
-    /// <summary>
-    /// Selects this weapon for targeting when clicked or triggered via hotkey (1–4).
-    /// </summary>
+    // Selects this weapon for targeting when clicked or triggered via hotkey (1–4).
     public void SelectThisWeapon()
     {
         if (targetingController != null && weaponPreset != null)

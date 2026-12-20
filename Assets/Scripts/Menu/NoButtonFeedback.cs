@@ -1,6 +1,4 @@
 using UnityEngine;
 
-/// <summary>
-/// Marker component that opts a <see cref="UnityEngine.UI.Button"/> out of automatic <see cref="ButtonFeedback"/> attachment.
-/// </summary>
+// Marker component that opts a UnityEngine.UI.Button out of automatic ButtonFeedback attachment.
 public class NoButtonFeedback : MonoBehaviour { }

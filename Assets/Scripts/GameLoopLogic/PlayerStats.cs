@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Persistent singleton holding the player's run state, inventory (weapons, consumables, relics),
-/// runtime health grid preset, passive relic modifiers, and cumulative run statistics.
-/// </summary>
+// Persistent singleton holding the player's run state, inventory (weapons, consumables, relics),
+// runtime health grid preset, passive relic modifiers, and cumulative run statistics.
 public class PlayerStats : MonoBehaviour
 {
     public static PlayerStats Instance;
@@ -17,7 +15,7 @@ public class PlayerStats : MonoBehaviour
     public event Action OnRelicsChanged;
     public event Action OnStaminaChanged;
 
-    [Header("Aktuálny stav hráča")]
+    [Header("Current player state")]
     public int money = 0;
     public int maxStamina = 5; // Can increase permanently during a run (e.g., shop upgrade or boss reward).
     public int encountersDefeated = 0;
@@ -25,23 +23,23 @@ public class PlayerStats : MonoBehaviour
     // --- CHARACTER PORTRAIT ---
     public Sprite playerSprite; 
 
-    [Tooltip("Postava (classa), za ktorú sa hrá tento run. Nastaví sa v InitializeCharacter.")]
+    [Tooltip("The character (class) played in this run. Set in InitializeCharacter.")]
     public CharacterData selectedCharacter;
 
-    [Header("Inventár")]
+    [Header("Inventory")]
     public List<ItemData> relics = new List<ItemData>(); 
     public List<GridPreset> unlockedWeapons = new List<GridPreset>();
 
     public GridPreset playerHealthPreset;
 
-    [Tooltip("Aktuálne HP políčok HP gridu (index = y * width + x), prenáša sa medzi encountermi. Prázdne = plné HP")]
+    [Tooltip("Current HP of the HP grid cells (index = y * width + x), carried over between encounters. Empty = full HP.")]
     public int[] playerCurrentHp;
 
-    [Header("Inventár consumables")]
+    [Header("Consumables inventory")]
     public int maxConsumables = 4; // Matches the number of consumable UI slots in combat.
     public List<ConsumableData> consumables = new List<ConsumableData>();
 
-    [Header("Štatistiky runu (na výpis pri výhre/smrti)")]
+    [Header("Run statistics (shown on victory/death)")]
     public int encountersVisited = 0;
     public int shopsVisited = 0;
     public int meadowsUsed = 0;
@@ -59,9 +57,7 @@ public class PlayerStats : MonoBehaviour
 
     // --- SAVE SYSTEM RESTORATION ---
 
-    /// <summary>
-    /// Assigns a deserialized runtime copy of the player's health grid preset when loading a save.
-    /// </summary>
+    // Assigns a deserialized runtime copy of the player's health grid preset when loading a save.
     public void SetRuntimeHealthPreset(GridPreset runtimeCopy)
     {
         playerHealthPreset = runtimeCopy;
@@ -76,9 +72,7 @@ public class PlayerStats : MonoBehaviour
         foreach (ItemData r in relicItems) if (r != null) uniqueRelics.Add(r);
     }
 
-    /// <summary>
-    /// Fires all inventory and currency change events to refresh UI listeners after loading a save.
-    /// </summary>
+    // Fires all inventory and currency change events to refresh UI listeners after loading a save.
     public void NotifyAllChanged()
     {
         OnMoneyChanged?.Invoke();
@@ -87,9 +81,7 @@ public class PlayerStats : MonoBehaviour
         OnRelicsChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Returns the active <see cref="PlayerStats"/> singleton, locating or creating one if needed.
-    /// </summary>
+    // Returns the active PlayerStats singleton, locating or creating one if needed.
     public static PlayerStats EnsureInstance()
     {
         if (Instance == null)
@@ -119,9 +111,7 @@ public class PlayerStats : MonoBehaviour
 
     private bool isRuntimeHealthPresetInstance;
 
-    /// <summary>
-    /// Ensures <see cref="playerHealthPreset"/> points to a mutable runtime clone rather than a project asset.
-    /// </summary>
+    // Ensures playerHealthPreset points to a mutable runtime clone rather than a project asset.
     public GridPreset EnsureRuntimeHealthPreset(GridPreset fallbackPreset = null)
     {
         if (playerHealthPreset == null && fallbackPreset != null)
@@ -139,9 +129,7 @@ public class PlayerStats : MonoBehaviour
         return playerHealthPreset;
     }
 
-    /// <summary>
-    /// Initializes a new run using the starting attributes, health grid, and weapons of the chosen <see cref="CharacterData"/>.
-    /// </summary>
+    // Initializes a new run using the starting attributes, health grid, and weapons of the chosen CharacterData.
     public void InitializeCharacter(CharacterData character)
     {
         if (character == null) return;
@@ -171,7 +159,7 @@ public class PlayerStats : MonoBehaviour
 
         ResetRunStats();
 
-        Debug.Log($"Postava {character.characterName} úspešne uložená! Goldy: {money}, Zbrane: {unlockedWeapons.Count}");
+        Debug.Log($"Character {character.characterName} saved successfully! Gold: {money}, Weapons: {unlockedWeapons.Count}");
 
         OnMoneyChanged?.Invoke();
         OnWeaponsChanged?.Invoke();
@@ -196,9 +184,7 @@ public class PlayerStats : MonoBehaviour
         OnMoneyChanged?.Invoke(); 
     }
 
-    /// <summary>
-    /// Adds a purchased or rewarded <see cref="ItemData"/> (weapon, consumable, or unique relic) to the player's inventory.
-    /// </summary>
+    // Adds a purchased or rewarded ItemData (weapon, consumable, or unique relic) to the player's inventory.
     public void AddPurchasedItem(ItemData item)
     {
         if (item == null) return;
@@ -226,9 +212,7 @@ public class PlayerStats : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Replaces the weapon at <paramref name="index"/> (e.g., with an upgraded runtime clone so the source asset stays intact).
-    /// </summary>
+    // Replaces the weapon at index (e.g., with an upgraded runtime clone so the source asset stays intact).
     public void ReplaceWeapon(int index, GridPreset newWeapon)
     {
         if (newWeapon == null || index < 0 || index >= unlockedWeapons.Count) return;
@@ -236,9 +220,7 @@ public class PlayerStats : MonoBehaviour
         OnWeaponsChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Returns the owned relic providing <paramref name="effect"/>, or <c>null</c> if not owned.
-    /// </summary>
+    // Returns the owned relic providing effect, or null if not owned.
     public ItemData GetRelic(RelicEffect effect)
     {
         if (effect == RelicEffect.None) return null;
@@ -247,9 +229,7 @@ public class PlayerStats : MonoBehaviour
 
     public bool HasRelic(RelicEffect effect) => GetRelic(effect) != null;
 
-    /// <summary>
-    /// Returns <c>true</c> if the player already owns an equivalent relic.
-    /// </summary>
+    // Returns true if the player already owns an equivalent relic.
     public bool HasRelicItem(ItemData relic)
     {
         if (relic == null) return false;
@@ -264,9 +244,7 @@ public class PlayerStats : MonoBehaviour
         return a.icon != null && a.icon == b.icon;
     }
 
-    /// <summary>
-    /// Filters out relics already owned by the player when building shop or chest pools.
-    /// </summary>
+    // Filters out relics already owned by the player when building shop or chest pools.
     public static List<ItemData> WithoutOwnedRelics(List<ItemData> source)
     {
         var result = new List<ItemData>();
@@ -288,9 +266,7 @@ public class PlayerStats : MonoBehaviour
         return a.weaponIcon != null && a.weaponIcon == b.weaponIcon;
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if the player already owns the weapon represented by <paramref name="weaponItem"/>.
-    /// </summary>
+    // Returns true if the player already owns the weapon represented by weaponItem.
     public bool HasWeaponItem(ItemData weaponItem)
     {
         if (weaponItem == null || weaponItem.itemType != ItemType.Weapon) return false;
@@ -300,9 +276,7 @@ public class PlayerStats : MonoBehaviour
             || (weaponItem.icon != null && w != null && w.weaponIcon == weaponItem.icon));
     }
 
-    /// <summary>
-    /// Filters out weapons already owned by the player when building shop offerings.
-    /// </summary>
+    // Filters out weapons already owned by the player when building shop offerings.
     public static List<ItemData> WithoutOwnedWeapons(List<ItemData> source)
     {
         var result = new List<ItemData>();
@@ -316,9 +290,7 @@ public class PlayerStats : MonoBehaviour
         return result;
     }
 
-    /// <summary>
-    /// Sells the weapon at <paramref name="index"/> and refunds gold, keeping at least one weapon in the player's loadout.
-    /// </summary>
+    // Sells the weapon at index and refunds gold, keeping at least one weapon in the player's loadout.
     public void SellWeapon(int index, int refund)
     {
         // Always keep at least one weapon so the player is never left unarmed.
@@ -329,9 +301,7 @@ public class PlayerStats : MonoBehaviour
 
     // --- MODULAR RELIC MODIFIERS (aggregated across all owned relics) ---
 
-    /// <summary>
-    /// Returns maximum stamina including passive bonuses from all owned relics (clamped to at least 1).
-    /// </summary>
+    // Returns maximum stamina including passive bonuses from all owned relics (clamped to at least 1).
     public int GetEffectiveMaxStamina()
     {
         int total = maxStamina;
@@ -342,9 +312,7 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, total);
     }
 
-    /// <summary>
-    /// Permanently modifies base maximum stamina (e.g., from a shop upgrade).
-    /// </summary>
+    // Permanently modifies base maximum stamina (e.g., from a shop upgrade).
     public void AddMaxStamina(int amount)
     {
         if (amount == 0) return;
@@ -352,9 +320,7 @@ public class PlayerStats : MonoBehaviour
         OnStaminaChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Returns the total fraction of Max HP healed after winning an encounter, summed across all relics and clamped to [0, 1].
-    /// </summary>
+    // Returns the total fraction of Max HP healed after winning an encounter, summed across all relics and clamped to [0, 1].
     public float GetHealAfterEncounter()
     {
         float total = 0f;
@@ -365,9 +331,7 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Clamp01(total);
     }
 
-    /// <summary>
-    /// Returns the combined shop discount fraction for <paramref name="itemType"/> across all relics, capped at 90%.
-    /// </summary>
+    // Returns the combined shop discount fraction for itemType across all relics, capped at 90%.
     public float GetShopDiscount(ItemType itemType)
     {
         float totalDiscount = 0f;
@@ -378,9 +342,7 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Clamp(totalDiscount, 0f, 0.9f);
     }
 
-    /// <summary>
-    /// Calculates the final shop price after applying relic discounts (minimum 1 gold for positive base prices).
-    /// </summary>
+    // Calculates the final shop price after applying relic discounts (minimum 1 gold for positive base prices).
     public int GetDiscountedPrice(int basePrice, ItemType itemType)
     {
         if (basePrice <= 0) return 0;
@@ -389,9 +351,7 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, Mathf.RoundToInt(basePrice * (1f - discount)));
     }
 
-    /// <summary>
-    /// Calculates the final post-combat gold reward after rolling percentage bonuses from owned relics.
-    /// </summary>
+    // Calculates the final post-combat gold reward after rolling percentage bonuses from owned relics.
     public int CalculateGoldReward(int baseGold)
     {
         if (baseGold <= 0) return 0;
@@ -410,9 +370,7 @@ public class PlayerStats : MonoBehaviour
         return Mathf.RoundToInt(baseGold * (1f + totalBonusPercent));
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if any owned relic neutralizes the given enemy <see cref="BlockElement"/> into <see cref="BlockElement.Basic"/>.
-    /// </summary>
+    // Returns true if any owned relic neutralizes the given enemy BlockElement into BlockElement.Basic.
     public bool IsEnemyElementNeutralized(BlockElement element)
     {
         if (element == BlockElement.None || element == BlockElement.Basic) return false;
@@ -432,9 +390,7 @@ public class PlayerStats : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Attempts to add a consumable to the player's pouch; returns <c>false</c> if the inventory is full.
-    /// </summary>
+    // Attempts to add a consumable to the player's pouch; returns false if the inventory is full.
     public bool TryAddConsumable(ConsumableData consumable)
     {
         if (consumable == null || consumables.Count >= maxConsumables) return false;
@@ -479,9 +435,7 @@ public class PlayerStats : MonoBehaviour
         if (consumables.Remove(consumable)) OnConsumablesChanged?.Invoke();
     }
 
-    /// <summary>
-    /// Restores all unlocked player health-grid cells to their preset maximum thickness (clamped to 1..3).
-    /// </summary>
+    // Restores all unlocked player health-grid cells to their preset maximum thickness (clamped to 1..3).
     public void HealToMax()
     {
         if (playerHealthPreset != null)

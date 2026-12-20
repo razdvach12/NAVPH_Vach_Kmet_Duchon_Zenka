@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Reward categories eligible to appear inside a treasure chest.
-/// </summary>
+// Reward categories eligible to appear inside a treasure chest.
 public enum ChestRewardType
 {
     AddMaxHpCell,
@@ -15,26 +13,24 @@ public enum ChestRewardType
     Relic
 }
 
-/// <summary>
-/// Populates treasure-scene <see cref="ShopSlotUI"/> slots with free Max HP, elemental cell, and unowned relic rewards,
-/// and optionally clears remaining slots once a single reward has been claimed.
-/// </summary>
+// Populates treasure-scene ShopSlotUI slots with free Max HP, elemental cell, and unowned relic rewards,
+// and optionally clears remaining slots once a single reward has been claimed.
 public class ChestRewardManager : MonoBehaviour
 {
     public static ChestRewardManager Instance { get; private set; }
 
-    [Header("Tvoje sloty priamo zo scény (pretiahni z Hierarchy)")]
+    [Header("Your slots straight from the scene (drag them in from the Hierarchy)")]
     public List<ShopSlotUI> rewardSlots = new List<ShopSlotUI>();
     public Transform treasureSection;
     public Button leaveButton;
 
-    [Header("Databáza odmien (HP / Element Upgrady a Relikvie)")]
+    [Header("Reward database (HP / Element upgrades and Relics)")]
     public List<ItemData> allUpgradeItems = new List<ItemData>();
     public List<ItemData> allRelicItems = new List<ItemData>();
     public List<Sprite> additionalRelicSprites = new List<Sprite>();
 
-    [Header("Nastavenia výberu")]
-    [Tooltip("Ak je zapnuté, po vybratí 1 odmeny z truhlice zmiznú zvyšné")]
+    [Header("Selection settings")]
+    [Tooltip("If on, the remaining rewards disappear after 1 reward is picked from the chest.")]
     public bool singleChoiceOnly = false;
 
     private readonly List<ItemData> runtimeCreatedItems = new List<ItemData>();
@@ -105,9 +101,7 @@ public class ChestRewardManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Rolls a randomized selection of upgrades and unowned relics and assigns them to the chest's reward slots.
-    /// </summary>
+    // Rolls a randomized selection of upgrades and unowned relics and assigns them to the chest's reward slots.
     public void GenerateChestRewards()
     {
         if (rewardSlots == null || rewardSlots.Count == 0) return;
@@ -214,9 +208,7 @@ public class ChestRewardManager : MonoBehaviour
         return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(cleaned.ToLowerInvariant());
     }
 
-    /// <summary>
-    /// Clears all other chest reward slots after a claim when <see cref="singleChoiceOnly"/> is enabled.
-    /// </summary>
+    // Clears all other chest reward slots after a claim when singleChoiceOnly is enabled.
     public void OnRewardClaimed(ShopSlotUI claimedSlot)
     {
         if (!singleChoiceOnly || rewardSlots == null) return;

@@ -2,33 +2,31 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Shattered-glass particle effect played over an enemy's UI portrait on death.
-/// Slices the portrait sprite into a grid of textured shards that crack in place, burst outward,
-/// tumble under gravity, and fade out alongside a burst of glass dust particles.
-/// </summary>
+// Shattered-glass particle effect played over an enemy's UI portrait on death.
+// Slices the portrait sprite into a grid of textured shards that crack in place, burst outward,
+// tumble under gravity, and fade out alongside a burst of glass dust particles.
 public class PortraitShatter : MonoBehaviour
 {
     [System.Serializable]
     public class Settings
     {
         public bool enabled = true;
-        [Tooltip("Počet úlomkov na dlhšej strane portrétu")]
+        [Tooltip("Number of shards along the longer side of the portrait.")]
         [Range(3, 16)] public int piecesAlongLongSide = 7;
-        [Tooltip("Ako dlho úlomky praskajú a trasú sa na mieste pred rozletením (sekundy)")]
+        [Tooltip("How long the shards crack and shake in place before flying apart (seconds).")]
         public float crackTime = 0.15f;
-        [Tooltip("Ako dlho úlomky letia a miznú (sekundy)")]
+        [Tooltip("How long the shards fly and fade out (seconds).")]
         public float flyTime = 0.9f;
-        [Tooltip("Sila výbuchu (násobok veľkosti portrétu za sekundu)")]
+        [Tooltip("Explosion strength (multiple of the portrait size per second).")]
         public float explodeForce = 1.4f;
-        [Tooltip("Gravitácia (násobok veľkosti portrétu za sekundu^2)")]
+        [Tooltip("Gravity (multiple of the portrait size per second^2).")]
         public float gravity = 3f;
-        [Tooltip("Najväčšia rýchlosť otáčania úlomku (stupne za sekundu)")]
+        [Tooltip("Maximum shard spin speed (degrees per second).")]
         public float maxSpin = 540f;
-        [Tooltip("Počet bielych iskričiek skla")]
+        [Tooltip("Number of white glass sparkles.")]
         public int dustCount = 22;
         public Color dustColor = new Color(0.85f, 0.95f, 1f, 1f);
-        [Tooltip("Poradie vykreslenia (musí byť nad Canvasom)")]
+        [Tooltip("Sorting order (must be above the Canvas).")]
         public int sortingOrder = 100;
     }
 
@@ -37,9 +35,7 @@ public class PortraitShatter : MonoBehaviour
 
     private static Material s_material;
 
-    /// <summary>
-    /// Spawns and plays the shatter particle effect over the given UI <paramref name="portrait"/>.
-    /// </summary>
+    // Spawns and plays the shatter particle effect over the given UI portrait.
     public static void Play(Image portrait, Settings settings)
     {
         if (portrait == null || settings == null || !settings.enabled) return;
@@ -209,7 +205,7 @@ public class PortraitShatter : MonoBehaviour
 
         var buffer = new ParticleSystem.Particle[count];
 
-        // Phase 1: Cracking — shards separate slightly and jitter in place before bursting.
+        // Phase 1: Cracking - shards separate slightly and jitter in place before bursting.
         for (float e = 0f; e < s.crackTime; e += Time.unscaledDeltaTime)
         {
             float k = e / Mathf.Max(0.0001f, s.crackTime);
@@ -226,7 +222,7 @@ public class PortraitShatter : MonoBehaviour
             yield return null;
         }
 
-        // Phase 2: Shatter — emit glass dust while shards fly outward, spin, fall, and fade away.
+        // Phase 2: Shatter - emit glass dust while shards fly outward, spin, fall, and fade away.
         SpawnDust(center, right, up, worldW, worldH, size, s);
 
         for (float e = 0f; e < s.flyTime; e += Time.unscaledDeltaTime)

@@ -4,50 +4,46 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Visual transition style used when covering and revealing scenes during asynchronous loading.
-/// </summary>
+// Visual transition style used when covering and revealing scenes during asynchronous loading.
 public enum LoadingTransition
 {
     Fade, // Full-screen fade to opaque color and back out.
     Wipe  // Soft-edged horizontal bar sweeping left-to-right across the screen to cover and reveal scenes.
 }
 
-/// <summary>
-/// Persistent singleton managing asynchronous scene transitions, Fade/Wipe overlays, an animated loading spinner,
-/// optional music continuity, and frame-stability gating before revealing newly loaded scenes.
-/// </summary>
+// Persistent singleton managing asynchronous scene transitions, Fade/Wipe overlays, an animated loading spinner,
+// optional music continuity, and frame-stability gating before revealing newly loaded scenes.
 public class LoadingScene : MonoBehaviour
 {
     public static LoadingScene Instance;
     public GameObject loadingScreen;
     public Slider ProgressBar;
 
-    [Header("Nastavenie scény")]
-    [Tooltip("Index scény (Build Index), ktorá sa má načítať.")]
+    [Header("Scene setup")]
+    [Tooltip("Index of the scene (Build Index) to load.")]
     public int targetSceneID;
 
     public RectTransform loadingSpinner;
     public float baseSpinSpeed = 300f;
 
-    [Header("Nastavenia nepravidelného otáčania")]
+    [Header("Irregular spin settings")]
     public float wobbleAmount = 200f;
     public float wobbleFrequency = 3f;
 
-    [Header("Prechod medzi scénami")]
-    [Tooltip("Fade = plynulé stmavnutie, Wipe = čierny pás s mäkkým okrajom prejde cez obrazovku")]
+    [Header("Scene transition")]
+    [Tooltip("Fade = smooth fade to dark, Wipe = a black bar with a soft edge sweeps across the screen.")]
     public LoadingTransition transitionStyle = LoadingTransition.Wipe;
-    [Tooltip("Farba prechodu")]
+    [Tooltip("Transition color.")]
     public Color transitionColor = Color.black;
-    [Tooltip("Ako dlho (v sekundách) trvá zakrytie obrazovky pred načítaním scény.")]
+    [Tooltip("How long (in seconds) covering the screen takes before the scene loads.")]
     public float fadeInDuration = 0.5f;
-    [Tooltip("Ako dlho (v sekundách) trvá odkrytie novej scény po jej načítaní.")]
+    [Tooltip("How long (in seconds) revealing the new scene takes after it loads.")]
     public float fadeOutDuration = 0.6f;
-    [Tooltip("Ako dlho (v sekundách) sa spinner plynulo objaví / zmizne")]
+    [Tooltip("How long (in seconds) the spinner takes to fade in / out.")]
     public float contentFadeDuration = 0.25f;
-    [Tooltip("Najkratší čas (v sekundách), počas ktorého je loading obrazovka zobrazená")]
+    [Tooltip("Shortest time (in seconds) the loading screen stays visible.")]
     public float minimumLoadTime = 0.8f;
-    [Tooltip("Šírka mäkkého okraja pri Wipe (časť šírky obrazovky)")]
+    [Tooltip("Width of the soft edge for Wipe (fraction of the screen width).")]
     [Range(0.05f, 0.6f)]
     public float wipeSoftness = 0.25f;
 
@@ -136,32 +132,24 @@ public class LoadingScene : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// True while an asynchronous scene transition is currently in progress (subsequent load requests are ignored).
-    /// </summary>
+    // True while an asynchronous scene transition is currently in progress (subsequent load requests are ignored).
     public static bool IsBusy => Instance != null && Instance.isLoading;
 
-    /// <summary>
-    /// Loads a scene by Build Index via the loading transition, falling back to <see cref="SceneManager.LoadScene(int)"/>
-    /// when <see cref="LoadingScene"/> is absent (e.g., when testing a scene directly in the Editor).
-    /// </summary>
+    // Loads a scene by Build Index via the loading transition, falling back to SceneManager.LoadScene(int)
+    // when LoadingScene is absent (e.g., when testing a scene directly in the Editor).
     public static void Load(int buildIndex)
     {
         Load(buildIndex, false);
     }
 
-    /// <summary>
-    /// Loads a scene by Build Index; when <paramref name="keepMusic"/> is <c>true</c>, the current soundtrack continues uninterrupted instead of switching to loading music.
-    /// </summary>
+    // Loads a scene by Build Index; when keepMusic is true, the current soundtrack continues uninterrupted instead of switching to loading music.
     public static void Load(int buildIndex, bool keepMusic)
     {
         if (Instance != null) Instance.SwitchToScene(buildIndex, !keepMusic);
         else SceneManager.LoadScene(buildIndex);
     }
 
-    /// <summary>
-    /// Loads a scene using a one-shot <see cref="LoadingTransition"/> override and optional extra cover/reveal durations without mutating Inspector defaults.
-    /// </summary>
+    // Loads a scene using a one-shot LoadingTransition override and optional extra cover/reveal durations without mutating Inspector defaults.
     public static void Load(int buildIndex, LoadingTransition transition, float extraCoverSeconds = 0f, float extraRevealSeconds = 0f)
     {
         if (Instance == null)
@@ -182,23 +170,19 @@ public class LoadingScene : MonoBehaviour
     private float extraRevealSeconds;
     private LoadingTransition ActiveTransition => transitionOverride ?? transitionStyle;
 
-    /// <summary>
-    /// Loads a scene by name (or Build Settings path) through the loading transition.
-    /// </summary>
+    // Loads a scene by name (or Build Settings path) through the loading transition.
     public static void Load(string sceneName)
     {
         int index = GetBuildIndex(sceneName);
         if (index < 0)
         {
-            Debug.LogError($"LoadingScene: scéna '{sceneName}' nie je v Build Settings.");
+            Debug.LogError($"LoadingScene: scene '{sceneName}' is not in Build Settings.");
             return;
         }
         Load(index);
     }
 
-    /// <summary>
-    /// Resolves a scene name or path to its Build Settings index, returning <c>-1</c> if not found.
-    /// </summary>
+    // Resolves a scene name or path to its Build Settings index, returning -1 if not found.
     public static int GetBuildIndex(string sceneName)
     {
         if (string.IsNullOrEmpty(sceneName)) return -1;
@@ -219,7 +203,7 @@ public class LoadingScene : MonoBehaviour
         SwitchToScene(targetSceneID);
     }
 
-    // Invoked by scene Button OnClick events — signature (int) must remain unchanged.
+    // Invoked by scene Button OnClick events - signature (int) must remain unchanged.
     public void SwitchToScene(int id)
     {
         SwitchToScene(id, true);
@@ -510,31 +494,27 @@ public class LoadingScene : MonoBehaviour
         isLoading = false;
     }
 
-    [Header("Čakanie na pripravenosť novej scény")]
-    [Tooltip("Minimálny počet snímok po aktivácii scény (Start, coroutiny s 'yield return null', layouty).")]
+    [Header("Waiting for the new scene to be ready")]
+    [Tooltip("Minimum number of frames after the scene activates (Start, coroutines with 'yield return null', layouts).")]
     public int minFramesAfterLoad = 5;
-    [Tooltip("Koľko snímok za sebou musí bežať plynulo, aby sa scéna považovala za načítanú.")]
+    [Tooltip("How many frames in a row must run smoothly for the scene to count as loaded.")]
     public int stableFramesRequired = 5;
-    [Tooltip("Snímka je 'plynulá', ak trvá kratšie ako toto (sekundy). 0.05 = 20 FPS.")]
+    [Tooltip("A frame is 'smooth' if it takes less than this (seconds). 0.05 = 20 FPS.")]
     public float stableFrameTime = 0.05f;
-    [Tooltip("Bezpečnostný limit - po tomto čase (sekundy) loading zmizne vždy, aj keby scéna stále sekala.")]
+    [Tooltip("Safety limit - after this time (seconds) the loading screen always disappears, even if the scene still stutters.")]
     public float maxWaitAfterLoad = 4f;
 
     // Active scene objects requesting that the loading overlay stay visible until their async setup finishes.
     private static readonly HashSet<Object> holders = new HashSet<Object>();
 
-    /// <summary>
-    /// Keeps the loading overlay visible while <paramref name="owner"/> finishes asynchronous scene setup
-    /// (up to <see cref="maxWaitAfterLoad"/> seconds), paired with <see cref="ReleaseScreen"/>.
-    /// </summary>
+    // Keeps the loading overlay visible while owner finishes asynchronous scene setup
+    // (up to maxWaitAfterLoad seconds), paired with ReleaseScreen.
     public static void HoldScreen(Object owner)
     {
         if (owner != null) holders.Add(owner);
     }
 
-    /// <summary>
-    /// Releases a loading-screen hold previously registered via <see cref="HoldScreen"/>.
-    /// </summary>
+    // Releases a loading-screen hold previously registered via HoldScreen.
     public static void ReleaseScreen(Object owner)
     {
         holders.Remove(owner);

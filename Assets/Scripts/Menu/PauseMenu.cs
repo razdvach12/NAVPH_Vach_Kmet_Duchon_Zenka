@@ -5,11 +5,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Persistent ESC pause menu active across all gameplay scenes outside the main menu.
-/// Automatically instantiated from <c>Assets/Resources/PauseMenu.prefab</c> at startup (<c>DontDestroyOnLoad</c>),
-/// freezing <see cref="Time.timeScale"/>, ducking music volume, and exposing Resume, Save (on the map), Settings, and Main Menu/Quit controls.
-/// </summary>
+// Persistent ESC pause menu active across all gameplay scenes outside the main menu.
+// Automatically instantiated from Assets/Resources/PauseMenu.prefab at startup (DontDestroyOnLoad),
+// freezing Time.timeScale, ducking music volume, and exposing Resume, Save (on the map), Settings, and Main Menu/Quit controls.
 public class PauseMenu : MonoBehaviour
 {
     private const string PrefabPath = "PauseMenu"; // Loaded from Assets/Resources/PauseMenu.prefab.
@@ -18,44 +16,42 @@ public class PauseMenu : MonoBehaviour
 
     public static PauseMenu Instance { get; private set; }
 
-    /// <summary>
-    /// True while the pause menu is open, allowing gameplay scripts to ignore input.
-    /// </summary>
+    // True while the pause menu is open, allowing gameplay scripts to ignore input.
     public static bool IsPaused => Instance != null && Instance.isOpen;
 
-    [Header("Panely")]
-    [Tooltip("Celé pauza menu (tmavé pozadie + panel). Pri zatvorení sa vypne.")]
+    [Header("Panels")]
+    [Tooltip("The whole pause menu (dark background + panel). Turned off when closed.")]
     public GameObject menuRoot;
-    [Tooltip("Hlavný panel s tlačidlami (Pokračovať, Nastavenia, Menu, Ukončiť)")]
+    [Tooltip("Main panel with the buttons (Continue, Settings, Menu, Quit).")]
     public GameObject mainPanel;
-    [Tooltip("Panel s nastaveniami hlasitosti (voliteľné)")]
+    [Tooltip("Panel with the volume settings (optional).")]
     public GameObject settingsPanel;
-    [Tooltip("Potvrdenie 'Naozaj odísť do menu?' (voliteľné - bez neho sa odíde hneď)")]
+    [Tooltip("'Really leave to the menu?' confirmation (optional - without it the player leaves right away).")]
     public GameObject confirmPanel;
 
-    [Header("Tlačidlá - hlavný panel")]
+    [Header("Buttons - main panel")]
     public Button resumeButton;
     public Button settingsButton;
     public Button mainMenuButton;
     public Button quitButton;
-    [Tooltip("Uložiť hru - funguje len na mape (inde je tlačidlo zašednuté)")]
+    [Tooltip("Save game - only works on the map (elsewhere the button is grayed out).")]
     public Button saveButton;
 
-    [Header("Tlačidlá - nastavenia a potvrdenie")]
+    [Header("Buttons - settings and confirmation")]
     public Button settingsBackButton;
     public Button confirmYesButton;
     public Button confirmNoButton;
 
-    [Header("Hlasitosť (NEpomenúvaj ich MusicSlider / SoundSlider, nech sa nebijú s menu)")]
+    [Header("Volume (do NOT name them MusicSlider / SoundSlider, so they don't clash with the menu)")]
     public Slider musicSlider;
     public Slider soundSlider;
 
-    [Header("Ostatné")]
-    [Tooltip("Hudba počas pauzy stíchne na túto časť hlasitosti (1 = bez zmeny)")]
+    [Header("Other")]
+    [Tooltip("During pause the music drops to this fraction of its volume (1 = no change).")]
     [Range(0f, 1f)] public float musicDuckDuringPause = 0.4f;
-    [Tooltip("Text na tlačidle Save po úspešnom uložení")]
+    [Tooltip("Text on the Save button after a successful save.")]
     public string savedText = "SAVED!";
-    [Tooltip("Ak je zapnuté, tlačidlo Save sa mimo mapy úplne skryje (inak je len zašednuté)")]
+    [Tooltip("If on, the Save button is fully hidden outside the map (otherwise it is just grayed out).")]
     public bool hideSaveButtonOutsideMap = false;
 
     private bool isOpen;
@@ -74,7 +70,7 @@ public class PauseMenu : MonoBehaviour
         PauseMenu prefab = Resources.Load<PauseMenu>(PrefabPath);
         if (prefab == null)
         {
-            Debug.LogWarning("PauseMenu: chýba prefab Assets/Resources/PauseMenu (s komponentom PauseMenu). ESC menu nebude fungovať.");
+            Debug.LogWarning("PauseMenu: the Assets/Resources/PauseMenu prefab (with the PauseMenu component) is missing. The ESC menu won't work.");
             return;
         }
 
@@ -91,8 +87,8 @@ public class PauseMenu : MonoBehaviour
     {
         if (!creatingFromPrefab)
         {
-            Debug.LogWarning($"PauseMenu: kópia v scéne '{gameObject.scene.name}' sa ignoruje - zmaž ju zo scény. " +
-                             "Pauza menu sa vytvára samo z Assets/Resources/PauseMenu.", this);
+            Debug.LogWarning($"PauseMenu: the copy in scene '{gameObject.scene.name}' is ignored - delete it from the scene. " +
+                             "The pause menu creates itself from Assets/Resources/PauseMenu.", this);
             Destroy(gameObject);
             return;
         }
@@ -194,9 +190,7 @@ public class PauseMenu : MonoBehaviour
 
     // --- BUTTON CALLBACKS ---
 
-    /// <summary>
-    /// Closes the pause menu and restores gameplay time scale and audio volume.
-    /// </summary>
+    // Closes the pause menu and restores gameplay time scale and audio volume.
     public void Resume() => SetOpen(false);
 
     private void OnMainMenuClicked()
@@ -265,7 +259,7 @@ public class PauseMenu : MonoBehaviour
         isOpen = open;
 
         if (menuRoot != null) menuRoot.SetActive(open);
-        else if (open) Debug.LogWarning("PauseMenu: pole 'Menu Root' nie je priradené - menu sa nemá čo zobraziť.", this);
+        else if (open) Debug.LogWarning("PauseMenu: the 'Menu Root' field is not assigned - the menu has nothing to show.", this);
 
         if (open)
         {

@@ -1,14 +1,12 @@
 using UnityEngine;
 
-/// <summary>
-/// Plays a quick springy pop-in scale animation on a speech bubble when shown.
-/// Automatically attached at runtime to <see cref="ItemDescriptionBubble"/> and <see cref="PlayerInfoBubble"/>.
-/// </summary>
+// Plays a quick springy pop-in scale animation on a speech bubble when shown.
+// Automatically attached at runtime to ItemDescriptionBubble and PlayerInfoBubble.
 public class BubblePop : MonoBehaviour
 {
-    [Tooltip("Dĺžka efektu v sekundách")]
+    [Tooltip("Effect length in seconds.")]
     public float duration = 0.3f;
-    [Tooltip("Z akej veľkosti bublina vyskočí (0.6 = 60 %)")]
+    [Tooltip("The size the bubble pops in from (0.6 = 60 %).")]
     [Range(0f, 1f)]
     public float startScale = 0.6f;
 
@@ -25,9 +23,7 @@ public class BubblePop : MonoBehaviour
         hasBase = true;
     }
 
-    /// <summary>
-    /// Restarts the pop-in scale animation from <see cref="startScale"/> back to the original scale.
-    /// </summary>
+    // Restarts the pop-in scale animation from startScale back to the original scale.
     public void Pop()
     {
         CaptureBase();

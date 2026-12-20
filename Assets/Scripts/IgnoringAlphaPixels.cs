@@ -1,9 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Restricts UI Image raycasts so clicks on nearly transparent pixels are ignored.
-/// </summary>
+// Restricts UI Image raycasts so clicks on nearly transparent pixels are ignored.
 public class IgnoringAlphaPixels : MonoBehaviour
 {
     void Start()

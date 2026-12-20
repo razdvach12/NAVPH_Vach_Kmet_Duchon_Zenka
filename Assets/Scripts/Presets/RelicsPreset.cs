@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Legacy ScriptableObject preset defining basic passive stat bonuses for a relic.
-/// </summary>
+// Legacy ScriptableObject preset defining basic passive stat bonuses for a relic.
 [CreateAssetMenu(fileName = "NewRelic", menuName = "Inventory/Relic")]
 public class Relic : ScriptableObject
 {

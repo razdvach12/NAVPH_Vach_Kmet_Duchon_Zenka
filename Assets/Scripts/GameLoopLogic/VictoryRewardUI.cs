@@ -3,10 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-/// <summary>
-/// Post-victory reward popup allowing the player to view earned gold, pick one or more grid/weapon upgrades,
-/// and return to the map. Driven by toggling pre-authored scene panels and Inspector <c>OnClick</c> callbacks.
-/// </summary>
+// Post-victory reward popup allowing the player to view earned gold, pick one or more grid/weapon upgrades,
+// and return to the map. Driven by toggling pre-authored scene panels and Inspector OnClick callbacks.
 public class VictoryRewardUI : MonoBehaviour
 {
     // Allows PauseMenu to query whether ESC is currently owned by this reward popup.
@@ -17,32 +15,32 @@ public class VictoryRewardUI : MonoBehaviour
     private static int escapeConsumedFrame = -1;
 
     [Header("References")]
-    [Tooltip("Panel popupu (VictoryPopup) - na začiatku vypnutý, zapne sa pri výhre")]
+    [Tooltip("Popup panel (VictoryPopup) - inactive at start, turned on on victory.")]
     [SerializeField] private GameObject popup;
 
-    [Tooltip("Text vedľa obrázka peňazí - vypíše sa doň, koľko zlata hráč získal")]
+    [Tooltip("Text next to the money image - shows how much gold the player earned.")]
     [SerializeField] private TextMeshProUGUI goldText;
 
-    [Tooltip("Ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Found automatically if not assigned.")]
     [SerializeField] private TurnManager turnManager;
 
-    [Header("Odmena po boji (hráč si vyberie jednu)")]
-    [Tooltip("Koľko Max HP políčok pridá odmena Max HP")]
+    [Header("Reward after combat (the player picks one)")]
+    [Tooltip("How many Max HP cells the Max HP reward adds.")]
     [SerializeField] private int maxHpCellsReward = 3;
 
-    [Tooltip("Tlačidlo Max HP (On Click -> OnClickMaxHp)")]
+    [Tooltip("Max HP button (On Click -> OnClickMaxHp).")]
     [SerializeField] private GameObject maxHpButton;
 
-    [Tooltip("Tlačidlo Element cell (On Click -> OnClickElementMenu)")]
+    [Tooltip("Element cell button (On Click -> OnClickElementMenu).")]
     [SerializeField] private GameObject elementButton;
 
-    [Tooltip("Tlačidlo Weapon upgrade (On Click -> OnClickWeapon)")]
+    [Tooltip("Weapon upgrade button (On Click -> OnClickWeapon).")]
     [SerializeField] private GameObject weaponButton;
 
-    [Tooltip("Panel s tlačidlami Lava / Ice / Nature / Rock (On Click -> OnClickLava, OnClickIce, ...)")]
+    [Tooltip("Panel with the Lava / Ice / Nature / Rock buttons (On Click -> OnClickLava, OnClickIce, ...).")]
     [SerializeField] private GameObject elementChoicesPanel;
 
-    [Tooltip("Rodič odmien (VictoryRewards) - skryje sa celý aj s textom, keď si hráč odmenu vyberie a použije")]
+    [Tooltip("Parent of the rewards (VictoryRewards) - hidden completely, text included, once the player picks and uses a reward.")]
     [SerializeField] private GameObject rewardsGroup;
 
     private Canvas canvas;
@@ -67,9 +65,7 @@ public class VictoryRewardUI : MonoBehaviour
     }
 
 
-    /// <summary>
-    /// Opens the victory popup displaying <paramref name="goldReward"/> and granting <paramref name="rewardPicks"/> upgrade selections.
-    /// </summary>
+    // Opens the victory popup displaying goldReward and granting rewardPicks upgrade selections.
     public void Show(int goldReward, int rewardPicks = 1)
     {
         gameObject.SetActive(true);
@@ -103,7 +99,7 @@ public class VictoryRewardUI : MonoBehaviour
                 targeting.CancelTargeting();
             }
 
-            // Placement was cancelled — restore the reward selection popup.
+            // Placement was cancelled - restore the reward selection popup.
             if (targeting == null || !targeting.IsTargeting)
             {
                 isTargeting = false;
@@ -179,9 +175,7 @@ public class VictoryRewardUI : MonoBehaviour
     public void OnClickNature() => StartElementReward(BlockElement.Nature);
     public void OnClickRock() => StartElementReward(BlockElement.Rock);
 
-    /// <summary>
-    /// Inspector callback for the Continue button; returns the player to the map (or <c>FinalScene</c> after a boss).
-    /// </summary>
+    // Inspector callback for the Continue button; returns the player to the map (or FinalScene after a boss).
     public void OnClickContinue()
     {
         if (isTargeting) return;

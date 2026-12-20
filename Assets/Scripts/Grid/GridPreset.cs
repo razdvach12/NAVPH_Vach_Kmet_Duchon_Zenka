@@ -1,8 +1,6 @@
 using UnityEngine;
 
-/// <summary>
-/// Serializable configuration for a single cell inside a <see cref="GridPreset"/>.
-/// </summary>
+// Serializable configuration for a single cell inside a GridPreset.
 [System.Serializable]
 public struct CellSetup
 {
@@ -18,16 +16,14 @@ public struct CellSetup
     }
 }
 
-/// <summary>
-/// ScriptableObject defining a 2D cell pattern used for character/enemy health grids, weapon footprints, or healing consumables.
-/// </summary>
+// ScriptableObject defining a 2D cell pattern used for character/enemy health grids, weapon footprints, or healing consumables.
 [CreateAssetMenu(fileName = "NewGridPreset", menuName = "Combat/Grid Preset")]
 public class GridPreset : ScriptableObject
 {
     public int width = 5;
     public int height = 5;
 
-    [Header("Vizuál zbrane v UI")]
+    [Header("Weapon visuals in the UI")]
     public Sprite weaponIcon;
     
     [Header("Grid type:")]
@@ -46,9 +42,7 @@ public class GridPreset : ScriptableObject
         return new CellSetup { element = BlockElement.None, thickness = 1 };
     }
 
-    /// <summary>
-    /// Creates a temporary runtime copy rotated 90 degrees clockwise without modifying the source asset.
-    /// </summary>
+    // Creates a temporary runtime copy rotated 90 degrees clockwise without modifying the source asset.
     public GridPreset CreateRotatedClockwise()
     {
         GridPreset rotated = CreateInstance<GridPreset>();
@@ -72,9 +66,7 @@ public class GridPreset : ScriptableObject
         return rotated;
     }
 
-    /// <summary>
-    /// Creates a runtime copy surrounded by <paramref name="pad"/> empty border cells (e.g., to allow adding cells along a weapon's edge).
-    /// </summary>
+    // Creates a runtime copy surrounded by pad empty border cells (e.g., to allow adding cells along a weapon's edge).
     public GridPreset CreatePaddedCopy(int pad = 1)
     {
         GridPreset copy = CreateEmptyCopy(width + 2 * pad, height + 2 * pad);
@@ -88,9 +80,7 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
-    /// <summary>
-    /// Creates a runtime copy cropped tightly to the minimal bounding rectangle of all non-empty cells.
-    /// </summary>
+    // Creates a runtime copy cropped tightly to the minimal bounding rectangle of all non-empty cells.
     public GridPreset CreateTrimmedCopy()
     {
         int minX = width, minY = height, maxX = -1, maxY = -1;
@@ -103,7 +93,7 @@ public class GridPreset : ScriptableObject
                 minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
             }
         }
-        if (maxX < 0) return CreatePaddedCopy(0); // Empty preset — nothing to trim.
+        if (maxX < 0) return CreatePaddedCopy(0); // Empty preset - nothing to trim.
 
         GridPreset copy = CreateEmptyCopy(maxX - minX + 1, maxY - minY + 1);
         for (int x = 0; x < copy.width; x++)
@@ -116,9 +106,7 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
-    /// <summary>
-    /// Returns the total damage across all active cells in this weapon preset (sum of cell thicknesses).
-    /// </summary>
+    // Returns the total damage across all active cells in this weapon preset (sum of cell thicknesses).
     public int GetTotalDamage()
     {
         int total = 0;
@@ -130,10 +118,8 @@ public class GridPreset : ScriptableObject
         return total;
     }
 
-    /// <summary>
-    /// Increments <see cref="staminaCost"/> if total weapon damage exceeds the threshold for its current tier
-    /// (cost 2 caps at 8 total damage; cost 3 caps at 15). Returns <c>true</c> if the cost increased.
-    /// </summary>
+    // Increments staminaCost if total weapon damage exceeds the threshold for its current tier
+    // (cost 2 caps at 8 total damage; cost 3 caps at 15). Returns true if the cost increased.
     public bool ApplyDamageStaminaIncrease()
     {
         if (GetTotalDamage() <= GetDamageStaminaLimit()) return false;
@@ -142,9 +128,7 @@ public class GridPreset : ScriptableObject
         return true;
     }
 
-    /// <summary>
-    /// Returns <c>true</c> if adding +1 damage from the next weapon upgrade would push this weapon into a higher stamina cost tier.
-    /// </summary>
+    // Returns true if adding +1 damage from the next weapon upgrade would push this weapon into a higher stamina cost tier.
     public bool WouldNextUpgradeIncreaseStamina()
     {
         return GetTotalDamage() + 1 > GetDamageStaminaLimit();

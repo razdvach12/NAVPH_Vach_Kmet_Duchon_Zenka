@@ -5,14 +5,12 @@ using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Shared player-panel and <c>UpperPart</c> UI controller used across Encounter, Shop, Chest, Meadow, and Map Journal scenes.
-/// Synchronizes the player's health grid, stamina bar, weapon/consumable/relic slots, gold display, and character/enemy/merchant portraits,
-/// and plays upper-banner enemy lunge, player recoil, portrait shatter, and weapon slash animations during combat.
-/// </summary>
+// Shared player-panel and UpperPart UI controller used across Encounter, Shop, Chest, Meadow, and Map Journal scenes.
+// Synchronizes the player's health grid, stamina bar, weapon/consumable/relic slots, gold display, and character/enemy/merchant portraits,
+// and plays upper-banner enemy lunge, player recoil, portrait shatter, and weapon slash animations during combat.
 public class ShopUIController : MonoBehaviour
 {
-    [Header("UI Odkazy")]
+    [Header("UI References")]
     [SerializeField] private TextMeshProUGUI coinText;       
     [SerializeField] private GridManager playerHealthGrid;   
     
@@ -20,11 +18,11 @@ public class ShopUIController : MonoBehaviour
     [SerializeField] private Image characterPortrait;
     [SerializeField] private Image[] enemyPortraits;
 
-    [Header("Veľkosť portrétov v UpperPart")]
-    [Tooltip("Zapnuté: každý obrázok má svoju prirodzenú veľkosť (malý slime je menší). " +
-             "Celá výška textúry = výška pôvodného placeholder boxu, všetci stoja na jeho spodnej hrane.")]
+    [Header("Portrait size in UpperPart")]
+    [Tooltip("On: every image keeps its natural size (a small slime is smaller). " +
+             "The full texture height = the height of the original placeholder box, everyone stands on its bottom edge.")]
     [SerializeField] private bool nativeSizePortraits = true;
-    [Tooltip("Celkové zväčšenie / zmenšenie všetkých portrétov (1 = výška textúry = výška placeholder boxu)")]
+    [Tooltip("Overall scale-up / scale-down of all portraits (1 = texture height = placeholder box height).")]
     [SerializeField] private float portraitSizeMultiplier = 1f;
 
     // Cached initial placeholder box height and bottom-center anchor for each portrait Image prior to native-size resizing.
@@ -40,63 +38,63 @@ public class ShopUIController : MonoBehaviour
     [System.Serializable]
     public class EnemyAttackAnimSettings
     {
-        [Tooltip("Posun nepriateľa dozadu (náprah) v pixeloch Canvasu")]
+        [Tooltip("How far the enemy pulls back (windup) in Canvas pixels.")]
         public float windupDistance = 28f;
-        [Tooltip("Trvanie náprahu dozadu (sekundy)")]
+        [Tooltip("Duration of the windup (seconds).")]
         public float windupTime = 0.20f;
-        [Tooltip("Mierny záklon tela pri náprahu (stupne)")]
+        [Tooltip("Slight backward lean of the body during the windup (degrees).")]
         public float windupTilt = 4f;
 
-        [Tooltip("Výpad nepriateľa dopredu od základnej pozície v pixeloch Canvasu")]
+        [Tooltip("How far the enemy lunges forward from its base position in Canvas pixels.")]
         public float strikeDistance = 60f;
-        [Tooltip("Mierny poskok/oblúk tela pri údere dopredu v pixeloch Canvasu")]
+        [Tooltip("Slight hop/arc of the body during the forward strike in Canvas pixels.")]
         public float strikeHopY = 8f;
-        [Tooltip("Trvanie úderu dopredu (sekundy)")]
+        [Tooltip("Duration of the forward strike (seconds).")]
         public float strikeTime = 0.09f;
-        [Tooltip("Náklon celého tela dopredu pri údere (stupne)")]
+        [Tooltip("Forward tilt of the whole body during the strike (degrees).")]
         public float strikeTilt = 8f;
 
-        [Tooltip("Posun postavičky hráča dozadu po zásahu v pixeloch Canvasu")]
+        [Tooltip("How far the player character is pushed back after a hit in Canvas pixels.")]
         public float playerRecoilDistance = 42f;
-        [Tooltip("Mierny záklon hráča pri zásahu (stupne)")]
+        [Tooltip("Slight backward lean of the player when hit (degrees).")]
         public float playerRecoilTilt = 6f;
-        [Tooltip("Ako rýchlo hráč odskočí dozadu po údere (sekundy)")]
+        [Tooltip("How fast the player jumps back after a hit (seconds).")]
         public float playerKnockbackTime = 0.08f;
-        [Tooltip("Čas návratu oboch postavičiek na pôvodné miesto (sekundy)")]
+        [Tooltip("Time for both characters to return to their original spots (seconds).")]
         public float recoverTime = 0.22f;
     }
 
-    [Header("Animácia portrétov pri útoku nepriateľa (UpperPart)")]
+    [Header("Portrait animation when an enemy attacks (UpperPart)")]
     [SerializeField] private EnemyAttackAnimSettings enemyAttackAnim = new EnemyAttackAnimSettings();
 
     [System.Serializable]
     public class PlayerWeaponSlashSettings
     {
-        [Tooltip("Veľkosť zbrane pri slashi ako násobok výšky postavy hráča")]
+        [Tooltip("Weapon size during the slash as a multiple of the player character's height.")]
         public float sizeRatio = 0.72f;
-        [Tooltip("Začiatok švihu pred hráčom (X = dopredu, Y = nahor od stredu postavy)")]
+        [Tooltip("Start of the swing in front of the player (X = forward, Y = up from the character's center).")]
         public Vector2 startOffset = new Vector2(68f, 44f);
-        [Tooltip("Stred oblúka švihu (najďalej pred hráčom)")]
+        [Tooltip("Middle of the swing arc (furthest in front of the player).")]
         public Vector2 midOffset = new Vector2(126f, 6f);
-        [Tooltip("Koniec samotného seku (pred dojazdom a zmiznutím)")]
+        [Tooltip("End of the actual slash (before the follow-through and fade-out).")]
         public Vector2 endOffset = new Vector2(86f, -42f);
-        [Tooltip("Koniec dojazdu počas fade-outu")]
+        [Tooltip("End of the follow-through during the fade-out.")]
         public Vector2 followThroughOffset = new Vector2(74f, -52f);
-        [Tooltip("Počiatočný uhol zbrane pri náprahu (stupne)")]
+        [Tooltip("Starting weapon angle during the windup (degrees).")]
         public float startAngle = 35f;
-        [Tooltip("Koncový uhol zbrane po seku smerom nadol (stupne)")]
+        [Tooltip("Final weapon angle after the downward slash (degrees).")]
         public float endAngle = -65f;
-        [Tooltip("Uhol na konci fade-out dojazdu (stupne)")]
+        [Tooltip("Angle at the end of the fade-out follow-through (degrees).")]
         public float followThroughAngle = -78f;
-        [Tooltip("Trvanie fade-in zobrazenia zbrane (sekundy)")]
+        [Tooltip("Duration of the weapon fade-in (seconds).")]
         public float fadeInTime = 0.09f;
-        [Tooltip("Trvanie samotného slash švihu (sekundy)")]
+        [Tooltip("Duration of the actual slash swing (seconds).")]
         public float slashTime = 0.15f;
-        [Tooltip("Trvanie fade-out zmiznutia zbrane (sekundy)")]
+        [Tooltip("Duration of the weapon fade-out (seconds).")]
         public float fadeOutTime = 0.16f;
     }
 
-    [Header("Slash animácia zbrane pred postavou hráča (UpperPart)")]
+    [Header("Weapon slash animation in front of the player character (UpperPart)")]
     [SerializeField] private PlayerWeaponSlashSettings playerWeaponSlash = new PlayerWeaponSlashSettings();
 
     private Image playerSlashImage;
@@ -105,35 +103,35 @@ public class ShopUIController : MonoBehaviour
     public float EnemyAttackPreImpactDuration => Mathf.Max(0f, enemyAttackAnim.windupTime) + Mathf.Max(0f, enemyAttackAnim.strikeTime);
     public float EnemyAttackPostImpactDuration => Mathf.Max(0f, enemyAttackAnim.playerKnockbackTime) + Mathf.Max(0f, enemyAttackAnim.recoverTime);
 
-    [Header("Obrázky pre ne-bojové scény (Shop / Chest)")]
+    [Header("Images for non-combat scenes (Shop / Chest)")]
     [SerializeField] private Sprite merchantSprite;
 
-    [Header("Zbrane hráča v UI (Ikonky / Sloty)")]
+    [Header("Player weapons in the UI (icons / slots)")]
     [SerializeField] private GameObject[] weaponSlots;       
     [SerializeField] private Button[] removeWeaponButtons;
 
-    [Header("Potiony hráča v UI (Ikonky / Sloty)")]
+    [Header("Player potions in the UI (icons / slots)")]
     [SerializeField] private GameObject[] consumableSlots; 
 
-    [Header("Relikvie hráča v UI (Ikonky / Sloty)")]
+    [Header("Player relics in the UI (icons / slots)")]
     [SerializeField] private GameObject[] relicSlots; 
 
-    [Header("Stamina hráča v UI (objekt Stamina v PlayerSection)")]
+    [Header("Player stamina in the UI (the Stamina object in PlayerSection)")]
     [SerializeField] private Transform staminaContainer;
     [SerializeField] private GameObject staminaGridSlotPrefab;
     [SerializeField] private GameObject slotStaminaPrefab;
 
-    [Header("Outline vybranej zbrane v encounteri")]
-    [Tooltip("Materiál s outline shaderom pre ikonku zbrane, na ktorú hráč klikol (Assets/Materials/WeaponOutlineMat)")]
+    [Header("Selected weapon outline in the encounter")]
+    [Tooltip("Material with the outline shader for the weapon icon the player clicked (Assets/Materials/WeaponOutlineMat).")]
     [SerializeField] private Material weaponOutlineMaterial;
 
-    [Header("Combat Odkazy (automaticky sa nájdu v bojovej scéne)")]
+    [Header("Combat References (found automatically in the combat scene)")]
     [SerializeField] private WeaponTargetingController targetingController;
     [SerializeField] private GridManager weaponTooltipGrid;
     [SerializeField] private TurnManager turnManager;
-    [Tooltip("Štvorec pre náhľad zbrane hráča (PlayerWeaponBg) - ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Box for the player's weapon preview (PlayerWeaponBg) - found automatically if not assigned.")]
     [SerializeField] private SpriteRenderer playerWeaponBox;
-    [Tooltip("Štvorec pre náhľad útoku nepriateľa (EnemyWeaponBg) - ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Box for the enemy attack preview (EnemyWeaponBg) - found automatically if not assigned.")]
     [SerializeField] private SpriteRenderer enemyWeaponBox;
     [SerializeField] private float previewGridMaxScale = 0.5f;
     [Range(0.5f, 1f)]
@@ -217,9 +215,7 @@ public class ShopUIController : MonoBehaviour
 
     private bool meadowCounted; // Guards against double-counting when both HealingPot and LoadingSceneManager invoke healing on one click.
 
-    /// <summary>
-    /// Restores the player's health grid to full Max HP and records the Meadow visit once.
-    /// </summary>
+    // Restores the player's health grid to full Max HP and records the Meadow visit once.
     public void HealPlayerToMax()
     {
         if (!meadowCounted)
@@ -263,17 +259,17 @@ public class ShopUIController : MonoBehaviour
     {
         if (turnManager == null)
         {
-            turnManager = FindFirstObjectByType<TurnManager>();
+            turnManager = FindAnyObjectByType<TurnManager>();
         }
 
         if (targetingController == null)
         {
-            targetingController = FindFirstObjectByType<WeaponTargetingController>();
+            targetingController = FindAnyObjectByType<WeaponTargetingController>();
         }
 
         if (weaponTooltipGrid == null && (turnManager != null || targetingController != null))
         {
-            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsInactive.Include);
             foreach (GridManager gm in allGrids)
             {
                 if (gm != null && gm != playerHealthGrid && gm.gameObject.name == "WeaponGrid" && gm.transform.root.gameObject.activeInHierarchy)
@@ -381,9 +377,7 @@ public class ShopUIController : MonoBehaviour
     public Image[] EnemyPortraitImages => enemyPortraits;
     public Image CharacterPortraitImage => characterPortrait;
 
-    /// <summary>
-    /// Returns the index of the populated weapon slot under <paramref name="screenPos"/>, or <c>-1</c> if none is hit.
-    /// </summary>
+    // Returns the index of the populated weapon slot under screenPos, or -1 if none is hit.
     public int GetWeaponSlotIndexAt(Vector2 screenPos)
     {
         if (weaponSlots == null || PlayerStats.Instance == null) return -1;
@@ -408,10 +402,8 @@ public class ShopUIController : MonoBehaviour
     // Tracks WeaponButtonUI components temporarily enabled outside combat (Shop / Chest) solely to render upgrade-selection glow.
     private readonly HashSet<WeaponButtonUI> enabledForUpgradeHighlight = new HashSet<WeaponButtonUI>();
 
-    /// <summary>
-    /// Toggles weapon-upgrade selection glow across owned weapon slots (<paramref name="selectedIndex"/> &lt; 0 lights all owned weapons;
-    /// otherwise lights only the chosen slot; <paramref name="highlight"/> = <c>false</c> clears all highlights).
-    /// </summary>
+    // Toggles weapon-upgrade selection glow across owned weapon slots (selectedIndex < 0 lights all owned weapons;
+    // otherwise lights only the chosen slot; highlight = false clears all highlights).
     public void SetWeaponSlotsHighlight(bool highlight, int selectedIndex = -1)
     {
         if (weaponSlots == null) return;
@@ -483,8 +475,8 @@ public class ShopUIController : MonoBehaviour
 
     // --- CENTER PREVIEW BOXES (PLAYER WEAPON ABOVE, ENEMY ATTACK BELOW) ---
 
-    [Header("Náhľad útoku nepriateľa (v štvorci EnemyWeaponBg pod náhľadom zbrane)")]
-    [Tooltip("Horný okraj náhľadu útoku je zarovnaný s horným okrajom tohto slotu zbraní (fallback ak chýba EnemyWeaponBg)")]
+    [Header("Enemy attack preview (in the EnemyWeaponBg box under the weapon preview)")]
+    [Tooltip("The top edge of the attack preview is aligned with the top edge of this weapon slot (fallback if EnemyWeaponBg is missing).")]
     [SerializeField] private int enemyAttackPreviewSlotIndex = 2;
 
     private GridManager enemyAttackPreviewGrid;
@@ -516,9 +508,7 @@ public class ShopUIController : MonoBehaviour
         return sorted[Mathf.Clamp(indexFromTop, 0, sorted.Count - 1)];
     }
 
-    /// <summary>
-    /// Renders the incoming enemy attack's cell pattern inside <c>EnemyWeaponBg</c> (below the player's weapon preview box).
-    /// </summary>
+    // Renders the incoming enemy attack's cell pattern inside EnemyWeaponBg (below the player's weapon preview box).
     public void ShowEnemyAttackPreview(EnemyAttack attack)
     {
         if (attack == null || attack.pattern == null) return;
@@ -564,19 +554,17 @@ public class ShopUIController : MonoBehaviour
 
     // --- ENEMY MULTI-HIT INDICATORS (DIAMONDS INSIDE EnemyWeaponBg) ---
 
-    [Header("Počet úderov útoku nepriateľa (kosoštvorčeky v spodnej časti EnemyWeaponBg)")]
-    [Tooltip("Veľkosť kosoštvorčeka ako časť šírky štvorca s útokom")]
+    [Header("Number of enemy attack hits (diamonds at the bottom of EnemyWeaponBg)")]
+    [Tooltip("Diamond size as a fraction of the attack box width.")]
     [SerializeField] private float attackHitDiamondSize = 0.14f;
-    [Tooltip("Medzera medzi kosoštvorčekmi a od spodného okraja štvorca smerom dovnútra (ako časť veľkosti kosoštvorčeka)")]
+    [Tooltip("Gap between the diamonds and from the bottom edge of the box inward (as a fraction of the diamond size).")]
     [SerializeField] private float attackHitDiamondGap = 0.3f;
     [SerializeField] private Color attackHitDiamondColor = new Color(1f, 0.15f, 0.15f, 1f);
 
     private static Sprite cachedDiamondSprite;
     private Transform attackHitsRoot;
 
-    /// <summary>
-    /// Displays <paramref name="count"/> diamond pips along the bottom inner edge of <c>EnemyWeaponBg</c> indicating remaining strikes (<c>0</c> hides all pips).
-    /// </summary>
+    // Displays count diamond pips along the bottom inner edge of EnemyWeaponBg indicating remaining strikes (0 hides all pips).
     public void SetEnemyAttackHits(int count)
     {
         ResolveCombatReferences();
@@ -658,13 +646,11 @@ public class ShopUIController : MonoBehaviour
         return cachedDiamondSprite;
     }
 
-    [Header("Rozbitie portrétu nepriateľa pri smrti (Particle System)")]
+    [Header("Enemy portrait shatter on death (Particle System)")]
     [SerializeField] private PortraitShatter.Settings portraitShatter = new PortraitShatter.Settings();
 
-    /// <summary>
-    /// Refreshes the upper-banner NPC portraits: shows the merchant in <c>ShopScene</c>, hides all NPCs in <c>ChestScene</c>/<c>MeadowScene</c>,
-    /// or syncs living combat enemies and triggers <see cref="PortraitShatter"/> when an enemy dies.
-    /// </summary>
+    // Refreshes the upper-banner NPC portraits: shows the merchant in ShopScene, hides all NPCs in ChestScene/MeadowScene,
+    // or syncs living combat enemies and triggers PortraitShatter when an enemy dies.
     public void UpdateEnemyPortraits(int attackingEnemyIndex = -1)
     {
         ResolveCombatReferences();
@@ -673,7 +659,7 @@ public class ShopUIController : MonoBehaviour
         if (enemyPortraits == null || enemyPortraits.Length == 0)
             return;
 
-        // Non-combat scenes (no TurnManager or enemyGrid — e.g., ShopScene, ChestScene, MeadowScene).
+        // Non-combat scenes (no TurnManager or enemyGrid - e.g., ShopScene, ChestScene, MeadowScene).
         if (turnManager == null || turnManager.enemyGrid == null)
         {
             string sceneName = SceneManager.GetActiveScene().name;
@@ -734,7 +720,7 @@ public class ShopUIController : MonoBehaviour
                 }
                 else
                 {
-                    // Enemy just died while its portrait was still active — play the shattered-glass particle effect and hide it.
+                    // Enemy just died while its portrait was still active - play the shattered-glass particle effect and hide it.
                     if (portrait.gameObject.activeSelf)
                     {
                         PortraitShatter.Play(portrait, portraitShatter);
@@ -762,7 +748,7 @@ public class ShopUIController : MonoBehaviour
         {
             if (rt.anchorMin != rt.anchorMax)
             {
-                // Stretched anchors are sized by the parent layout — assign the sprite without resizing.
+                // Stretched anchors are sized by the parent layout - assign the sprite without resizing.
                 portrait.sprite = sprite;
                 return;
             }
@@ -848,9 +834,7 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Returns the <c>UpperPart</c> portrait <see cref="Image"/> corresponding to <paramref name="targetEnemyIndex"/> in <c>enemyGrid.Enemies</c>.
-    /// </summary>
+    // Returns the UpperPart portrait Image corresponding to targetEnemyIndex in enemyGrid.Enemies.
     public Image GetEnemyPortraitForIndex(int targetEnemyIndex)
     {
         ResolveCombatReferences();
@@ -872,10 +856,8 @@ public class ShopUIController : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// Plays the upper-banner enemy attack animation: backward windup, forward full-body lunge,
-    /// <paramref name="onImpact"/> callback trigger, simultaneous player knockback recoil, and smooth recovery to rest poses.
-    /// </summary>
+    // Plays the upper-banner enemy attack animation: backward windup, forward full-body lunge,
+    // onImpact callback trigger, simultaneous player knockback recoil, and smooth recovery to rest poses.
     public System.Collections.IEnumerator PlayEnemyAttackAnimation(int attackingEnemyIndex, System.Action onImpact)
     {
         Image enemyPortrait = GetEnemyPortraitForIndex(attackingEnemyIndex);
@@ -990,9 +972,7 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Displays <paramref name="weaponSprite"/> in front of the player portrait in <c>UpperPart</c> and animates an arcing slash with fade-in and fade-out.
-    /// </summary>
+    // Displays weaponSprite in front of the player portrait in UpperPart and animates an arcing slash with fade-in and fade-out.
     public void PlayPlayerWeaponSlash(Sprite weaponSprite)
     {
         if (weaponSprite == null || !isActiveAndEnabled) return;

@@ -2,23 +2,19 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Unified double-click detector for UI slots (relics, non-combat weapons/consumables, chest rewards).
-/// Displays the assigned item or weapon description via <see cref="PlayerInfoBubble"/> when double-clicked.
-/// </summary>
+// Unified double-click detector for UI slots (relics, non-combat weapons/consumables, chest rewards).
+// Displays the assigned item or weapon description via PlayerInfoBubble when double-clicked.
 public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
 {
     public ItemData itemData;
     public GridPreset weaponPreset;
 
-    [Tooltip("Ak je zapnuté, kliky na vnorené Buttony (napr. COLLECT/REMOVE) sa nepočítajú ako dvojklik")]
+    [Tooltip("If on, clicks on nested Buttons (e.g. COLLECT/REMOVE) don't count as a double click.")]
     public bool ignoreClicksOnButtons = false;
 
     private float lastClickTime = -10f;
 
-    /// <summary>
-    /// Binds an <see cref="ItemData"/> entry for double-click inspection and clears any weapon preset.
-    /// </summary>
+    // Binds an ItemData entry for double-click inspection and clears any weapon preset.
     public void SetItem(ItemData item)
     {
         itemData = item;
@@ -26,9 +22,7 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
         lastClickTime = -10f;
     }
 
-    /// <summary>
-    /// Binds a <see cref="GridPreset"/> weapon for double-click inspection and clears any item entry.
-    /// </summary>
+    // Binds a GridPreset weapon for double-click inspection and clears any item entry.
     public void SetWeapon(GridPreset preset)
     {
         weaponPreset = preset;
@@ -36,9 +30,7 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
         lastClickTime = -10f;
     }
 
-    /// <summary>
-    /// Clears all bound inspection data and resets the double-click timer.
-    /// </summary>
+    // Clears all bound inspection data and resets the double-click timer.
     public void Clear()
     {
         itemData = null;

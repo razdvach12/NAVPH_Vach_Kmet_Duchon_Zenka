@@ -2,16 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Manages world-space weapon and consumable slots in the player's combat section,
-/// including number-key (1-4) weapon hotkeys.
-/// </summary>
+// Manages world-space weapon and consumable slots in the player's combat section,
+// including number-key (1-4) weapon hotkeys.
 public class PlayerLoadoutUI : MonoBehaviour
 {
-    [Header("Sloty zbraní (zhora nadol)")]
+    [Header("Weapon slots (top to bottom)")]
     [SerializeField] private List<WeaponButtonUI> weaponSlots = new List<WeaponButtonUI>();
 
-    [Header("Sloty consumables (zľava doprava)")]
+    [Header("Consumable slots (left to right)")]
     [SerializeField] private List<SpriteRenderer> consumableSlots = new List<SpriteRenderer>();
 
     private void Start()
@@ -48,9 +46,7 @@ public class PlayerLoadoutUI : MonoBehaviour
         weaponSlots[index].SelectThisWeapon();
     }
 
-    /// <summary>
-    /// Assigns the provided list of weapon presets into the available weapon slots.
-    /// </summary>
+    // Assigns the provided list of weapon presets into the available weapon slots.
     public void FillWeaponSlots(List<GridPreset> weapons)
     {
         for (int i = 0; i < weaponSlots.Count; i++)

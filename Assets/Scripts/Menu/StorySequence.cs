@@ -3,29 +3,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Drives the sequential fade-in / fade-out story text presentation in <c>StoryTimeScene</c>.
-/// Clicking Continue advances through <c>Story1..N</c> (skipping active fades immediately for fast clicking)
-/// and transitions to the main menu via a smooth fade after the final passage.
-/// </summary>
+// Drives the sequential fade-in / fade-out story text presentation in StoryTimeScene.
+// Clicking Continue advances through Story1..N (skipping active fades immediately for fast clicking)
+// and transitions to the main menu via a smooth fade after the final passage.
 public class StorySequence : MonoBehaviour
 {
-    [Tooltip("Texty príbehu v poradí, v akom sa majú ukázať. Prázdne = nájdu sa objekty Story1, Story2, ...")]
+    [Tooltip("Story texts in the order they should be shown. Empty = the objects Story1, Story2, ... are used.")]
     [SerializeField] private List<GameObject> storyTexts = new List<GameObject>();
 
-    [Tooltip("Tlačidlo Continue. Prázdne = nájde sa objekt ContinueButton")]
+    [Tooltip("Continue button. Empty = the ContinueButton object is used.")]
     [SerializeField] private Button continueButton;
 
     [Header("Fade")]
-    [Tooltip("Ako dlho (v sekundách) sa objavuje prvý text")]
+    [Tooltip("How long (in seconds) the first text takes to appear.")]
     [Min(0f)] [SerializeField] private float firstFadeInDuration = 2.8f;
-    [Tooltip("Ako dlho (v sekundách) sa objavujú ďalšie texty")]
+    [Tooltip("How long (in seconds) the following texts take to appear.")]
     [Min(0f)] [SerializeField] private float fadeInDuration = 1.8f;
-    [Tooltip("Ako dlho (v sekundách) text mizne")]
+    [Tooltip("How long (in seconds) a text takes to disappear.")]
     [Min(0f)] [SerializeField] private float fadeOutDuration = 1.5f;
-    [Tooltip("O koľko sekúnd dlhšie ako zvyčajne trvá stmavnutie obrazovky pri odchode do menu")]
+    [Tooltip("How many seconds longer than usual the screen takes to fade to dark when leaving for the menu.")]
     [Min(0f)] [SerializeField] private float extraSceneFadeOutSeconds = 1f;
-    [Tooltip("O koľko sekúnd dlhšie ako zvyčajne sa menu rozjasňuje (fade in menu)")]
+    [Tooltip("How many seconds longer than usual the menu takes to fade in.")]
     [Min(0f)] [SerializeField] private float extraMenuFadeInSeconds = 2f;
 
     private readonly List<CanvasGroup> groups = new List<CanvasGroup>();
@@ -44,7 +42,7 @@ public class StorySequence : MonoBehaviour
         }
 
         if (continueButton != null) continueButton.onClick.AddListener(OnContinueClicked);
-        else Debug.LogWarning("StorySequence: v scéne chýba tlačidlo ContinueButton.");
+        else Debug.LogWarning("StorySequence: the ContinueButton is missing in the scene.");
 
         // Initialize all story text objects hidden and transparent.
         foreach (GameObject text in storyTexts)
@@ -91,7 +89,7 @@ public class StorySequence : MonoBehaviour
         }
         else
         {
-            // Current text is fully visible — fade it out smoothly before advancing.
+            // Current text is fully visible - fade it out smoothly before advancing.
             running = StartCoroutine(FadeOutThenNext());
         }
     }
@@ -112,7 +110,7 @@ public class StorySequence : MonoBehaviour
         }
         else
         {
-            // Final passage finished — transition smoothly to the main menu and ignore further clicks.
+            // Final passage finished - transition smoothly to the main menu and ignore further clicks.
             leaving = true;
             LoadingScene.Load(SceneIds.Menu, LoadingTransition.Fade, extraSceneFadeOutSeconds, extraMenuFadeInSeconds);
         }
@@ -166,7 +164,7 @@ public class StorySequence : MonoBehaviour
             storyTexts.Add(text);
         }
 
-        if (storyTexts.Count == 0) Debug.LogWarning("StorySequence: v scéne nie sú žiadne texty Story1, Story2, ...");
+        if (storyTexts.Count == 0) Debug.LogWarning("StorySequence: there are no Story1, Story2, ... texts in the scene.");
     }
 
     // Finds a GameObject by name in any valid loaded scene, including inactive objects.

@@ -6,88 +6,84 @@ using UnityEngine.Events;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>
-/// High-level phase of a combat encounter.
-/// </summary>
+// High-level phase of a combat encounter.
 public enum TurnState { PlayerTurn, EnemyTurn, Victory, Defeat, Fled }
 
-/// <summary>
-/// Orchestrates turn-based combat encounters: room and enemy setup, player stamina bar and cost previews,
-/// enemy attack execution and animations, elemental end-of-turn effects, and victory/defeat/flee transitions.
-/// </summary>
+// Orchestrates turn-based combat encounters: room and enemy setup, player stamina bar and cost previews,
+// enemy attack execution and animations, elemental end-of-turn effects, and victory/defeat/flee transitions.
 public class TurnManager : MonoBehaviour
 {
-    [Header("Gridy v súboji")]
+    [Header("Combat grids")]
     public GridManager playerGrid;
     public GridManager enemyGrid;
 
-    [Header("Room (vyberie sa náhodná room so zvolenou obtiažnosťou)")]
+    [Header("Room (a random room with the chosen difficulty is picked)")]
     public RoomDifficulty difficulty = RoomDifficulty.Easy;
     public List<RoomData> rooms = new List<RoomData>();
 
-    [Tooltip("Všetci nepriatelia, z ktorých sa náhodne vyberá podľa tieru miesta v room")]
+    [Tooltip("All enemies that are picked from at random based on the tier of the spot in the room.")]
     public List<EnemyData> enemyPool = new List<EnemyData>();
 
-    [Header("Stamina hráča")]
-    [Tooltip("Použije sa iba ak neexistuje PlayerStats (napr. pri spustení scény priamo v editore)")]
+    [Header("Player stamina")]
+    [Tooltip("Used only if no PlayerStats exists (e.g. when the scene is started directly in the editor).")]
     public int maxStamina = 5;
     public int currentStamina;
 
-    [Header("Časovanie útokov nepriateľov")]
+    [Header("Enemy attack timing")]
     [SerializeField] private float attackPreviewTime = 0.7f; // Duration an enemy attack target is highlighted before impact.
     [SerializeField] private float delayBetweenAttacks = 0.4f;
     [SerializeField] private float lavaPreviewTime = 0.4f; // Duration a lava burn target is highlighted before damage applies.
 
-    [Header("Názov útoku nepriateľa (text v Canvase)")]
-    [Tooltip("Text, do ktorého sa vypíše názov útoku nepriateľa (vzhľad a pozícia sa nastavujú v Unity)")]
+    [Header("Enemy attack name (text in the Canvas)")]
+    [Tooltip("Text that shows the name of the enemy attack (look and position are set in Unity).")]
     [SerializeField] private TMP_Text enemyAttackLabel;
-    [Tooltip("Ikonka pri názve útoku - ukazuje, či je útok mierený alebo náhodný")]
+    [Tooltip("Icon next to the attack name - shows whether the attack is aimed or random.")]
     [SerializeField] private Image enemyAttackTargetingIcon;
-    [Tooltip("Ikonka pre mierený útok (BestHit)")]
+    [Tooltip("Icon for an aimed attack (BestHit).")]
     [SerializeField] private Sprite targetedAttackIcon;
-    [Tooltip("Ikonka pre náhodný útok (Random)")]
+    [Tooltip("Icon for a random attack (Random).")]
     [SerializeField] private Sprite randomAttackIcon;
 
-    [Header("Udalosti (napr. pre UI obrazovky)")]
+    [Header("Events (e.g. for UI screens)")]
     public UnityEvent onPlayerTurnStart;
     public UnityEvent onVictory;
     public UnityEvent onDefeat;
     public UnityEvent onFlee;
 
-    [Header("Koniec súboja (výhra / útek cez Smoke Bomb)")]
-    [Tooltip("Build Index scény, kam sa hráč vráti po výbere odmeny alebo po úteku (mapa)")]
+    [Header("End of combat (victory / escape with Smoke Bomb)")]
+    [Tooltip("Build Index of the scene the player returns to after picking a reward or escaping (the map).")]
     [FormerlySerializedAs("fleeSceneBuildIndex")]
     [SerializeField] private int mapSceneBuildIndex = SceneIds.Map;
 
-    [Tooltip("Popup s výberom odmeny po výhre - ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Reward selection popup after a victory - found automatically if not assigned.")]
     [SerializeField] private VictoryRewardUI victoryReward;
 
-    [Tooltip("Koľkokrát si hráč vyberie odmenu po výhre v Medium roomke (pri každom výbere sú na výber všetky odmeny)")]
+    [Tooltip("How many times the player picks a reward after winning a Medium room (every pick offers all rewards).")]
     [Min(1)]
     [SerializeField] private int mediumRoomRewardPicks = 2;
 
-    [Tooltip("Po smrti sa po tomto čase (sekundy) zapne DefeatCanvas (ak v scéne nie je, hráč sa presunie do FinalScene)")]
+    [Tooltip("After death, DefeatCanvas turns on after this time (seconds). If the scene has none, the player is moved to FinalScene.")]
     [SerializeField] private float defeatToFinalSceneDelay = 2f;
 
-    [Tooltip("Popup po smrti (DefeatCanvas s DefeatPopupUI) - ak nie je priradený, nájde sa automaticky")]
+    [Tooltip("Popup after death (DefeatCanvas with DefeatPopupUI) - found automatically if not assigned.")]
     [SerializeField] private DefeatPopupUI defeatPopup;
 
     // Total gold earned from defeated enemies in this encounter.
     private int pendingGoldReward;
     private bool rewardChosen; // Guards against duplicate continue/transition triggers.
 
-    [Header("Zobrazenie staminy v PlayerSection (objekt Stamina)")]
-    [Tooltip("Rodičovský objekt Stamina v PlayerSection - ak nie je priradený, nájde sa automaticky")]
+    [Header("Stamina display in PlayerSection (the Stamina object)")]
+    [Tooltip("Parent Stamina object in PlayerSection - found automatically if not assigned.")]
     [SerializeField] private Transform staminaContainer;
-    [Tooltip("Prefab políčka staminy (GridSlot)")]
+    [Tooltip("Stamina slot prefab (GridSlot).")]
     [SerializeField] private GameObject staminaGridSlotPrefab;
-    [Tooltip("Prefab výplne staminy (SlotStamina)")]
+    [Tooltip("Stamina fill prefab (SlotStamina).")]
     [SerializeField] private GameObject slotStaminaPrefab;
-    [Tooltip("Rýchlosť pulzovania alfy staminy pri hoveri nad zbraňou")]
+    [Tooltip("Speed of the stamina alpha pulse when hovering over a weapon.")]
     [SerializeField] private float staminaPulseSpeed = 7f;
-    [Tooltip("Minimálna hodnota alfy pri pulzovaní staminy")]
+    [Tooltip("Minimum alpha value of the stamina pulse.")]
     [SerializeField] private float staminaMinPulseAlpha = 0.2f;
-    [Tooltip("Farba zvyšnej staminy, keď hráč už nemá dosť staminy na žiadnu alebo zvolenú zbraň")]
+    [Tooltip("Color of the remaining stamina when the player can't afford any weapon or the selected weapon.")]
     [SerializeField] private Color staminaUnusableColor = new Color(1f, 0.25f, 0.25f, 1f);
 
     // Stamina cost currently previewed from a hovered or selected weapon (0 = no preview active).
@@ -100,9 +96,7 @@ public class TurnManager : MonoBehaviour
     // Cached base colors of stamina renderers so red insufficient-stamina tinting can be reverted cleanly.
     private readonly Dictionary<SpriteRenderer, Color> staminaOriginalColors = new Dictionary<SpriteRenderer, Color>();
 
-    /// <summary>
-    /// True during the player's turn when remaining stamina is above zero but insufficient to fire any owned weapon.
-    /// </summary>
+    // True during the player's turn when remaining stamina is above zero but insufficient to fire any owned weapon.
     public bool NoWeaponAffordable
     {
         get
@@ -121,7 +115,7 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Mystic Powder flag — makes the next weapon attack cost 0 stamina until consumed.
+    // Mystic Powder flag - makes the next weapon attack cost 0 stamina until consumed.
     private bool nextAttackFree;
 
     private ShopUIController shopUI;
@@ -154,7 +148,7 @@ public class TurnManager : MonoBehaviour
         // Fall back to searching for an active player HP grid if none is assigned or the assigned one is inactive.
         if (playerGrid == null || !playerGrid.gameObject.activeInHierarchy)
         {
-            GridManager[] allGrids = FindObjectsByType<GridManager>(FindObjectsSortMode.None);
+            GridManager[] allGrids = FindObjectsByType<GridManager>();
             foreach (GridManager gm in allGrids)
             {
                 if (gm != null && gm.isPlayerGrid && gm.gameObject.name != "WeaponGrid")
@@ -220,7 +214,7 @@ public class TurnManager : MonoBehaviour
         var candidates = rooms.FindAll(r => r != null && r.difficulty == difficulty);
         if (candidates.Count == 0)
         {
-            Debug.LogWarning($"Nie je priradená žiadna room s obtiažnosťou {difficulty}.");
+            Debug.LogWarning($"No room with difficulty {difficulty} is assigned.");
             return null;
         }
         return candidates[Random.Range(0, candidates.Count)];
@@ -242,7 +236,7 @@ public class TurnManager : MonoBehaviour
 
     private void RefreshUpperPartEnemies(int attackingEnemyIndex = -1)
     {
-        if (shopUI == null) shopUI = FindFirstObjectByType<ShopUIController>();
+        if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
         if (shopUI != null) shopUI.UpdateEnemyPortraits(attackingEnemyIndex);
     }
 
@@ -251,9 +245,7 @@ public class TurnManager : MonoBehaviour
         return CanPlayerAct && preset != null && currentStamina >= GetStaminaCost(preset);
     }
 
-    /// <summary>
-    /// Returns the effective stamina cost of <paramref name="preset"/> (0 while Mystic Powder is active).
-    /// </summary>
+    // Returns the effective stamina cost of preset (0 while Mystic Powder is active).
     public int GetStaminaCost(GridPreset preset)
     {
         return nextAttackFree ? 0 : preset.staminaCost;
@@ -265,7 +257,7 @@ public class TurnManager : MonoBehaviour
         UpdateStaminaUI();
     }
 
-    // Hot Pepper flag — adds +1 damage to every cell hit by the next weapon attack.
+    // Hot Pepper flag - adds +1 damage to every cell hit by the next weapon attack.
     private bool nextAttackBoosted;
     public int NextAttackDamageBonus => nextAttackBoosted ? 1 : 0;
 
@@ -289,10 +281,8 @@ public class TurnManager : MonoBehaviour
         if (currentStamina <= 0) EndPlayerTurn();
     }
 
-    /// <summary>
-    /// Called by <see cref="WeaponTargetingController"/> after a weapon attack lands; plays the slash effect,
-    /// deducts stamina, consumes single-attack buffs, and checks for victory or turn end.
-    /// </summary>
+    // Called by WeaponTargetingController after a weapon attack lands; plays the slash effect,
+    // deducts stamina, consumes single-attack buffs, and checks for victory or turn end.
     public void OnPlayerUsedWeapon(GridPreset preset)
     {
         if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
@@ -312,10 +302,8 @@ public class TurnManager : MonoBehaviour
         if (currentStamina <= 0) EndPlayerTurn();
     }
 
-    /// <summary>
-    /// Called by <see cref="WeaponTargetingController"/> after using a grid-targeted consumable (e.g., Bomb or Health Potion).
-    /// Preserves weapon-only buffs while still checking for combat end in case an offensive consumable defeats the last enemy.
-    /// </summary>
+    // Called by WeaponTargetingController after using a grid-targeted consumable (e.g., Bomb or Health Potion).
+    // Preserves weapon-only buffs while still checking for combat end in case an offensive consumable defeats the last enemy.
     public void OnPlayerUsedConsumable(int cost)
     {
         currentStamina = Mathf.Max(0, currentStamina - Mathf.Max(0, cost));
@@ -462,10 +450,8 @@ public class TurnManager : MonoBehaviour
         return staminaObj;
     }
 
-    /// <summary>
-    /// Rebuilds the <c>Stamina</c> container with <paramref name="maxStaminaCount"/> <c>GridSlot</c> instances
-    /// and fills the first <paramref name="currentStaminaCount"/> slots with <c>SlotStamina</c>.
-    /// </summary>
+    // Rebuilds the Stamina container with maxStaminaCount GridSlot instances
+    // and fills the first currentStaminaCount slots with SlotStamina.
     public static void PopulateStaminaContainer(
         Transform container,
         GameObject gridSlotPrefab,
@@ -633,9 +619,7 @@ public class TurnManager : MonoBehaviour
     // True while AttackText is displaying the player's weapon damage preview rather than an enemy attack name.
     private bool showingPlayerDamage;
 
-    /// <summary>
-    /// Displays the projected HP damage of the player's hovered weapon target in the shared attack label (without targeting icon).
-    /// </summary>
+    // Displays the projected HP damage of the player's hovered weapon target in the shared attack label (without targeting icon).
     public void ShowPlayerDamagePreview(int damage)
     {
         if (enemyAttackLabel == null) return;
@@ -730,7 +714,7 @@ public class TurnManager : MonoBehaviour
                     {
                         playerGrid.ApplyEnemyAttack(target, attack.pattern);
                         if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
-                        Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
+                        Debug.Log($"{enemy.enemyName} attacks: {attack.pattern.name} ({hit + 1}/{hits})");
                         shopUI.SetEnemyAttackHits(hits - hit - 1); // Consume one hit diamond on impact.
                     });
                 }
@@ -739,7 +723,7 @@ public class TurnManager : MonoBehaviour
                     yield return new WaitForSeconds(attackPreviewTime);
                     playerGrid.ApplyEnemyAttack(target, attack.pattern);
                     if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
-                    Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
+                    Debug.Log($"{enemy.enemyName} attacks: {attack.pattern.name} ({hit + 1}/{hits})");
                 }
 
                 // Restore the enemy's Max HP border back to default white after the strike.
@@ -801,7 +785,7 @@ public class TurnManager : MonoBehaviour
         if (!playerGrid.HasAnyAliveBlock())
         {
             State = TurnState.Defeat;
-            Debug.Log("Prehra - hráč prišiel o všetky životy.");
+            Debug.Log("Defeat - the player lost all their HP.");
 
             // Permadeath: delete the active save file on defeat in real encounters (never in the tutorial battle).
             if (!HandleCombatEndExternally
@@ -822,7 +806,7 @@ public class TurnManager : MonoBehaviour
         if (!enemyGrid.HasAnyAliveBlock())
         {
             State = TurnState.Victory;
-            Debug.Log("Výhra - všetci nepriatelia sú porazení.");
+            Debug.Log("Victory - all enemies are defeated.");
             if (MusicManager.Instance != null)
             {
                 MusicManager.Instance.PlaySound("Win");
@@ -847,7 +831,7 @@ public class TurnManager : MonoBehaviour
             if (healPercent > 0f)
             {
                 int healed = playerGrid.HealPercentOfMaxHpRandomly(healPercent);
-                if (healed > 0) Debug.Log($"Časa: vyliečených {healed} HP po výhre.");
+                if (healed > 0) Debug.Log($"Chalice: healed {healed} HP after the victory.");
             }
         }
 
@@ -876,26 +860,24 @@ public class TurnManager : MonoBehaviour
         else
         {
             // Keep the player in the scene when testing an isolated scene without VictoryRewardUI.
-            Debug.LogWarning("V scéne chýba VictoryRewardUI - hráč ostáva v scéne.");
+            Debug.LogWarning("VictoryRewardUI is missing in the scene - the player stays in the scene.");
             rewardChosen = true;
         }
     }
 
-    /// <summary>
-    /// Invoked by the victory popup's Continue button; advances either to <c>FinalScene</c> after a boss fight or back to the map.
-    /// </summary>
+    // Invoked by the victory popup's Continue button; advances either to FinalScene after a boss fight or back to the map.
     public void ContinueAfterVictory()
     {
         if (State != TurnState.Victory || rewardChosen) return;
         rewardChosen = true;
 
-        // Defeating the boss completes the run — transition to FinalScene instead of returning to the map.
+        // Defeating the boss completes the run - transition to FinalScene instead of returning to the map.
         if (IsBossFight)
         {
             SaveSystem.DeleteSave(); // Run completed.
             MapRunState.Clear();
             RunSummaryUI.LastRunWon = true;
-            LoadingScene.Load(SceneIds.Final);
+            LoadingScene.Load(SceneIds.FinalName);
             return;
         }
 
@@ -934,12 +916,10 @@ public class TurnManager : MonoBehaviour
         MapRunState.Clear();
         RunSummaryUI.LastRunWon = false;
         RunSummaryUI.SkipDeathMessage = skipDeathMessage;
-        LoadingScene.Load(SceneIds.Final);
+        LoadingScene.Load(SceneIds.FinalName);
     }
 
-    /// <summary>
-    /// Invoked by <see cref="DefeatPopupUI"/>'s Continue button to open the run statistics page in <c>FinalScene</c>.
-    /// </summary>
+    // Invoked by DefeatPopupUI's Continue button to open the run statistics page in FinalScene.
     public void ReturnToMenuAfterDefeat()
     {
         GoToFinalSceneAfterDefeatNow(skipDeathMessage: true);
@@ -951,9 +931,7 @@ public class TurnManager : MonoBehaviour
         LoadingScene.Load(mapSceneBuildIndex, State == TurnState.Victory);
     }
 
-    /// <summary>
-    /// Persists the player's current cell HP values to <see cref="PlayerStats"/> so damage carries over to subsequent encounters.
-    /// </summary>
+    // Persists the player's current cell HP values to PlayerStats so damage carries over to subsequent encounters.
     public void SavePlayerHp()
     {
         if (playerGrid != null)
@@ -969,16 +947,14 @@ public class TurnManager : MonoBehaviour
     // Fleeing is disabled during the final boss fight.
     public bool CanFlee => CanPlayerAct && !IsBossFight;
 
-    /// <summary>
-    /// Attempts to flee the encounter (e.g., via Smoke Bomb) without rewards while preserving lost HP.
-    /// </summary>
+    // Attempts to flee the encounter (e.g., via Smoke Bomb) without rewards while preserving lost HP.
     public bool TryFlee()
     {
         if (!CanFlee) return false;
 
         State = TurnState.Fled;
         SavePlayerHp();
-        Debug.Log("Útek - hráč utiekol zo súboja.");
+        Debug.Log("Escape - the player fled from combat.");
         onFlee?.Invoke();
 
         ReturnToMap();

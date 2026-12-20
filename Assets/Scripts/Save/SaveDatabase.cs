@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>
-/// Catalog mapping persistent Unity asset GUIDs to saveable ScriptableObjects (characters, items, weapons/grids, and map presets).
-/// Automatically generated and refreshed at <c>Assets/Resources/SaveDatabase.asset</c> on entering Play Mode and before builds
-/// (or manually via <c>Tools -&gt; Save System -&gt; Refresh Save Database</c>).
-/// </summary>
+// Catalog mapping persistent Unity asset GUIDs to saveable ScriptableObjects (characters, items, weapons/grids, and map presets).
+// Automatically generated and refreshed at Assets/Resources/SaveDatabase.asset on entering Play Mode and before builds
+// (or manually via Tools -> Save System -> Refresh Save Database).
 public class SaveDatabase : ScriptableObject
 {
     public const string ResourcesPath = "SaveDatabase";
@@ -27,15 +25,13 @@ public class SaveDatabase : ScriptableObject
 
     private static SaveDatabase cached;
 
-    /// <summary>
-    /// Loads and caches the global <see cref="SaveDatabase"/> asset from <c>Resources</c>.
-    /// </summary>
+    // Loads and caches the global SaveDatabase asset from Resources.
     public static SaveDatabase Get()
     {
         if (cached == null)
         {
             cached = Resources.Load<SaveDatabase>(ResourcesPath);
-            if (cached == null) Debug.LogError("SaveDatabase: chýba Assets/Resources/SaveDatabase.asset (vytvorí sa sám pri spustení Play módu).");
+            if (cached == null) Debug.LogError("SaveDatabase: Assets/Resources/SaveDatabase.asset is missing (it creates itself when Play mode starts).");
         }
         return cached;
     }
@@ -65,9 +61,7 @@ public class SaveDatabase : ScriptableObject
         }
     }
 
-    /// <summary>
-    /// Returns the catalog GUID for <paramref name="asset"/>, or <c>null</c> if it is an unregistered runtime clone.
-    /// </summary>
+    // Returns the catalog GUID for asset, or null if it is an unregistered runtime clone.
     public string GetId(Object asset)
     {
         if (asset == null) return null;
@@ -75,9 +69,7 @@ public class SaveDatabase : ScriptableObject
         return idByAsset.TryGetValue(asset, out string id) ? id : null;
     }
 
-    /// <summary>
-    /// Resolves a catalog GUID back to its typed asset reference, or <c>null</c> if not found.
-    /// </summary>
+    // Resolves a catalog GUID back to its typed asset reference, or null if not found.
     public T Find<T>(string id) where T : Object
     {
         if (string.IsNullOrEmpty(id)) return null;
@@ -85,9 +77,7 @@ public class SaveDatabase : ScriptableObject
         return assetById.TryGetValue(id, out Object asset) ? asset as T : null;
     }
 
-    /// <summary>
-    /// Finds the original catalog <see cref="GridPreset"/> matching <paramref name="gridName"/> (used to recover icons/templates for upgraded runtime clones).
-    /// </summary>
+    // Finds the original catalog GridPreset matching gridName (used to recover icons/templates for upgraded runtime clones).
     public GridPreset FindGridByName(string gridName, CellSetup.Gridtype preferredType)
     {
         if (string.IsNullOrEmpty(gridName)) return null;

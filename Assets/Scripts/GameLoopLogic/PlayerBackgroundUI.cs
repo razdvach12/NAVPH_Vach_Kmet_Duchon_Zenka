@@ -1,16 +1,14 @@
 using UnityEngine;
 
-/// <summary>
-/// Applies the selected character's background sprite (<see cref="CharacterData.backgroundSprite"/>)
-/// to the player's board background <see cref="SpriteRenderer"/> while preserving the panel's world area.
-/// </summary>
+// Applies the selected character's background sprite (CharacterData.backgroundSprite)
+// to the player's board background SpriteRenderer while preserving the panel's world area.
 [RequireComponent(typeof(SpriteRenderer))]
 public class PlayerBackgroundUI : MonoBehaviour
 {
-    [Tooltip("Nový obrázok sa roztiahne presne na plochu, ktorú zaberal pôvodný sprite (false = zachová pomer strán a zmestí sa dovnútra)")]
+    [Tooltip("The new image is stretched exactly over the area the original sprite covered (false = keeps the aspect ratio and fits inside).")]
     [SerializeField] private bool stretchToFill = true;
 
-    [Tooltip("Farba obrázka pozadia. Biela = pôvodné farby obrázka (pôvodný panel je zafarbený, čo by obrázok stmavilo)")]
+    [Tooltip("Tint of the background image. White = the image's original colors (the original panel is tinted, which would darken the image).")]
     [SerializeField] private Color backgroundTint = Color.white;
 
     private SpriteRenderer spriteRenderer;
@@ -20,9 +18,7 @@ public class PlayerBackgroundUI : MonoBehaviour
         ApplyCharacterBackground();
     }
 
-    /// <summary>
-    /// Updates the background sprite to match the currently selected character in <see cref="PlayerStats"/>.
-    /// </summary>
+    // Updates the background sprite to match the currently selected character in PlayerStats.
     public void ApplyCharacterBackground()
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();

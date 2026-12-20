@@ -2,10 +2,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Animates a pulsing ("breathing") shader outline on a UI Image (e.g. HealingPot in MeadowScene).
-/// Hovering switches the outline to a steady intensity; clicking smoothly fades it out permanently.
-/// </summary>
+// Animates a pulsing ("breathing") shader outline on a UI Image (e.g. HealingPot in MeadowScene).
+// Hovering switches the outline to a steady intensity; clicking smoothly fades it out permanently.
 [RequireComponent(typeof(Image))]
 public class BreathingOutline : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {

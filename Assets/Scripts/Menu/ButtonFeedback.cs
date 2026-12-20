@@ -3,33 +3,31 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Provides consistent spring-driven hover/press scale feedback and optional 9-sliced outer glow across all UI buttons.
-/// Automatically attached to every <see cref="Button"/> in every loaded scene by <see cref="ButtonFeedbackInstaller"/>
-/// unless opted out via <see cref="NoButtonFeedback"/>.
-/// </summary>
+// Provides consistent spring-driven hover/press scale feedback and optional 9-sliced outer glow across all UI buttons.
+// Automatically attached to every Button in every loaded scene by ButtonFeedbackInstaller
+// unless opted out via NoButtonFeedback.
 [DisallowMultipleComponent]
 public class ButtonFeedback : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    [Header("Mierka")]
+    [Header("Scale")]
     public float hoverScale = 1.06f;
     public float pressedScale = 0.93f;
-    [Tooltip("Ako rýchlo tlačidlo sleduje cieľovú mierku (vyššie = rýchlejšie)")]
+    [Tooltip("How fast the button follows the target scale (higher = faster).")]
     public float scaleSpeed = 18f;
-    [Tooltip("Pruženie po pustení (0 = žiadne, 0.5 = výrazné)")]
+    [Tooltip("Bounce after release (0 = none, 0.5 = strong).")]
     [Range(0f, 0.8f)]
     public float bounciness = 0.35f;
 
-    [Header("Žiara")]
-    [Tooltip("Žiara okolo tlačidla. Vypnuté = všetky tlačidlá sa správajú rovnako (len zväčšenie a cvaknutie).")]
+    [Header("Glow")]
+    [Tooltip("Glow around the button. Off = all buttons behave the same (only scale-up and click).")]
     public bool useGlow = false;
     public Color glowColor = new Color(1f, 0.92f, 0.65f, 0.55f);
-    [Tooltip("O koľko pixelov žiara presahuje tlačidlo")]
+    [Tooltip("How many pixels the glow extends past the button.")]
     public float glowSpread = 22f;
-    [Tooltip("Sila žiary počas stlačenia (násobok)")]
+    [Tooltip("Glow strength while pressed (multiplier).")]
     public float pressedGlowBoost = 1.5f;
-    [Tooltip("Rýchlosť jemného dýchania žiary pri hoveri")]
+    [Tooltip("Speed of the gentle glow breathing on hover.")]
     public float glowPulseSpeed = 3f;
 
     private static Sprite glowSprite;
@@ -244,9 +242,7 @@ public class ButtonFeedback : MonoBehaviour,
     }
 }
 
-/// <summary>
-/// Automatically attaches <see cref="ButtonFeedback"/> to every UI <see cref="Button"/> across all loaded scenes.
-/// </summary>
+// Automatically attaches ButtonFeedback to every UI Button across all loaded scenes.
 public static class ButtonFeedbackInstaller
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -267,9 +263,7 @@ public static class ButtonFeedbackInstaller
         }
     }
 
-    /// <summary>
-    /// Attaches <see cref="ButtonFeedback"/> to a single button (can also be called for buttons instantiated dynamically at runtime).
-    /// </summary>
+    // Attaches ButtonFeedback to a single button (can also be called for buttons instantiated dynamically at runtime).
     public static void Attach(Button b)
     {
         if (b == null || !(b.transform is RectTransform)) return;
