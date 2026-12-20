@@ -2,10 +2,15 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Generates and manages a 2D grid of <see cref="GridSlot"/> cells for the player's health grid,
+/// weapon/attack preview grids, or the multi-enemy combat board. Handles damage, healing, outlines,
+/// reward upgrade placement, and end-of-turn elemental or boss abilities.
+/// </summary>
 public class GridManager : MonoBehaviour
 {
     [Header("Grid Owner Settings")]
-    public bool isPlayerGrid = false; // True = Hráčov grid / Náhľad zbrane, False = Veľký Enemy grid
+    public bool isPlayerGrid = false; // True = player health grid or weapon preview grid; False = shared enemy combat board.
 
     [Header("Base Grid Setup")]
     [SerializeField] private GameObject gridSlotPrefab;
@@ -23,11 +28,11 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int boardWidth = 20;
     [SerializeField] private int boardHeight = 8;
 
-    // Nepriatelia vybraní pre room, ktorých nastaví TurnManager pred generovaním gridu
+    // Room enemies assigned by TurnManager prior to grid generation.
     private List<PlacedEnemy> roomEnemies;
-    // Nepriatelia aktuálnej room - index v zozname = ownerEnemyIndex na políčkach
+    // Active room enemies indexed by SlotValue.ownerEnemyIndex.
     private readonly List<EnemyData> enemies = new List<EnemyData>();
-    // Oblasť gridu, ktorú zaberá každý nepriateľ (pre otáčanie)
+    // Grid bounding rectangles occupied by each placed enemy (used for in-place rotation).
     private readonly List<RectInt> enemyAreas = new List<RectInt>();
 
     public IReadOnlyList<EnemyData> Enemies => enemies;
@@ -46,9 +51,8 @@ public class GridManager : MonoBehaviour
     [Tooltip("Prefab, ktorý sa zobrazí, keď odomknuté Max HP políčko klesne na 0")]
     [SerializeField] private GameObject destroyedHpPrefab;
 
-    // Jemný zelený nádych na políčkach, kam sa dá umiestniť upgrade (Max HP, políčko zbrane, zmena živlu).
-    // Farba sa násobí s obrázkami vežičky - alfa 1 = vežička ostane nepriesvitná, takže je stále vidno vrstvy (1/2/3 HP).
-    // Čím bližšie sú R a B k 1, tým jemnejší nádych; čím nižšie, tým zelenšie.
+    // Subtle green tint applied to cells eligible for upgrades (Max HP, weapon cell, or element change).
+    // Multiplied onto opaque tower layer sprites (alpha = 1) so 1/2/3 HP layer depth remains clearly visible.
     private static readonly Color UpgradeAvailableColor = new Color(0.75f, 0.95f, 0.78f, 1f);
 
     [Header("Max HP Outline Settings")]
@@ -116,7 +120,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Zapne alebo vypne pulzovanie medzi aktuálnymi a maximálnymi životmi na všetkých Max HP políčkach hráča
+    /// <summary>
+    /// Enables or disables the smooth current-to-Max HP pulse across all unlocked Max HP cells on this grid.
+    /// </summary>
     public void SetMaxHpUpgradePulse(bool active)
     {
         isPulsingMaxHpUpgrade = active;
@@ -168,7 +174,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Umožní nastaviť grid hráča (napr. z PlayerStats) ešte pred generovaním v Start()
+    // Assigns the player or preview preset before Start() generates the grid.
     public void SetSinglePreset(GridPreset preset)
     {
         singlePreset = preset;
@@ -193,14 +199,18 @@ public class GridManager : MonoBehaviour
         showMaxHpOutline = show;
     }
 
-    // Zvýrazní obrys Max HP práve útočiaceho nepriateľa červenou farbou (-1 = žiadny nepriateľ neútočí)
+    /// <summary>
+    /// Highlights the active attacker's Max HP perimeter in red (<c>-1</c> clears the attacker highlight).
+    /// </summary>
     public void SetAttackingEnemy(int enemyIndex)
     {
         attackingEnemyIndex = enemyIndex;
         UpdateMaxHpOutline();
     }
 
-    // Nastaví nepriateľov z room ešte pred generovaním v Start()
+    /// <summary>
+    /// Assigns the resolved room enemies prior to generating the combat board in <c>Start()</c>.
+    /// </summary>
     public void SetRoomEnemies(List<PlacedEnemy> placedEnemies)
     {
         roomEnemies = placedEnemies;
@@ -214,7 +224,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // --- GENEROVANIE OBYČAJNÉHO GRIDU (PRE HRÁČA ALEBO NÁHĽAD ZBRANE) ---
+    // --- SINGLE-PRESET GRID GENERATION (PLAYER HEALTH OR WEAPON PREVIEW) ---
     public void GenerateSingleGrid(GridPreset preset)
     {
         ClearGrid();
@@ -240,7 +250,7 @@ public class GridManager : MonoBehaviour
 
         UpdateMaxHpOutline();
 
-        // HP grid hráča: obnoví stratené HP z predchádzajúcich encounterov (náhľady zbraní sa nemenia)
+        // Restore persistent HP loss from prior encounters on the player's actual health grid (leave weapon previews untouched).
         if (IsPlayerHealthGrid && Application.isPlaying)
         {
             singlePreset = preset;
@@ -253,7 +263,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Vykreslí čiaru po obvode všetkých Max HP políčok hráča alebo živých nepriateľov
+    /// <summary>
+    /// Rebuilds the outer perimeter outline around all unlocked player Max HP cells or living enemy bodies.
+    /// </summary>
     public void UpdateMaxHpOutline()
     {
         if (slots == null) return;
@@ -292,7 +304,7 @@ public class GridManager : MonoBehaviour
 
                 int owner = slot.currentBlock.ownerEnemyIndex;
 
-                // Ak ide o grid nepriateľov a daný nepriateľ je už mŕtvy, jeho obrys Max HP zmizne
+                // Hide the Max HP perimeter of enemies that have already been defeated.
                 if (!isPlayerGrid && (owner < 0 || !aliveEnemies.Contains(owner)))
                 {
                     slot.SetMaxHpOutline(false, false, false, false, spacing, maxHpOutlineThickness, maxHpOutlineColor);
@@ -320,10 +332,12 @@ public class GridManager : MonoBehaviour
         return slot != null && slot.IsUnlockedMaxHp && slot.currentBlock.ownerEnemyIndex == ownerEnemyIndex;
     }
 
-    // --- PRENÁŠANIE STRATENÉHO HP MEDZI ENCOUNTERMI ---
+    // --- PERSISTING PLAYER HP ACROSS ENCOUNTERS ---
 
-    // Aktuálne HP každého políčka podľa presetu (index = y * width + x)
-    // Rast z Nature mimo Max HP sa neukladá - ukladajú sa iba políčka z Max HP presetu (hrúbka 0 až 3)
+    /// <summary>
+    /// Captures current cell HP values (indexed by <c>y * width + x</c>) for cells defined in <paramref name="preset"/>.
+    /// Temporary Nature overgrowth outside the Max HP preset is intentionally excluded.
+    /// </summary>
     public int[] GetHpSnapshot(GridPreset preset)
     {
         if (slots == null || preset == null) return null;
@@ -343,7 +357,7 @@ public class GridManager : MonoBehaviour
         return hp;
     }
 
-    // Nastaví aktuálne HP políčok podľa uloženého stavu (null = východzie HP z presetu)
+    // Restores cell thicknesses from a saved HP array (null leaves preset defaults intact).
     private void ApplySavedHp(int[] hp)
     {
         if (hp == null || slots == null || hp.Length != totalWidth * totalHeight) return;
@@ -366,7 +380,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Uloží aktuálne HP hráčovho gridu do PlayerStats, aby sa prenášalo medzi miestnosťami
+    /// <summary>
+    /// Saves the player's current health-grid HP snapshot into <see cref="PlayerStats"/> for cross-scene persistence.
+    /// </summary>
     public void SavePlayerHpToStats()
     {
         if (!IsPlayerHealthGrid || slots == null || !Application.isPlaying) return;
@@ -383,7 +399,7 @@ public class GridManager : MonoBehaviour
         stats.playerCurrentHp = GetHpSnapshot(preset);
     }
 
-    // --- GENEROVANIE FIXNÉHO VEĽKÉHO GRIDU PRE NEPRIATEĽOV Z ROOM ---
+    // --- MULTI-ENEMY ROOM BOARD GENERATION ---
     public void GenerateRoomGrid(List<PlacedEnemy> placedEnemies)
     {
         ClearGrid();
@@ -415,7 +431,7 @@ public class GridManager : MonoBehaviour
         {
             PlacedEnemy placed = placedEnemies[enemyIndex];
 
-            // Pridáme aj prázdny záznam, aby index sedel s ownerEnemyIndex
+            // Insert null placeholders too so list indices remain aligned with ownerEnemyIndex.
             enemies.Add(placed?.enemy);
             if (placed == null || placed.enemy == null || placed.enemy.bodyPreset == null)
             {
@@ -457,7 +473,7 @@ public class GridManager : MonoBehaviour
         UpdateMaxHpOutline();
     }
 
-    // --- LOGIKA ZÁSAHU ZBRAŇOU (PREVIEW + DAMAGE) ---
+    // --- WEAPON TARGETING PREVIEW & DAMAGE ---
 
     public List<(GridSlot slot, CellSetup weaponCell)> GetOverlappedSlots(GridSlot centerSlot, GridPreset weaponPreset)
     {
@@ -485,7 +501,7 @@ public class GridManager : MonoBehaviour
         return result;
     }
 
-    // damageBonus = +damage na každé políčko zbrane (Hot Pepper), najviac do MaxWeaponCellDamage
+    // damageBonus adds flat per-cell damage (e.g., Hot Pepper), capped at MaxWeaponCellDamage.
     public void ShowWeaponPreview(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         ClearPreview();
@@ -496,19 +512,19 @@ public class GridManager : MonoBehaviour
 
         foreach (var (slot, weaponCell) in overlapped)
         {
-            // Výrazne červená iba ak je na políčku ŽIVÝ blok (thickness > 0)
+            // Highlight living enemy cells in bright red and empty/destroyed cells in muted orange.
             Color previewColor = slot.HasAliveBlock
                 ? new Color(1f, 0.25f, 0.25f, 0.9f)
                 : new Color(1f, 0.6f, 0.2f, 0.45f);
 
             slot.SetHighlight(true, previewColor);
 
-            // Na políčku sa ukáže, koľko damagu tam zbraň dá (iba ak viac ako 1)
+            // Show per-cell projected damage label when greater than 1.
             slot.SetDamageLabel(GetDamage(weaponCell, slot, damageBonus));
         }
     }
 
-    // Obrys tvaru (zbraň, potion...): čiara na tých stranách políčka, kde susedné políčko už nie je súčasťou tvaru
+    // Draws perimeter border edges around an arbitrary weapon/consumable footprint wherever an adjacent cell is outside the shape.
     private void DrawShapeOutline(List<(GridSlot slot, CellSetup cell)> overlapped)
     {
         if (overlapped.Count == 0) return;
@@ -528,8 +544,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Čiara tenšia ako pixel (alebo s necelým počtom pixelov) sa vykreslí raz hrubšia, raz tenšia podľa toho,
-    // kde na obrazovke leží. Zaokrúhlime ju na celé pixely (najmenej 1 px) - v lokálnych jednotkách políčka.
+    // Quantizes local line thickness to whole screen pixels (at least 1 px) to prevent uneven sub-pixel rendering across slots.
     private static float RoundToWholePixels(float localThickness, Transform slot)
     {
         Camera cam = Camera.main;
@@ -571,7 +586,7 @@ public class GridManager : MonoBehaviour
     {
         foreach (var (slot, attackCell) in overlapped)
         {
-            // Zásah dostanú iba políčka, ktoré ešte nie sú zničené (HasAliveBlock) a nie sú chránené štítom
+            // Only damage cells that still have living HP and are not shielded by Shield of Courage.
             if (slot.HasAliveBlock && slot != protectedSlot)
             {
                 int finalDamage = GetDamage(attackCell, slot, damageBonus);
@@ -592,7 +607,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Koľko HP by zbraň na tomto mieste reálne ubrala (iba živé políčka, nie viac ako ich HP, bez políčka so štítom)
+    /// <summary>
+    /// Calculates the effective HP damage the weapon would deal at <paramref name="centerSlot"/> (clamped to each living unshielded cell's remaining HP).
+    /// </summary>
     public int GetWeaponDamagePreview(GridSlot centerSlot, GridPreset weaponPreset, int damageBonus = 0)
     {
         if (isPlayerGrid || centerSlot == null || weaponPreset == null) return 0;
@@ -606,11 +623,10 @@ public class GridManager : MonoBehaviour
         return total;
     }
 
-    // Najvyšší damage jedného políčka zbrane (rovnaký limit ako pri upgrade zbrane)
+    // Maximum damage a single weapon cell can deal (matches the weapon cell upgrade cap).
     public const int MaxWeaponCellDamage = 3;
 
-    // Zbrane a útoky nemajú živly - poškodenie je hrúbka políčka útoku
-    // Bonus (Hot Pepper) zvýši damage políčka najviac do MaxWeaponCellDamage - políčko, ktoré už má max, sa nezmení
+    // Attack cells are element-agnostic: base damage equals cell thickness, plus any bonus up to MaxWeaponCellDamage.
     private static int GetDamage(CellSetup attackCell, GridSlot targetSlot, int damageBonus = 0)
     {
         int damage = Mathf.Max(0, attackCell.thickness);
@@ -621,9 +637,11 @@ public class GridManager : MonoBehaviour
         return damage;
     }
 
-    // --- LOGIKA ÚTOKU NEPRIATEĽA NA HRÁČA ---
+    // --- ENEMY ATTACK TARGETING AGAINST PLAYER ---
 
-    // Vyberie stredové políčko pre útok nepriateľa (null = útok nemá čo zasiahnuť)
+    /// <summary>
+    /// Selects a target center slot for an enemy attack based on <paramref name="targeting"/> (<c>null</c> if no living cell can be hit).
+    /// </summary>
     public GridSlot FindEnemyAttackTarget(GridPreset attackPreset, EnemyTargeting targeting)
     {
         if (slots == null || attackPreset == null) return null;
@@ -656,7 +674,7 @@ public class GridManager : MonoBehaviour
         return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
     }
 
-    // Koľko životov by útok na danom mieste reálne zobral
+    // Computes the total effective HP damage an enemy attack pattern would deal if centered on centerSlot.
     private int GetAttackScore(GridSlot centerSlot, GridPreset attackPreset)
     {
         int score = 0;
@@ -674,7 +692,7 @@ public class GridManager : MonoBehaviour
         if (!isPlayerGrid) return;
 
         var overlapped = GetOverlappedSlots(centerSlot, attackPreset);
-        DrawShapeOutline(overlapped); // Rovnaký obrys (farba aj hrúbka) ako pri zbrani hráča
+        DrawShapeOutline(overlapped); // Reuse the same footprint outline style as player weapon previews.
 
         foreach (var (slot, attackCell) in overlapped)
         {
@@ -684,7 +702,7 @@ public class GridManager : MonoBehaviour
 
             slot.SetHighlight(true, previewColor);
 
-            // Rovnako ako pri zbrani hráča: číslo damagu na políčku, iba ak je viac ako 1
+            // Show per-cell incoming damage label when greater than 1.
             slot.SetDamageLabel(GetDamage(attackCell, slot));
         }
     }
@@ -701,14 +719,14 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    // --- KONTROLA ŽIVOTOV (VÝHRA / PREHRA) ---
-
-    // --- SHIELD OF COURAGE ---
-    // Chránené políčko nedostane žiadny damage (útoky ani láva), kým sa nevyberie nové
+    // --- VITALITY CHECKS & SHIELD OF COURAGE ---
+    // The shielded slot ignores all incoming damage (attacks and lava) until replaced on the next player turn.
 
     private GridSlot protectedSlot;
 
-    // Vyberie náhodné živé políčko a ochráni ho (iba ak je živých aspoň minAlive); inak ochranu zruší
+    /// <summary>
+    /// Shields one random living cell if at least <paramref name="minAlive"/> living cells exist; otherwise clears any active shield.
+    /// </summary>
     public void ProtectRandomAliveSlot(Sprite shieldIcon, int minAlive)
     {
         ClearProtectedSlot();
@@ -751,7 +769,7 @@ public class GridManager : MonoBehaviour
         return false;
     }
 
-    // --- LOGIKA PRE LIEČENIE POTIONOM A MAX HP ---
+    // --- POTION HEALING & MAX HP RESTORATION ---
 
     public void ShowPotionPreview(GridSlot centerSlot, GridPreset potionPreset)
     {
@@ -759,18 +777,18 @@ public class GridManager : MonoBehaviour
         if (!isPlayerGrid) return;
 
         var overlapped = GetOverlappedSlots(centerSlot, potionPreset);
-        DrawShapeOutline(overlapped); // Rovnaký obrys ako pri náhľade zbrane
+        DrawShapeOutline(overlapped); // Reuse the same footprint outline style as weapon previews.
 
         foreach (var (slot, potionCell) in overlapped)
         {
-            // Zelená ak bolo políčko v Max HP a je zničené (0) alebo poškodené
+            // Highlight damaged or depleted Max HP cells in bright green; non-healable cells in muted grey.
             Color previewColor = slot.CanBeHealed
                 ? new Color(0.2f, 1f, 0.2f, 0.85f)
                 : new Color(0.7f, 0.7f, 0.7f, 0.35f);
 
             slot.SetHighlight(true, previewColor);
 
-            // Rovnako ako pri zbraniach: koľko políčko vylieči, iba ak viac ako 1
+            // Show per-cell healing amount when greater than 1.
             slot.SetDamageLabel(potionCell.thickness);
         }
     }
@@ -784,7 +802,7 @@ public class GridManager : MonoBehaviour
 
         foreach (var (slot, potionCell) in overlapped)
         {
-            // Vylieči len políčka, ktoré patria do Max HP (vrátane zničených so živlom)
+            // Heal only unlocked Max HP cells (including depleted 0-HP elemental cells).
             if (slot.CanBeHealed)
             {
                 slot.currentBlock.Heal(potionCell.thickness);
@@ -800,8 +818,10 @@ public class GridManager : MonoBehaviour
         return healedAny;
     }
 
-    // Vylieči percento z celkového Max HP po jednom HP do náhodných poškodených políčok (napr. relikvia Časa).
-    // Nikdy nepresiahne maximum - pri 85 % HP a liečení 20 % bude hráč na plnom HP. Vráti, koľko HP vyliečil.
+    /// <summary>
+    /// Heals a fraction of total Max HP one point at a time across random damaged cells (e.g., Chalice relic),
+    /// never exceeding each cell's maximum thickness. Returns the total HP restored.
+    /// </summary>
     public int HealPercentOfMaxHpRandomly(float percent)
     {
         if (!isPlayerGrid || slots == null || percent <= 0f) return 0;
@@ -823,7 +843,7 @@ public class GridManager : MonoBehaviour
             {
                 if (slot != null && slot.CanBeHealed) damaged.Add(slot);
             }
-            if (damaged.Count == 0) break; // Hráč je už na plnom HP
+            if (damaged.Count == 0) break; // All cells are already at full HP.
 
             damaged[Random.Range(0, damaged.Count)].currentBlock.Heal(1);
             healed++;
@@ -833,8 +853,9 @@ public class GridManager : MonoBehaviour
         return healed;
     }
 
-    // Iba zobrazenie (napr. súhrn runu vo FinalScene): všetky políčka ukáže na ich maxime (max health),
-    // nič sa neukladá do PlayerStats
+    /// <summary>
+    /// Visual-only override (e.g., <c>FinalScene</c> run summary) displaying every cell at its <c>maxThickness</c> without modifying <see cref="PlayerStats"/>.
+    /// </summary>
     public void ShowAllAtMaxHp()
     {
         if (slots == null) return;
@@ -847,7 +868,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Doplní všetky odomknuté Max HP políčka v gride hráča na ich vlastné maximum (maxThickness, nie vždy 3)
+    /// <summary>
+    /// Restores all unlocked Max HP cells on the player's grid to their individual <c>maxThickness</c> and syncs <see cref="PlayerStats"/>.
+    /// </summary>
     public void HealAllToMax()
     {
         if (slots != null)
@@ -878,7 +901,9 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Pridanie nového políčka do Max HP (na predtým prázdny slot) alebo zvýšenie maxThickness
+    /// <summary>
+    /// Unlocks a new Max HP cell on an empty slot or upgrades an existing cell's <c>maxThickness</c> (up to 3).
+    /// </summary>
     public bool UnlockOrUpgradePlayerMaxHp(GridSlot targetSlot, BlockElement newElement, int addThickness = 1)
     {
         if (!isPlayerGrid || targetSlot == null) return false;
@@ -897,7 +922,7 @@ public class GridManager : MonoBehaviour
         return false;
     }
 
-    // --- LOGIKA PRE CHEST / SHOP REWARD TARGETING (ADD MAX HP & CHANGE ELEMENT) ---
+    // --- CHEST / SHOP REWARD TARGETING (ADD MAX HP & CHANGE ELEMENT) ---
 
     private bool HasUnlockedMaxHpAt(int x, int y)
     {
@@ -906,9 +931,10 @@ public class GridManager : MonoBehaviour
         return s != null && s.IsUnlockedMaxHp;
     }
 
-    // Pravidlo pre Reward Type A (Add Max HP Cell):
-    // Políčko musí byť prázdne a zdieľať aspoň 1 hranu (Hore, Dole, Vľavo, Vpravo) s existujúcim Max HP políčkom
-    // Alebo existujúce Max HP políčko s maximom pod 3 - Max HP sa naň "uloží" a zvýši jeho maximum o 1
+    /// <summary>
+    /// Returns <c>true</c> if a Max HP cell upgrade can be placed on <paramref name="slot"/>:
+    /// either an empty cell sharing an orthogonal edge with an unlocked Max HP cell, or an existing Max HP cell with <c>maxThickness &lt; 3</c>.
+    /// </summary>
     public bool CanAddMaxHpAt(GridSlot slot)
     {
         if (!isPlayerGrid || slot == null || slots == null) return false;
@@ -921,22 +947,22 @@ public class GridManager : MonoBehaviour
             || HasUnlockedMaxHpAt(slot.x + 1, slot.y);
     }
 
-    // Existujúce Max HP políčko, ktorému sa dá zvýšiť maximum (max 3)
+    // Returns true if slot is an unlocked Max HP cell whose maximum thickness can still be stacked (below 3).
     private bool CanStackMaxHpAt(GridSlot slot)
     {
         return slot.IsUnlockedMaxHp && slot.currentBlock.maxThickness < 3;
     }
 
-    // Pravidlo pre Reward Type B (Change Cell Element):
-    // Políčko musí byť existujúce Max HP políčko (currentBlock != null)
+    /// <summary>
+    /// Returns <c>true</c> if <paramref name="slot"/> is an existing unlocked Max HP cell eligible for an element conversion.
+    /// </summary>
     public bool CanChangeElementAt(GridSlot slot)
     {
         if (!isPlayerGrid || slot == null || slots == null) return false;
         return slot.currentBlock != null && slot.IsUnlockedMaxHp;
     }
 
-    // Náhľad pre Reward Type A (Add Max HP Cell):
-    // Prázdne susediace políčka = zelená (valid), ostatné prázdne políčka = červená (invalid)
+    // Highlights valid adjacent empty cells and stackable Max HP cells in green, and invalid placements in red.
     public void ShowAddMaxHpPreview(GridSlot hoveredSlot)
     {
         ClearPreview();
@@ -958,7 +984,7 @@ public class GridManager : MonoBehaviour
             }
             else if (CanStackMaxHpAt(s))
             {
-                // Existujúce políčko s maximom pod 3 - dá sa naň uložiť ďalšie Max HP
+                // Existing Max HP cell below thickness 3 — eligible to stack +1 Max HP.
                 bool isHovered = (s == hoveredSlot);
                 s.SetHighlight(true, isHovered ? new Color(0.15f, 1f, 0.15f, 0.95f) : UpgradeAvailableColor);
             }
@@ -969,8 +995,8 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // --- UPGRADE ZBRANE (Bonus Weapon size) ---
-    // Grid zbrane: políčko sa dá pridať na prázdne miesto, ktoré susedí hranou s existujúcim políčkom zbrane
+    // --- WEAPON UPGRADE (BONUS WEAPON SIZE / DAMAGE) ---
+    // Weapon cells can be added on empty slots orthogonally adjacent to existing cells, or stacked onto cells below damage 3.
 
     private bool HasBlockAt(int x, int y)
     {
@@ -979,7 +1005,9 @@ public class GridManager : MonoBehaviour
         return s != null && s.currentBlock != null;
     }
 
-    // Alebo existujúce políčko zbrane s damage pod 3 - upgrade sa naň "uloží" a zvýši jeho damage o 1
+    /// <summary>
+    /// Returns <c>true</c> if a weapon upgrade can be applied at <paramref name="slot"/> (either stacking +1 damage up to 3 or expanding to an adjacent empty cell).
+    /// </summary>
     public bool CanAddWeaponCellAt(GridSlot slot)
     {
         if (slot == null || slots == null || slot.parentGrid != this) return false;
@@ -992,13 +1020,13 @@ public class GridManager : MonoBehaviour
             || HasBlockAt(slot.x + 1, slot.y);
     }
 
-    // Existujúce políčko zbrane, ktorému sa dá zvýšiť damage (max 3)
+    // Returns true if slot holds an existing weapon cell whose damage thickness can still be increased (below 3).
     public bool CanStackWeaponCellAt(GridSlot slot)
     {
         return slot != null && slot.parentGrid == this && slot.currentBlock != null && slot.currentBlock.thickness < 3;
     }
 
-    // Zelená = sem sa dá pridať políčko (alebo zvýšiť damage existujúceho), ostatné miesta ostanú bez zvýraznenia
+    // Highlights eligible weapon expansion/stacking cells in green while leaving non-adjacent empty cells unlit unless hovered.
     public void ShowAddWeaponCellPreview(GridSlot hoveredSlot)
     {
         ClearPreview();
@@ -1020,8 +1048,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Náhľad pre Reward Type B (Change Cell Element):
-    // Existujúce Max HP políčka = zelená (valid), prázdne políčka = červená (invalid)
+    // Highlights unlocked Max HP cells in green (valid for element conversion) and empty slots in red (invalid).
     public void ShowChangeElementPreview(GridSlot hoveredSlot)
     {
         ClearPreview();
@@ -1041,15 +1068,17 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Aplikovanie Reward Type A (Add Max HP Cell):
-    // Pridá nové Basic políčko na prázdny susediaci slot a prepočíta biely obrys Max HP
+    /// <summary>
+    /// Places a new Max HP cell on an adjacent empty slot (or stacks +1 Max HP &amp; current HP onto an existing cell below 3),
+    /// refreshes the Max HP perimeter outline, and persists the change to the runtime health preset.
+    /// </summary>
     public bool ApplyAddMaxHpCell(GridSlot targetSlot, BlockElement newElement = BlockElement.Basic, int startThickness = 1)
     {
         if (!CanAddMaxHpAt(targetSlot)) return false;
 
         ClearPreview();
 
-        // Uloženie na existujúce políčko: maximum +1 (a aj aktuálne HP +1)
+        // Stack onto an existing cell: increment both maxThickness and current HP by 1.
         if (CanStackMaxHpAt(targetSlot))
         {
             targetSlot.currentBlock.UpgradeMaxThickness(1);
@@ -1086,7 +1115,7 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    // Uloží maximum políčka do runtime presetu hráča (hrúbka v presete = maximum políčka), aby sa prenášalo medzi scénami
+    // Syncs a cell's upgraded maxThickness into the player's runtime GridPreset so it persists across scenes.
     private void SaveMaxThicknessToPreset(GridSlot targetSlot)
     {
         if (!IsPlayerHealthGrid || !Application.isPlaying || targetSlot.currentBlock == null) return;
@@ -1107,8 +1136,9 @@ public class GridManager : MonoBehaviour
         SavePlayerHpToStats();
     }
 
-    // Aplikovanie Reward Type B (Change Cell Element):
-    // Zmení živel existujúceho Max HP políčka, pričom zachová jeho aktuálnu thickness aj maxThickness
+    /// <summary>
+    /// Converts an existing unlocked Max HP cell to <paramref name="newElement"/> while preserving both its current and maximum thickness.
+    /// </summary>
     public bool ApplyChangeCellElement(GridSlot targetSlot, BlockElement newElement)
     {
         if (!CanChangeElementAt(targetSlot) || newElement == BlockElement.None) return false;
@@ -1142,9 +1172,11 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    // --- SCHOPNOSTI NEPRIATEĽOV NA KONCI KOLA (NAPR. BOSS) ---
+    // --- END-OF-ROUND ENEMY ABILITIES (E.G. BOSS MECHANICS) ---
 
-    // Otočí všetky políčka nepriateľa o 90° v smere hodinových ručičiek v rámci jeho oblasti
+    /// <summary>
+    /// Rotates all cells belonging to <paramref name="enemyIndex"/> 90 degrees clockwise within its square bounding area.
+    /// </summary>
     public void RotateEnemyClockwise(int enemyIndex)
     {
         if (slots == null || enemyIndex < 0 || enemyIndex >= enemyAreas.Count) return;
@@ -1169,7 +1201,7 @@ public class GridManager : MonoBehaviour
                 GridSlot slot = slots[x, y];
                 if (slot.currentBlock == null || slot.currentBlock.ownerEnemyIndex != enemyIndex) continue;
 
-                // Lokálne (lx, ly) -> (veľkosť - 1 - ly, lx); riadky idú zhora nadol
+                // Map local (lx, ly) -> (size - 1 - ly, lx) with rows ordered top-to-bottom.
                 int lx = x - area.xMin;
                 int ly = y - area.yMin;
                 moved.Add((slot.currentBlock, slot.isMaxHp, area.xMin + area.height - 1 - ly, area.yMin + lx));
@@ -1190,7 +1222,9 @@ public class GridManager : MonoBehaviour
         UpdateMaxHpOutline();
     }
 
-    // Zmení živel všetkých živlových políčok nepriateľa (Basic ostáva), hrúbka sa zachová
+    /// <summary>
+    /// Advances the element of all non-Basic elemental cells owned by <paramref name="enemyIndex"/> while preserving cell thickness.
+    /// </summary>
     public void CycleEnemyElements(int enemyIndex)
     {
         if (slots == null) return;
@@ -1207,7 +1241,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Vymení políčko za prefab iného živlu, hrúbka a vlastník sa zachovajú
+    // Swaps a slot's block prefab for another element variant while preserving maxThickness, current thickness, and ownership.
     private SlotValue ReplaceBlockElement(GridSlot slot, BlockElement newElement)
     {
         SlotValue block = slot.currentBlock;
@@ -1226,12 +1260,15 @@ public class GridManager : MonoBehaviour
         return slot.currentBlock;
     }
 
-    // --- SCHOPNOSTI ŽIVLOVÝCH POLÍČOK (NA KONCI KOLA) ---
-    // Lava: 1 poškodenie náhodnému živému políčku súpera, cieľ sa krátko ukáže
-    // Rock: so šancou +1 hodnota (max 3)
-    // Nature: každé kolo sa pre každého vlastníka rozrastie 25 % jeho Nature políčok na 1 náhodného suseda
-    //         (prázdne -> nové Nature s 1 HP, Basic -> zmení sa na Nature s +1 HP; na Nature sa nerozrastá)
-    // Zistí, či má tento grid aspoň jedno živé, neneutralizované políčko s pasívkou po ťahu (Lava, Rock, Nature)
+    // --- END-OF-TURN ELEMENTAL CELL PASSIVES ---
+    // Lava:   Deals 1 damage to a random living opponent cell after briefly highlighting the target.
+    // Rock:   Has a chance to grow by +1 thickness (up to 3).
+    // Nature: Each owner spreads 25% of their living Nature cells (rounded up) onto 1 random orthogonal neighbor
+    //         (empty -> new 1-HP Nature cell; Basic -> converted to Nature with +1 HP; never spreads onto existing Nature).
+
+    /// <summary>
+    /// Returns <c>true</c> if this grid has at least one living, unneutralized cell with an end-of-turn passive (Lava, Rock, or Nature).
+    /// </summary>
     public bool HasEndOfTurnElementEffects()
     {
         if (slots == null) return false;
@@ -1251,12 +1288,12 @@ public class GridManager : MonoBehaviour
         return false;
     }
 
-    // Ice: uhýbanie sa rieši priamo pri zásahu (SlotValue.TakeDamage)
+    // Resolves end-of-turn elemental passives (Ice dodge is handled reactively inside SlotValue.TakeDamage).
     public IEnumerator ApplyElementEffects(GridManager opponentGrid, float lavaPreviewTime)
     {
         if (slots == null) yield break;
 
-        // Živé políčka si uložíme vopred, aby novo zarastené políčka v tomto kole nekonali znova
+        // Snapshot living slots upfront so cells newly sprouted by Nature do not act again during the same turn.
         var aliveSlots = new List<GridSlot>();
         foreach (var slot in slots)
         {
@@ -1268,7 +1305,7 @@ public class GridManager : MonoBehaviour
         {
             SlotValue block = slot.currentBlock;
             if (block == null || !block.IsAlive) continue;
-            if (block.IsPassiveNeutralized) continue; // Relikvia (napr. Heart of Magna) vypne pasívku živlu nepriateľa
+            if (block.IsPassiveNeutralized) continue; // Relics (e.g., Heart of Magna) suppress matching enemy elemental passives.
 
             switch (block.element)
             {
@@ -1286,8 +1323,7 @@ public class GridManager : MonoBehaviour
             }
         }
 
-        // Nature: každý vlastník (hráč / každý nepriateľ) vyberie 25 % svojich Nature políčok (zaokrúhlené nahor, aspoň 1).
-        // Ak sa vybrané políčko nemá kam rozrásť, v tomto kole nerastie.
+        // Nature: each owner (player or individual enemy) selects 25% of their Nature cells (rounded up, minimum 1) to attempt spreading.
         var natureByOwner = new Dictionary<int, List<GridSlot>>();
         foreach (GridSlot slot in aliveSlots)
         {
@@ -1306,7 +1342,7 @@ public class GridManager : MonoBehaviour
         {
             int toSpread = Mathf.CeilToInt(natureSlots.Count * NatureSpreadFraction);
 
-            // Náhodne vyberieme toSpread rôznych políčok; ak sa niektoré nemá kam rozrásť, v tomto kole nerastie (iné sa neskúša)
+            // Shuffle and test up to toSpread distinct cells; if a chosen cell has no valid neighbor, it simply skips without fallback.
             for (int i = natureSlots.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
@@ -1331,7 +1367,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Lávové zásahy do náhodných živých políčok tohto gridu - ciele sa najprv krátko ukážu oranžovou
+    // Applies random lava strikes to living cells on this grid after flashing target cells in orange.
     private IEnumerator TakeLavaHits(int count, float previewTime)
     {
         var alive = new List<GridSlot>();
@@ -1349,7 +1385,7 @@ public class GridManager : MonoBehaviour
             target.SetHighlight(true, new Color(1f, 0.55f, 0f, 0.9f));
         }
 
-        // Zvuk lávového útoku zaznie spolu so zvýraznením cieľov
+        // Trigger the lava attack sound simultaneously with the target highlights.
         SlotValue.PlayElementSound("LavaAttack");
 
         yield return new WaitForSeconds(previewTime);
@@ -1357,7 +1393,7 @@ public class GridManager : MonoBehaviour
         foreach (GridSlot target in targets)
         {
             target.SetHighlight(false, Color.white);
-            if (!target.HasAliveBlock || target == protectedSlot) continue; // Štít chráni aj pred lávou
+            if (!target.HasAliveBlock || target == protectedSlot) continue; // Shield of Courage also blocks lava hits.
 
             target.currentBlock.TakeDamage(1);
         }
@@ -1372,12 +1408,11 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    // Koľko Nature políčok každého vlastníka sa za kolo rozrastie (0.25 = 25 %, zaokrúhlené nahor)
+    // Fraction of each owner's Nature cells that attempt to spread per round (25%, rounded up).
     private const float NatureSpreadFraction = 0.25f;
 
-    // Rozrastie sa na jedného náhodného suseda: prázdne -> nové Nature s 1 HP, živé Basic -> Nature s +1 HP (max 3).
-    // Na iné Nature políčka sa nerozrastá. Nepriatelia môžu rásť aj do Basic políčok iného nepriateľa.
-    // Vráti true, ak sa Nature naozaj rozrástlo
+    // Spreads Nature onto one random valid orthogonal neighbor: empty -> temporary 1-HP Nature cell; living Basic -> Nature with +1 HP (max 3).
+    // Never spreads onto existing Nature cells; enemies may convert Basic cells belonging to any enemy on the board.
     private bool SpreadNature(GridSlot natureSlot)
     {
         SlotValue nature = natureSlot.currentBlock;
@@ -1392,8 +1427,7 @@ public class GridManager : MonoBehaviour
 
             GridSlot neighbour = slots[nx, ny];
 
-            // Prázdne políčko (alebo zničené dočasné políčko mimo Max HP) alebo živé Basic políčko
-            // (hráčovo vlastné; pri nepriateľoch hociktorého nepriateľa)
+            // Eligible targets: empty slots (including destroyed temporary non-Max HP cells) or living Basic cells on the same side.
             bool isEmpty = neighbour.currentBlock == null || (!neighbour.isMaxHp && !neighbour.HasAliveBlock);
             bool isBasic = neighbour.HasAliveBlock
                 && neighbour.currentBlock.element == BlockElement.Basic
@@ -1402,10 +1436,10 @@ public class GridManager : MonoBehaviour
             if (isEmpty || isBasic) candidates.Add(neighbour);
         }
 
-        // Žiadny vhodný sused - v tomto kole sa nič nestane
+        // No eligible neighbor — skip spreading for this cell.
         if (candidates.Count == 0) return false;
 
-        // Rozrastie sa na jednu stranu o jedno políčko
+        // Spread onto one randomly chosen eligible neighbor.
         GridSlot target = candidates[Random.Range(0, candidates.Count)];
         if (target.currentBlock == null || (!target.isMaxHp && !target.HasAliveBlock))
         {
@@ -1418,14 +1452,14 @@ public class GridManager : MonoBehaviour
         }
         else
         {
-            // Basic sa zmení na Nature a dostane +1 HP (max 3); políčko ostáva svojmu pôvodnému vlastníkovi
+            // Convert Basic into Nature and grow by +1 HP (up to 3), retaining the cell's original owner.
             SlotValue converted = ReplaceBlockElement(target, BlockElement.Nature);
             if (converted != null) converted.Grow(1);
         }
         return true;
     }
 
-    // Poradie živlov: Lava -> Ice -> Nature -> Rock -> Lava
+    // Element cycle order: Lava -> Ice -> Nature -> Rock -> Lava.
     public static BlockElement GetNextElement(BlockElement element)
     {
         return element switch
@@ -1438,34 +1472,36 @@ public class GridManager : MonoBehaviour
         };
     }
 
-    // Svetová pozícia nad stredom horného okraja gridu (napr. pre text staminy)
+    // Returns the world-space point centered above the top edge of this grid.
     public Vector3 GetTopCenterWorld(float extraOffset = 0f)
     {
-        // Ak grid ešte nie je vygenerovaný (napr. vo vypnutom paneli), vezmeme výšku z presetu
+        // Fall back to the preset's row count if slots have not been generated yet (e.g., inside an inactive panel).
         int rows = totalHeight > 0 ? totalHeight : (singlePreset != null ? singlePreset.height : 0);
         float topEdge = rows * spacing * 0.5f;
         return transform.TransformPoint(new Vector3(0f, topEdge + extraOffset, 0f));
     }
 
-    // Vycentruje grid do stredu daného štvorca (napr. PlayerWeaponBg / EnemyWeaponBg)
-    // a automaticky zmenší mierku (scale), ak by zväčšený grid presahoval vnútornú plochu štvorca.
+    /// <summary>
+    /// Centers this grid inside <paramref name="boxBounds"/> (such as <c>PlayerWeaponBg</c> or <c>EnemyWeaponBg</c>)
+    /// and uniformly scales it down whenever an expanded footprint would overflow the inner padded frame.
+    /// </summary>
     public void FitInsideBounds(Bounds boxBounds, float maxScale = 0.5f, float innerFillRatio = 0.82f)
     {
         int cols = Mathf.Max(1, TotalWidth);
         int rows = Mathf.Max(1, TotalHeight);
 
-        // Celková neškálovaná šírka a výška vygenerovaného gridu v lokálnych jednotkách
+        // Unscaled local width and height of the generated grid.
         float unscaledWidth = cols * spacing;
         float unscaledHeight = rows * spacing;
 
-        // Vnútorná využiteľná plocha štvorca (innerFillRatio necháva okraj pre rámik štvorca)
+        // Usable inner area of the container box (innerFillRatio leaves margin for the decorative border).
         float availableWidth = boxBounds.size.x * Mathf.Clamp(innerFillRatio, 0.1f, 1f);
         float availableHeight = boxBounds.size.y * Mathf.Clamp(innerFillRatio, 0.1f, 1f);
 
         float fitScaleX = unscaledWidth > 0.0001f ? availableWidth / unscaledWidth : maxScale;
         float fitScaleY = unscaledHeight > 0.0001f ? availableHeight / unscaledHeight : maxScale;
 
-        // Menšie gridy si držia základnú mierku maxScale (0.5), väčšie sa rovnomerne zmenšia, aby nevykukovalo žiadne políčko
+        // Keep smaller grids at maxScale while uniformly shrinking larger grids so no cell overflows the frame.
         float targetWorldScale = Mathf.Min(maxScale, fitScaleX, fitScaleY);
 
         Vector3 parentScale = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
@@ -1476,7 +1512,7 @@ public class GridManager : MonoBehaviour
         transform.position = new Vector3(boxBounds.center.x, boxBounds.center.y, 0f);
     }
 
-    // --- POMOCNÉ METÓDY ---
+    // --- HELPER METHODS ---
     private GridSlot CreateSlotAt(int x, int y, Vector3 centerOffset)
     {
         Vector3 localPos = new Vector3(x * spacing, (totalHeight - 1 - y) * spacing, 0) - centerOffset;
@@ -1504,8 +1540,7 @@ public class GridManager : MonoBehaviour
         var slotValueScript = hpBlock.GetComponent<SlotValue>();
         if (slotValueScript != null)
         {
-            // Odovzdáme aj destroyedHpPrefab, aby ho SlotValue vedel zobraziť pri klesnutí na 0
-            // Maximum políčka = hrúbka v presete (1 až 3); zvýšiť sa dá uložením Max HP odmeny na políčko
+            // Pass destroyedHpPrefab so SlotValue can display the depleted marker at 0 HP; initial maxThickness comes from preset thickness (1..3).
             slotValueScript.Setup(cellData.thickness, ownerIndex, destroyedHpPrefab);
             slot.currentBlock = slotValueScript;
             slot.SetMaxHp(isMaxHp);

@@ -4,6 +4,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Manages multi-page navigation inside the map Journal UI, binding previous/next arrows and side tabs,
+/// toggling per-page object groups, and offsetting/tinting bookmark tabs to highlight the active page.
+/// </summary>
 public class JournalPages : MonoBehaviour
 {
 	[Serializable]
@@ -97,8 +101,7 @@ public class JournalPages : MonoBehaviour
 
 	private void Start()
 	{
-		// Počkáme 1 frame, aby ShopUIController na PlayerLayoutController stihol
-		// vygenerovať HP a sloty ešte kým sú všetky objekty aktívne
+		// Wait one frame so ShopUIController on PlayerLayoutController can generate HP and loadout slots while all page objects are still active.
 		StartCoroutine(InitializeAfterLayout());
 	}
 
@@ -113,10 +116,12 @@ public class JournalPages : MonoBehaviour
 	{
 		if (staminaText == null || PlayerStats.Instance == null) return;
 
-		// Over si presný názov premennej v PlayerStats.cs (napr. maxStamina alebo stamina)
 		staminaText.text = $"{PlayerStats.Instance.maxStamina}x";
 	}
 
+	/// <summary>
+	/// Advances to the next journal page (wrapping to the first page if <see cref="wrapAround"/> is enabled).
+	/// </summary>
 	public void NextPage()
 	{
 		if (pages == null || pages.Length == 0) return;
@@ -128,6 +133,9 @@ public class JournalPages : MonoBehaviour
 		ShowPage(next);
 	}
 
+	/// <summary>
+	/// Returns to the previous journal page (wrapping to the last page if <see cref="wrapAround"/> is enabled).
+	/// </summary>
 	public void PreviousPage()
 	{
 		if (pages == null || pages.Length == 0) return;
@@ -139,6 +147,9 @@ public class JournalPages : MonoBehaviour
 		ShowPage(prev);
 	}
 
+	/// <summary>
+	/// Activates the objects belonging to page <paramref name="index"/>, hides all other page groups, and refreshes tab/arrow visuals.
+	/// </summary>
 	public void ShowPage(int index)
 	{
 		if (pages == null || pages.Length == 0) return;

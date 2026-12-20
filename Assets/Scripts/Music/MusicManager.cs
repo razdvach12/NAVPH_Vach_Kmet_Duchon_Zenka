@@ -3,6 +3,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
  
+/// <summary>
+/// Persistent audio singleton managing crossfaded background music, one-shot and throttled sound effects,
+/// <see cref="PlayerPrefs"/> volume persistence, and automatic binding to main-menu volume sliders.
+/// </summary>
 public class MusicManager : MonoBehaviour
 {
     public static MusicManager Instance;
@@ -23,13 +27,13 @@ public class MusicManager : MonoBehaviour
     [SerializeField]
     private Slider soundSlider;
 
-    // Zdroj hudby - používa ho PauseMenu na stlmenie hudby počas pauzy
+    // Underlying music AudioSource exposed so PauseMenu can temporarily duck music volume while paused.
     public AudioSource MusicSource => musicSource;
 
     private float musicVolume = 1f;
     private float soundVolume = 1f;
     private Coroutine crossfadeCoroutine;
-    private AudioClip currentTrack; // Track, ktorý hrá (alebo na ktorý sa práve prelína)
+    private AudioClip currentTrack; // Currently playing (or actively crossfading-in) music clip.
  
     private void Awake()
     {
@@ -50,7 +54,7 @@ public class MusicManager : MonoBehaviour
             musicSource.volume = musicVolume;
         }
 
-        // Zdroj pre zvukové efekty - ak nie je priradený v Inspectore, vytvorí sa automaticky
+        // Create a dedicated sound-effects AudioSource automatically if none was assigned in the Inspector.
         if (soundSource == null)
         {
             soundSource = gameObject.AddComponent<AudioSource>();
@@ -151,7 +155,9 @@ public class MusicManager : MonoBehaviour
         }
     }
  
-    // Zahrá krátky zvukový efekt z library (neprerušuje hudbu ani iné efekty)
+    /// <summary>
+    /// Plays a one-shot sound effect by name from <see cref="MusicLibrary"/> without interrupting music or other clips.
+    /// </summary>
     public void PlaySound(string soundName)
     {
         if (musicLibrary == null || soundSource == null) return;
@@ -162,12 +168,14 @@ public class MusicManager : MonoBehaviour
         soundSource.PlayOneShot(clip);
     }
 
-    // Kedy naposledy zaznel daný zvuk (pre PlaySoundThrottled)
+    // Tracks the last unscaled timestamp each sound clip was played for PlaySoundThrottled.
     private readonly System.Collections.Generic.Dictionary<string, float> lastSoundTime =
         new System.Collections.Generic.Dictionary<string, float>();
 
-    // Zahrá zvuk, iba ak rovnaký zvuk nezaznel za posledných minInterval sekúnd.
-    // Napr. zbraň zasiahne 6 políčok naraz - zvuk rozbitia zaznie raz, nie 6x cez seba (bolo by to príliš hlasné).
+    /// <summary>
+    /// Plays <paramref name="soundName"/> only if it has not already played within the last <paramref name="minInterval"/> seconds,
+    /// preventing volume spikes when multi-cell attacks break several blocks simultaneously.
+    /// </summary>
     public void PlaySoundThrottled(string soundName, float minInterval = 0.08f)
     {
         float now = Time.unscaledTime;
@@ -177,12 +185,17 @@ public class MusicManager : MonoBehaviour
         PlaySound(soundName);
     }
 
-    // Náhodný z troch zvukov úderu (Hit1, Hit2, Hit3)
+    /// <summary>
+    /// Plays one of the three impact sound effects (<c>Hit1</c>, <c>Hit2</c>, or <c>Hit3</c>) at random.
+    /// </summary>
     public void PlayHitSound()
     {
         PlaySound("Hit" + Random.Range(1, 4));
     }
 
+    /// <summary>
+    /// Crossfades background music to <paramref name="trackName"/>, continuing seamlessly if the same clip is already playing.
+    /// </summary>
     public void PlayMusic(string trackName, float fadeDuration = 0.5f)
     {
         if (musicLibrary == null || musicSource == null) return;
@@ -190,7 +203,7 @@ public class MusicManager : MonoBehaviour
         AudioClip nextTrack = musicLibrary.GetClipFromName(trackName);
         if (nextTrack == null) return;
 
-        // Rovnaký track už hrá - nezačíname ho odznova (plynulé pokračovanie medzi scénami)
+        // Do not restart the clip if it is already playing so music flows uninterrupted across scene loads.
         if (nextTrack == currentTrack && musicSource.isPlaying) return;
         currentTrack = nextTrack;
 
@@ -201,7 +214,9 @@ public class MusicManager : MonoBehaviour
         crossfadeCoroutine = StartCoroutine(AnimateMusicCrossfade(nextTrack, fadeDuration));
     }
 
-    // Stlmí a zastaví hudbu (napr. pri prehre)
+    /// <summary>
+    /// Fades out and stops the active background music track (e.g., on player defeat).
+    /// </summary>
     public void StopMusic(float fadeDuration = 0.5f)
     {
         if (musicSource == null) return;

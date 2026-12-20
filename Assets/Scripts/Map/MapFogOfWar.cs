@@ -4,6 +4,10 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+/// <summary>
+/// Animates the Fog-of-War cloud curtain concealing unrevealed upper floors of the map.
+/// Crossfades cloud frames in a ping-pong sequence via shader blending and glides or clears as the player advances.
+/// </summary>
 [RequireComponent(typeof(CanvasGroup))]
 public class MapFogOfWar : MonoBehaviour
 {
@@ -128,6 +132,9 @@ public class MapFogOfWar : MonoBehaviour
 		}
 	}
 
+	/// <summary>
+	/// Parks the fog curtain above the top of the map prior to the intro camera pan.
+	/// </summary>
 	public void HideAboveMap(float startTopY)
 	{
 		if (moveCoroutine != null)
@@ -142,6 +149,9 @@ public class MapFogOfWar : MonoBehaviour
 		SetFogY(startTopY);
 	}
 
+	/// <summary>
+	/// Rolls the fog curtain down from <paramref name="startTopY"/> with a brief overshoot before settling above <paramref name="targetNodeY"/>.
+	/// </summary>
 	public void PlayIntro(float startTopY, float targetNodeY, float rollDownDuration)
 	{
 		isCleared = false;
@@ -154,6 +164,9 @@ public class MapFogOfWar : MonoBehaviour
 		moveCoroutine = StartCoroutine(IntroRoutine(startTopY, finalTargetY, rollDownDuration));
 	}
 
+	/// <summary>
+	/// Snaps the fog immediately above <paramref name="highestVisibleNodeY"/> (or hides it completely when <paramref name="allNodesRevealed"/> is true).
+	/// </summary>
 	public void SetPositionImmediate(float highestVisibleNodeY, bool allNodesRevealed)
 	{
 		if (moveCoroutine != null)
@@ -177,6 +190,9 @@ public class MapFogOfWar : MonoBehaviour
 		}
 	}
 
+	/// <summary>
+	/// Smoothly glides the fog curtain up to the new visibility boundary (or fades it out once all map nodes are revealed).
+	/// </summary>
 	public void MoveToNodeY(float highestVisibleNodeY, bool allNodesRevealed)
 	{
 		if (isCleared) return;

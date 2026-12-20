@@ -1,7 +1,9 @@
 using UnityEngine;
 
-// Popup po prehre - oznámi prehru a tlačidlom vráti hráča do menu.
-// Skript patrí na objekt DefeatCanvas (v scéne môže byť vypnutý), samotný panel je na začiatku vypnutý.
+/// <summary>
+/// Defeat overlay controller that reveals the defeat popup panel and returns the player to the menu.
+/// Attached to DefeatCanvas (which may start inactive in the scene).
+/// </summary>
 public class DefeatPopupUI : MonoBehaviour
 {
     [Header("References")]
@@ -17,15 +19,19 @@ public class DefeatPopupUI : MonoBehaviour
         if (popup != null) popup.SetActive(false);
     }
 
-    // Zavolá TurnManager pri prehre
+    /// <summary>
+    /// Activates the canvas and displays the defeat popup. Invoked by <see cref="TurnManager"/> on defeat.
+    /// </summary>
     public void Show()
     {
-        // Canvas so skriptom môže byť v scéne vypnutý - zapneme ho spolu s popupom
+        // Ensure the host canvas is active as well, since it may be disabled in the scene by default.
         gameObject.SetActive(true);
         if (popup != null) popup.SetActive(true);
     }
 
-    // Napojiť na On Click tlačidla "Menu" - vráti hráča do menu
+    /// <summary>
+    /// UI button callback that delegates post-defeat navigation to <see cref="TurnManager"/>.
+    /// </summary>
     public void OnClickMenu()
     {
         if (turnManager == null) turnManager = FindAnyObjectByType<TurnManager>();

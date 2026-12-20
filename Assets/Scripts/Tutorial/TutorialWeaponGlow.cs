@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Obrázok zbrane v tutoriáli vyzerá ako vybraná zbraň v boji: obrys, zväčšenie a pulzujúca žiara pod ňou.
-// Dá sa na objekt s Image ikonky zbrane (napr. Weapon2). Predvolené hodnoty sú rovnaké ako vo WeaponButtonUI.
+/// <summary>
+/// Styles a static weapon icon in the tutorial rules screen to match an actively selected combat weapon:
+/// applies a per-instance outline material, enlarges the icon, and animates a pulsing radial glow behind it.
+/// </summary>
 [RequireComponent(typeof(Image))]
 public class TutorialWeaponGlow : MonoBehaviour
 {
@@ -26,7 +28,7 @@ public class TutorialWeaponGlow : MonoBehaviour
         icon = GetComponent<Image>();
         baseScale = icon.rectTransform.localScale;
 
-        // Vlastná kópia materiálu, aby sa nemenil zdieľaný materiál zbraní
+        // Instantiate a dedicated material copy so the shared weapon outline asset is never modified.
         if (outlineMaterial != null) icon.material = new Material(outlineMaterial);
 
         icon.rectTransform.localScale = baseScale * selectedIconScale;
@@ -44,7 +46,7 @@ public class TutorialWeaponGlow : MonoBehaviour
         glowImage.rectTransform.localScale = baseScale * (0.95f + 0.05f * pulse);
     }
 
-    // Žiara je súrodenec tesne pred ikonkou, takže sa vykreslí pod ňou (nad pozadím slotu)
+    // Places the glow Image immediately before the icon in sibling order so it renders behind the weapon (above the slot background).
     private void CreateGlow()
     {
         RectTransform iconRect = icon.rectTransform;

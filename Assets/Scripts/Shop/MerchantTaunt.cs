@@ -2,14 +2,13 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Keď si hráč chce kúpiť niečo, na čo nemá peniaze, obchodník sa mu vysmeje:
-//  • v jeho rečovej bubline (ItemDesctiptionTextBubble) sa objaví náhodný uštipačný text
-//  • bublina pri tom "vyskočí" (BubblePop) a obchodník sa zasmeje (pár poskokov)
-// Po chvíli sa bublina vráti k popisu predmetu (ak je nad ním myš), inak zmizne.
-// Vytvorí sa sám pri prvom posmešku - netreba ho dávať do scény.
+/// <summary>
+/// Triggers a mocking merchant speech bubble (<see cref="ItemDescriptionBubble"/>) with a laughing portrait bounce
+/// whenever the player attempts to buy a shop item without enough gold. Self-instantiates on first use.
+/// </summary>
 public class MerchantTaunt : MonoBehaviour
 {
-    // {0} = koľko goldov chýba
+    // {0} is replaced with the missing gold amount.
     private static readonly string[] Lines =
     {
         "Ha! With that purse? I've seen beggars with deeper pockets.",
@@ -36,9 +35,12 @@ public class MerchantTaunt : MonoBehaviour
     private RectTransform merchant;
     private Vector3 merchantBaseScale;
 
+    /// <summary>
+    /// Displays a non-repeating taunt line in the merchant's speech bubble and plays a brief laughing hop on the merchant portrait.
+    /// </summary>
     public static void Taunt(ShopSlotUI slot, int missingGold)
     {
-        // Mimo obchodu (napr. ChestScene bez bubliny) sa nič nedeje
+        // Do nothing outside the shop (e.g., ChestScene has no merchant speech bubble).
         if (ItemDescriptionBubble.BubbleObject == null) return;
 
         if (instance == null)
@@ -51,7 +53,7 @@ public class MerchantTaunt : MonoBehaviour
     private static string PickLine(int missingGold)
     {
         int index = Random.Range(0, Lines.Length);
-        if (Lines.Length > 1 && index == lastLine) index = (index + 1) % Lines.Length; // neopakuj ten istý hneď za sebou
+        if (Lines.Length > 1 && index == lastLine) index = (index + 1) % Lines.Length; // Avoid repeating the exact same line twice in a row.
         lastLine = index;
         return string.Format(Lines[index], missingGold);
     }
@@ -70,17 +72,17 @@ public class MerchantTaunt : MonoBehaviour
 
     private IEnumerator TauntRoutine()
     {
-        // Vyskočenie bubliny rieši BubblePop (spustí ho ItemDescriptionBubble.ShowCustom)
+        // Bubble pop-in is triggered automatically by ItemDescriptionBubble.ShowCustom.
         merchant = FindMerchantPortrait();
         if (merchant != null) merchantBaseScale = merchant.localScale;
 
         float t = 0f;
-        const float laughTime = 0.7f;  // obchodník sa smeje
+        const float laughTime = 0.7f;  // Duration of the merchant's laughing hops.
         while (t < showDuration)
         {
             t += Time.unscaledDeltaTime;
 
-            // Obchodník: tri rýchle "pohupnutia" od smiechu, postupne slabnú
+            // Animate three decaying squash-and-stretch hops on the merchant portrait.
             if (merchant != null)
             {
                 if (t < laughTime)
@@ -116,7 +118,7 @@ public class MerchantTaunt : MonoBehaviour
         RestoreScales();
     }
 
-    // V obchode je obchodník prvý portrét v UpperPart (ShopUIController ho tam nastaví)
+    // In ShopScene, the merchant occupies the first active portrait slot inside UpperPart (populated by ShopUIController).
     private static RectTransform FindMerchantPortrait()
     {
         ShopUIController ui = FindAnyObjectByType<ShopUIController>();

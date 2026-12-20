@@ -6,11 +6,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Skúšobný boj tutoriálu - beží v obyčajnej scéne Encounter (komponent je na CombatManager).
-// Zapne sa, iba ak boj spustil StartTraining() (tlačidlo Training Battle), inak sa hneď odstráni.
-// Hráč dostane štartovú výbavu postavy + Bombu, bojuje sa room z Inspectora. V krátkych krokoch ukáže,
-// kde čo na obrazovke je (pravidlá vysvetľuje scéna NewTutorialScene). Na konci (aj cez EXIT) vráti hráča na pravidlá.
-// Awake musí bežať PRED TurnManagerom a ShopUIControllerom - pripraví PlayerStats a tréningovú room.
+/// <summary>
+/// Runs the guided practice battle inside the standard <c>Encounter</c> scene when launched via <see cref="StartTraining"/>
+/// (self-destructs immediately during normal map encounters). Initializes a sample character loadout plus a Bomb,
+/// builds a step-by-step pixel-art overlay highlighting combat UI regions, and returns to <c>NewTutorialScene</c> when finished.
+/// Executes before <see cref="TurnManager"/> and <see cref="ShopUIController"/> so <see cref="PlayerStats"/> and the training room are ready in <c>Awake</c>.
+/// </summary>
 [DefaultExecutionOrder(-1000)]
 public class TutorialManager : MonoBehaviour
 {
@@ -38,18 +39,18 @@ public class TutorialManager : MonoBehaviour
 
     private const string DefaultFontPath = "Fonts & Materials/PressStart2P-Regular SDF";
 
-    // --- KROKY TUTORIÁLU ---
+    // --- TUTORIAL STEP DEFINITION ---
 
     private class Step
     {
         public string title;
         public string text;
-        public Func<Rect?> target;   // Čo zvýrazniť (obdĺžnik na obrazovke), null = nič
-        public Func<bool> isDone;    // null = informačný krok (tlačidlo Next), inak čaká na akciu hráča
+        public Func<Rect?> target;   // Screen-space rectangle to frame with the blinking highlight (null = no highlight).
+        public Func<bool> isDone;    // null = informational step advanced via NEXT; otherwise waits until the condition becomes true.
         public Action onEnter;
         public Action onSkip;
-        public bool needsCombat;     // Po skončení súboja sa krok automaticky preskočí
-        public bool playerActs;      // Počas kroku je ovládanie hráča odomknuté
+        public bool needsCombat;     // Automatically skipped if combat has already ended.
+        public bool playerActs;      // Unlocks player combat input while this step is active.
         public bool isFinal;
     }
 
@@ -82,9 +83,12 @@ public class TutorialManager : MonoBehaviour
     private Button skipStepButton;
     private Button exitButton;
 
-    // Skúšobný boj sa spúšťa iba cez StartTraining - bežný súboj z mapy tutoriál nezapne
+    // Armed exclusively by StartTraining() so normal map encounters never activate TutorialManager.
     private static bool trainingRequested;
 
+    /// <summary>
+    /// Flags the upcoming <c>Encounter</c> load as a guided training battle and initiates the scene transition.
+    /// </summary>
     public static void StartTraining()
     {
         if (LoadingScene.IsBusy) return;
@@ -134,15 +138,15 @@ public class TutorialManager : MonoBehaviour
         BuildUI();
         BuildSteps();
 
-        // Počkáme, kým sa vygenerujú gridy a začne prvý ťah hráča
+        // Wait until combat grids finish generating and the player's first turn begins.
         while (playerTurnsStarted == 0 && !combatOver) yield return null;
 
         yield return RunSteps();
     }
 
-    // --- PRÍPRAVA SÚBOJA ---
+    // --- COMBAT SETUP ---
 
-    // Ako začiatok nového runu (plné životy, štartové zbrane a stamina postavy) + Bomba na vyskúšanie
+    // Initializes a fresh character loadout (full HP, starting weapons, and stamina) plus a Bomb consumable to practice with.
     private void SetupPlayer()
     {
         stats = PlayerStats.EnsureInstance();
@@ -150,7 +154,7 @@ public class TutorialManager : MonoBehaviour
         if (bomb != null) stats.TryAddConsumable(bomb);
     }
 
-    // Tréningový súboj je obyčajná room z hry (nepriateľa vyberie TurnManager rovnako ako v bežnom súboji)
+    // Passes the configured training RoomData to TurnManager via EncounterSelection.
     private void SetupTrainingRoom()
     {
         if (trainingRoom == null) Debug.LogWarning("TutorialManager: nie je priradená Training Room - TurnManager vyberie náhodnú room.", this);
@@ -159,9 +163,9 @@ public class TutorialManager : MonoBehaviour
         EncounterSelection.NextDifficulty = null;
     }
 
-    // --- HUDBA ---
+    // --- MUSIC ---
 
-    // TutorialBackground hrá dokola počas celého tutoriálu (TurnManager v tutoriáli hudbu nemení)
+    // Loops TutorialBackground throughout the practice battle (TurnManager leaves tutorial music uninterrupted).
     private void PlayTutorialMusic()
     {
         if (MusicManager.Instance == null || string.IsNullOrEmpty(musicTrack)) return;
@@ -169,9 +173,9 @@ public class TutorialManager : MonoBehaviour
         MusicManager.Instance.PlayMusic(musicTrack);
     }
 
-    // --- OBSAH TUTORIÁLU (krátke kroky, málo textu) ---
-    // Pravidlá (životy, živly, ovládanie zbraní, druhy itemov) vysvetľuje scéna s pravidlami (NewTutorialScene),
-    // tu sa neopakujú - boj ukazuje, kde čo na obrazovke je, a nechá hráča všetko vyskúšať.
+    // --- TUTORIAL SEQUENCE ---
+    // Detailed rules (health, elements, weapon controls, item categories) are covered in NewTutorialScene;
+    // the practice battle focuses concisely on pointing out live UI elements and letting the player try each action.
 
     private void BuildSteps()
     {
@@ -231,13 +235,13 @@ public class TutorialManager : MonoBehaviour
         });
     }
 
-    // Krok bez akcie hráča - čaká, kým sa niečo v hre stane (napr. ťah nepriateľa)
+    // Passive step keeping input locked until an in-game event completes (such as the enemy's turn).
     private void WaitStep(string title, string text, Func<Rect?> target, Func<bool> isDone)
     {
         steps.Add(new Step { title = title, text = text, target = target, isDone = isDone, needsCombat = true });
     }
 
-    // --- PRIEBEH ---
+    // --- STEP EXECUTION ---
 
     private IEnumerator RunSteps()
     {
@@ -259,14 +263,14 @@ public class TutorialManager : MonoBehaviour
                 }
                 if (step.isDone != null && (step.isDone() || (step.needsCombat && combatOver))) break;
 
-                // Ovládanie je odomknuté iba počas krokov, kde má hráč niečo urobiť
+                // Unlock combat controls only during interactive player-action steps.
                 turnManager.InputLocked = !step.playerActs;
                 yield return null;
             }
 
             turnManager.InputLocked = true;
 
-            // Krátka pauza, aby hráč videl výsledok svojej akcie
+            // Brief pause after an action completes so the player can observe its effect before advancing.
             if (step.isDone != null && !advanceRequested) yield return new WaitForSeconds(0.6f);
         }
     }
@@ -313,7 +317,7 @@ public class TutorialManager : MonoBehaviour
 
         if (turnManager != null) turnManager.InputLocked = true;
 
-        // Späť na scénu s pravidlami (ak ešte nie je v Build Settings, do menu)
+        // Return to the tutorial rules scene (or fall back to the main menu if the rules scene is not in Build Settings).
         if (LoadingScene.GetBuildIndex(SceneIds.TutorialRulesName) >= 0) LoadingScene.Load(SceneIds.TutorialRulesName);
         else LoadingScene.Load(SceneIds.Menu);
     }
@@ -325,7 +329,7 @@ public class TutorialManager : MonoBehaviour
     {
         if (panel == null || displayedStep == null) return;
 
-        // Enter / medzerník = Next (iba pri informačných krokoch)
+        // Allow advancing informational steps via Enter or Space as well.
         if (Keyboard.current != null && displayedStep.isDone == null
             && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame))
         {
@@ -352,7 +356,7 @@ public class TutorialManager : MonoBehaviour
         skipStepButton.gameObject.SetActive(waitsForGame);
         exitButton.gameObject.SetActive(!step.isFinal);
 
-        // Krátka nápoveda, či hráč má niečo urobiť, alebo počkať
+        // Short prompt indicating whether the player should act now or wait for an event.
         hintLabel.text = step.playerActs ? "YOUR MOVE" : (waitsForGame ? "WAIT..." : "");
 
         UpdateHighlight();
@@ -364,13 +368,13 @@ public class TutorialManager : MonoBehaviour
         bool hasTarget = target.HasValue && target.Value.width > 1f && target.Value.height > 1f;
         frame.gameObject.SetActive(hasTarget);
 
-        // Panel dáme na opačnú stranu obrazovky, ako je zvýraznená vec (stred 16:9 obrazu, nie celej obrazovky)
+        // Dock the instruction panel on the opposite vertical half of the 16:9 viewport from the highlighted target.
         Camera uiCam = tutorialCanvas != null && tutorialCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? tutorialCanvas.worldCamera : null;
         float middleY = uiCam != null ? uiCam.pixelRect.center.y : Screen.height * 0.5f;
         bool targetInLowerHalf = hasTarget && target.Value.center.y < middleY;
         SetPanelAtTop(targetInLowerHalf);
 
-        // Pixelové "skokové" blikanie (nie plynulé) - sedí k pixel-art štýlu
+        // Discrete two-state blink matching the game's pixel-art aesthetic.
         bool blinkOn = Mathf.Repeat(Time.unscaledTime * 2f, 1f) < 0.5f;
 
         if (hintLabel != null && hintLabel.text.Length > 0)
@@ -414,7 +418,7 @@ public class TutorialManager : MonoBehaviour
         Camera cam = Camera.main;
         if (cam != null)
         {
-            // Camera canvas - ostane vo vnútri 16:9 obrazu (ResolutionManager robí čierne pásy na iných pomeroch strán)
+            // Use ScreenSpaceCamera so the tutorial UI stays bounded inside ResolutionManager's 16:9 letterboxed viewport.
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = Mathf.Max(cam.nearClipPlane + 0.05f, 0.5f);
@@ -423,15 +427,15 @@ public class TutorialManager : MonoBehaviour
         {
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         }
-        canvas.sortingOrder = 1500; // Nad hrou aj nad ostatným UI (prepnuté Overlay canvasy majú +1000)
+        canvas.sortingOrder = 1500; // Render above gameplay and converted Overlay canvases (+1000).
         CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 1f; // Podľa výšky - rovnako ako kamera a ostatné canvasy
+        scaler.matchWidthOrHeight = 1f; // Match height to align with the camera and other canvases.
         canvasRect = canvasGo.GetComponent<RectTransform>();
 
-        // Rámik zvýraznenia (4 hrubé pixelové pásiky okolo cieľa)
+        // Highlight frame composed of 4 thick pixel bars surrounding the target rect.
         frame = CreateRect("Highlight", canvasRect);
         frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0.5f);
         const float t = 8f;
@@ -443,7 +447,7 @@ public class TutorialManager : MonoBehaviour
             CreateBar(frame, new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 0), new Vector2(t, 0))
         };
 
-        // Panel: kamenný rámik ako ostatné panely v hre
+        // Instruction panel styled with the game's 9-sliced stone border.
         panel = CreateRect("Panel", canvasRect);
         panel.sizeDelta = new Vector2(1180f, 250f);
         Image panelBg = panel.gameObject.AddComponent<Image>();
@@ -463,7 +467,7 @@ public class TutorialManager : MonoBehaviour
         hintLabel = CreateText(panel, "Hint", 16, highlightColor, TextAlignmentOptions.BottomLeft);
         SetRect(hintLabel.rectTransform, new Vector2(0, 0), new Vector2(0.5f, 0), new Vector2(44, 36), new Vector2(0, 66));
 
-        // Tlačidlá v štýle MENU: vpravo NEXT / SKIP, vedľa nich EXIT
+        // Bottom-right stone buttons: NEXT / SKIP on the right, EXIT beside them.
         nextButton = CreateButton(panel, "NEXT", OnNextClicked);
         nextButtonLabel = nextButton.GetComponentInChildren<TextMeshProUGUI>();
         PlaceButton(nextButton, offset: 40f, width: 200f);
@@ -475,7 +479,7 @@ public class TutorialManager : MonoBehaviour
         PlaceButton(exitButton, offset: 256f, width: 170f);
     }
 
-    // Kamenný sprite roztiahnutý ako 9-slice (okraje sa nedeformujú, ostanú pixelové)
+    // Configures a runtime 9-sliced stone border sprite so corners stay crisp pixel art without stretching.
     private static void ApplyStoneSprite(Image image, Sprite source, float borderFraction, Color fallbackColor)
     {
         if (source == null)
@@ -495,7 +499,7 @@ public class TutorialManager : MonoBehaviour
         image.type = Image.Type.Sliced;
         image.fillCenter = true;
         image.color = Color.white;
-        // Pixely rámika sa zväčšia ~4x - hrúbka ako na kamenných tlačidlách v hre
+        // Scale border pixels ~4x to match the texel density of the game's stone UI buttons.
         image.pixelsPerUnitMultiplier = 0.25f;
     }
 
@@ -536,7 +540,7 @@ public class TutorialManager : MonoBehaviour
         return text;
     }
 
-    // Tlačidlo ako MENU v hre: kamenný rámik, čierny pixelový text, odozva cez ButtonFeedback
+    // Creates a stone-framed button with dark pixel text and automatic ButtonFeedback hover/click bounce.
     private Button CreateButton(Transform parent, string label, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect(label + "Button", parent);
@@ -558,7 +562,7 @@ public class TutorialManager : MonoBehaviour
         return button;
     }
 
-    // Tlačidlá sú vpravo dole v paneli (offset = vzdialenosť od pravého okraja)
+    // Anchors a button in the bottom-right corner of the panel at the given horizontal offset from the right edge.
     private static void PlaceButton(Button button, float offset, float width)
     {
         RectTransform rect = (RectTransform)button.transform;
@@ -568,7 +572,7 @@ public class TutorialManager : MonoBehaviour
         rect.anchoredPosition = new Vector2(-offset, 26f);
     }
 
-    // --- ZVÝRAZNENIE: obdĺžnik na obrazovke ---
+    // --- SCREEN-SPACE HIGHLIGHT RECT HELPERS ---
 
     private Rect? PlayerGridRect() => turnManager.playerGrid != null ? ScreenRectOf(turnManager.playerGrid.GetComponentsInChildren<SlotValue>()) : null;
 
@@ -620,7 +624,7 @@ public class TutorialManager : MonoBehaviour
                                Mathf.Max(a.Value.xMax, b.Value.xMax), Mathf.Max(a.Value.yMax, b.Value.yMax));
     }
 
-    // Spojí obdĺžniky na obrazovke všetkých daných objektov (UI aj 2D sprity v scéne)
+    // Computes the combined screen-space bounding rectangle enclosing a set of Canvas UI elements and/or 2D world renderers.
     private static Rect? ScreenRectOf(IEnumerable<Component> parts)
     {
         Rect? result = null;
@@ -636,7 +640,7 @@ public class TutorialManager : MonoBehaviour
     {
         Camera worldCam = Camera.main;
 
-        // UI objekt v Canvase
+        // Canvas UI RectTransform.
         Canvas canvas = part.GetComponentInParent<Canvas>();
         if (canvas != null && part.transform is RectTransform rect)
         {
@@ -653,7 +657,7 @@ public class TutorialManager : MonoBehaviour
             return r;
         }
 
-        // 2D objekt v scéne - hranice jeho rendererov (alebo collidera)
+        // World-space 2D object — project its combined Renderer (or Collider2D) bounds into screen space.
         if (worldCam == null) return null;
         Bounds? bounds = null;
         foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>())

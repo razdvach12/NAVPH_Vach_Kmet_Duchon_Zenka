@@ -2,9 +2,11 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Efekt "rozbitého skla" pre portrét nepriateľa pri jeho smrti (Particle System).
-// Portrét sa rozseká na úlomky (každý ukazuje svoj kúsok pôvodného obrázka), tie prasknú,
-// rozletia sa, točia sa, padajú a vytratia sa. K tomu sa rozprskne biely sklenený prach.
+/// <summary>
+/// Shattered-glass particle effect played over an enemy's UI portrait on death.
+/// Slices the portrait sprite into a grid of textured shards that crack in place, burst outward,
+/// tumble under gravity, and fade out alongside a burst of glass dust particles.
+/// </summary>
 public class PortraitShatter : MonoBehaviour
 {
     [System.Serializable]
@@ -30,11 +32,14 @@ public class PortraitShatter : MonoBehaviour
         public int sortingOrder = 100;
     }
 
-    // Veľké číslo - životnosť úlomku slúži iba na výber jeho kúska obrázka (viď nižšie)
+    // Large sentinel lifetime used solely to index each particle's texture-sheet frame by age.
     private const float FrameLifetime = 1000f;
 
     private static Material s_material;
 
+    /// <summary>
+    /// Spawns and plays the shatter particle effect over the given UI <paramref name="portrait"/>.
+    /// </summary>
     public static void Play(Image portrait, Settings settings)
     {
         if (portrait == null || settings == null || !settings.enabled) return;
@@ -48,11 +53,11 @@ public class PortraitShatter : MonoBehaviour
         }
         catch
         {
-            return; // tesne zabalený sprite v atlase - nedá sa rozsekať
+            return; // Tightly packed atlas sprites do not expose textureRect and cannot be sliced.
         }
         if (texRect.width < 2f || texRect.height < 2f) return;
 
-        // Oblasť, kde je obrázok reálne vykreslený (pri Preserve Aspect môže byť menšia ako RectTransform)
+        // Compute the actual drawn rect inside the RectTransform (may be letterboxed when Preserve Aspect is enabled).
         RectTransform rt = portrait.rectTransform;
         Rect local = rt.rect;
         if (portrait.preserveAspect)
@@ -114,7 +119,7 @@ public class PortraitShatter : MonoBehaviour
 
     private IEnumerator Run(Image portrait, Sprite sprite, Rect texRect, RectTransform rt, Rect local, Settings s)
     {
-        // Svetové súradnice vykresleného obrázka
+        // World-space basis vectors of the rendered portrait quad.
         Vector3 origin = rt.TransformPoint(new Vector3(local.xMin, local.yMin, 0f));
         Vector3 rightVec = rt.TransformVector(new Vector3(local.width, 0f, 0f));
         Vector3 upVec = rt.TransformVector(new Vector3(0f, local.height, 0f));
@@ -126,7 +131,7 @@ public class PortraitShatter : MonoBehaviour
         float size = Mathf.Max(worldW, worldH);
         Color tint = portrait.color;
 
-        // Mriežka úlomkov - približne štvorcové kúsky
+        // Subdivide into roughly square shards based on the texture aspect ratio.
         int cols, rows;
         float aspect = texRect.width / texRect.height;
         if (aspect >= 1f)
@@ -141,7 +146,7 @@ public class PortraitShatter : MonoBehaviour
         }
         int count = cols * rows;
 
-        // Každý úlomok = vlastný malý sprite vyrezaný z pôvodného obrázka
+        // Create an individual sub-sprite slice for each shard cell.
         var shardSprites = new Sprite[count];
         float cellTexW = texRect.width / cols;
         float cellTexH = texRect.height / rows;
@@ -159,8 +164,7 @@ public class PortraitShatter : MonoBehaviour
         var shardMain = shards.main;
         shardMain.startSize3D = true;
 
-        // Každá častica zobrazí "svoj" kúsok: snímka sa vyberá podľa veku častice,
-        // preto každej nastavíme vek tak, aby ukazovala práve svoj sprite (a vek každý frame držíme)
+        // Pin each particle to its own sub-sprite by locking its normalized remaining lifetime every frame.
         var sheet = shards.textureSheetAnimation;
         sheet.enabled = true;
         sheet.mode = ParticleSystemAnimationMode.Sprites;
@@ -184,7 +188,7 @@ public class PortraitShatter : MonoBehaviour
                 home[i] = origin + right * (cellW * (x + 0.5f)) + up * (cellH * (y + 0.5f));
                 remaining[i] = FrameLifetime * (1f - (i + 0.5f) / count);
 
-                // Úlomky letia od stredu (vonkajšie rýchlejšie) a trochu nahor, aby pekne padali
+                // Launch shards radially outward (faster near the edges) with an upward arc before falling.
                 Vector3 fromCenter = home[i] - center;
                 Vector3 dir = fromCenter.sqrMagnitude > 0.0001f ? fromCenter.normalized : right;
                 float dist01 = Mathf.Clamp01(fromCenter.magnitude / (size * 0.5f));
@@ -205,7 +209,7 @@ public class PortraitShatter : MonoBehaviour
 
         var buffer = new ParticleSystem.Particle[count];
 
-        // 1. Praskanie - úlomky sa mierne rozostúpia a trasú na mieste
+        // Phase 1: Cracking — shards separate slightly and jitter in place before bursting.
         for (float e = 0f; e < s.crackTime; e += Time.unscaledDeltaTime)
         {
             float k = e / Mathf.Max(0.0001f, s.crackTime);
@@ -222,7 +226,7 @@ public class PortraitShatter : MonoBehaviour
             yield return null;
         }
 
-        // 2. Rozbitie - sklenený prach + úlomky letia, padajú, točia sa a miznú
+        // Phase 2: Shatter — emit glass dust while shards fly outward, spin, fall, and fade away.
         SpawnDust(center, right, up, worldW, worldH, size, s);
 
         for (float e = 0f; e < s.flyTime; e += Time.unscaledDeltaTime)
@@ -248,7 +252,7 @@ public class PortraitShatter : MonoBehaviour
         shards.Clear();
         foreach (Sprite shard in shardSprites) Destroy(shard);
 
-        // Počkáme, kým dobehne prach
+        // Wait for remaining glass dust particles to finish before destroying the effect object.
         yield return new WaitForSecondsRealtime(1f);
         Destroy(gameObject);
     }
@@ -261,7 +265,7 @@ public class PortraitShatter : MonoBehaviour
         var main = dust.main;
         main.gravityModifier = s.gravity * size / Mathf.Max(0.0001f, Physics.gravity.magnitude);
 
-        // Iskričky sa zmenšujú a miznú
+        // Shrink and fade dust sparkles over their lifetime.
         var sizeOverLifetime = dust.sizeOverLifetime;
         sizeOverLifetime.enabled = true;
         sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));

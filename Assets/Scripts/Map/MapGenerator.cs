@@ -1,17 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Výsledok generovania - zoznam uzlov a boss na vrchu
+/// <summary>
+/// Result of procedural map generation containing all floor nodes and the final top boss node.
+/// </summary>
 public class GeneratedMap
 {
 	public List<MapNodeData> nodes = new List<MapNodeData>();
 	public MapNodeData bossNode;
 }
 
-// Procedurálne vygeneruje mapu podľa MapPresetu.
-// Je statický (nie MonoBehaviour), aby sa dal zavolať z hociktorej scény - napr. pri odchode z výberu postavy.
+/// <summary>
+/// Procedurally builds a branching overworld map graph from a <see cref="MapPreset"/>.
+/// Static so it can be invoked from any scene (such as when starting a run from character selection).
+/// </summary>
 public static class MapGenerator
 {
+	/// <summary>
+	/// Generates a complete map graph with non-crossing paths, optional pre-boss choice rooms, and rule-validated room types.
+	/// </summary>
 	public static GeneratedMap Generate(MapPreset preset)
 	{
 		int width = Mathf.Max(1, preset.mapWidth);
@@ -21,14 +28,14 @@ public static class MapGenerator
 		var allPaths = new List<List<MapNodeData>>();
 		var map = new GeneratedMap();
 
-		// Výber pred bossom: cesty idú iba po poschodie height - 3, potom spojenie (height - 2) a výber (height - 1)
+		// Pre-boss choice layout: main paths climb up to floor (height - 3), converge at (height - 2), and branch to choices at (height - 1).
 		var finalChoices = preset.finalFloorChoices != null
 			? preset.finalFloorChoices.FindAll(t => t != NodeType.Boss)
 			: new List<NodeType>();
 		bool useFinalChoice = finalChoices.Count > 0 && height >= 3;
 		int pathHeight = useFinalChoice ? height - 2 : height;
 
-		// 1. Cesty zdola nahor
+		// 1. Trace paths upward from floor 0.
 		for (int p = 0; p < preset.numberOfPaths; p++)
 		{
 			var currentPath = new List<MapNodeData>();
@@ -58,17 +65,17 @@ public static class MapGenerator
 			allPaths.Add(currentPath);
 		}
 
-		// 2. Boss hore v strede - posledná miestnosť
+		// 2. Place the Boss node centered above the top floor.
 		Vector2 bossPos = new Vector2(0, height * preset.ySpacing + 80f);
 		map.bossNode = new MapNodeData(width / 2, height, bossPos) { type = NodeType.Boss };
 		map.nodes.Add(map.bossNode);
 
-		// Uzly výberu pred bossom majú pevný typ - pravidlá z presetu ich nemenia
+		// Pre-boss choice nodes have fixed types that preset room-assignment rules must not overwrite.
 		var locked = new HashSet<MapNodeData>();
 
 		if (useFinalChoice)
 		{
-			// 2a. Všetky cesty sa spoja do jedného uzla v strede predposledného poschodia
+			// 2a. Merge all paths into a single central node on floor (height - 2).
 			int mergeY = height - 2;
 			MapNodeData mergeNode = CreateNodeAt(preset, map, width / 2, mergeY);
 			for (int x = 0; x < width; x++)
@@ -78,7 +85,7 @@ public static class MapGenerator
 			}
 			foreach (var path in allPaths) path.Add(mergeNode);
 
-			// 2b. Z neho sa ide do jednej z miestností výberu (vedľa seba, vycentrované) a z každej k bossovi
+			// 2b. Fan out from the merge node to centered pre-boss choice rooms, each leading to the Boss.
 			for (int i = 0; i < finalChoices.Count; i++)
 			{
 				int x = width / 2 + Mathf.RoundToInt((i - (finalChoices.Count - 1) / 2f) * 2f);
@@ -99,7 +106,7 @@ public static class MapGenerator
 			}
 		}
 
-		// 3. Typy miestností podľa pravidiel z presetu
+		// 3. Assign room types across the graph according to the preset's placement rules.
 		AssignRoomTypes(preset, map.nodes, allPaths, locked);
 
 		return map;
@@ -122,7 +129,7 @@ public static class MapGenerator
 			int candidateX = currX + offset;
 			if (candidateX < 0 || candidateX >= width) continue;
 
-			// Cesty sa nesmú krížiť do X
+			// Prevent diagonal edges from crossing each other in an X pattern.
 			if (offset == -1 && currX > 0 && grid[currX - 1, currY] != null)
 			{
 				if (grid[currX - 1, currY].nextNodes.Exists(n => n.x == currX && n.y == currY + 1))
@@ -138,19 +145,19 @@ public static class MapGenerator
 		return validX[Random.Range(0, validX.Count)];
 	}
 
-	// locked = uzly, ktoré už nesmú zmeniť typ (výber pred bossom; sem pribudnú aj pevné poschodia)
+	// Assigns room types while respecting locked nodes (pre-boss choices and fixed-floor rules).
 	private static void AssignRoomTypes(MapPreset preset, List<MapNodeData> allNodes, List<List<MapNodeData>> allPaths, HashSet<MapNodeData> locked)
 	{
-		// Typy uzlov výberu pred bossom sa zachovajú
+		// Preserve pre-locked choice nodes from before the boss.
 		var preLocked = new HashSet<MapNodeData>(locked);
 
-		// STEP A: všetko je Encounter, okrem bossa
+		// STEP A: Default every unlocked non-boss node to a standard Encounter.
 		foreach (var node in allNodes)
 		{
 			if (node.type != NodeType.Boss && !preLocked.Contains(node)) node.type = NodeType.Encounter;
 		}
 
-		// STEP B: pevné poschodia
+		// STEP B: Apply fixed-floor rules and lock affected nodes.
 		foreach (var rule in preset.fixedFloors)
 		{
 			if (rule == null || rule.nodeType == NodeType.Boss) continue;
@@ -162,7 +169,7 @@ public static class MapGenerator
 			}
 		}
 
-		// STEP C: garantované miestnosti na každej ceste
+		// STEP C: Satisfy guaranteed per-path room minimums.
 		foreach (var rule in preset.pathCountRules)
 		{
 			if (rule == null || !IsPlaceableType(rule.nodeType)) continue;
@@ -188,7 +195,7 @@ public static class MapGenerator
 			}
 		}
 
-		// STEP D: počty miestností na celej mape (zvyšok ostane Encounter)
+		// STEP D: Populate global map room counts (any unassigned nodes remain Encounter).
 		foreach (var rule in preset.roomCounts)
 		{
 			if (rule == null || !IsPlaceableType(rule.nodeType)) continue;
@@ -216,8 +223,7 @@ public static class MapGenerator
 			}
 		}
 
-		// STEP E: bežné Encountery na poschodiach s obtiažnosťou Medium (podľa 'Obtiažnosť Encounterov') sa zmenia
-		// na Medium Encounter, aby bolo už na mape vidno, že sú ťažké
+		// STEP E: Upgrade Encounter nodes on Medium-difficulty floors to MediumEncounter so their distinct icon shows on the map.
 		foreach (var node in allNodes)
 		{
 			if (node.type == NodeType.Encounter && preset.GetEncounterDifficulty(node.y) == RoomDifficulty.Medium)
@@ -227,7 +233,7 @@ public static class MapGenerator
 
 	private static bool IsPlaceableType(NodeType type) => type != NodeType.Encounter && type != NodeType.Boss;
 
-	// Voľný uzol = Encounter, ktorý nie je na pevnom poschodí a je v povolenom rozsahu poschodí
+	// Returns true if n is still a default unlocked Encounter within the allowed [minFloor, maxFloor] range.
 	private static bool IsFreeCandidate(MapNodeData n, HashSet<MapNodeData> locked, int minFloor, int maxFloor)
 	{
 		return n.type == NodeType.Encounter && !locked.Contains(n) && n.y >= minFloor && n.y <= maxFloor;
@@ -249,7 +255,7 @@ public static class MapGenerator
 		return rule != null ? rule.maxPerPath : int.MaxValue;
 	}
 
-	// Či by umiestnenie typu na uzol prekročilo maxPerPath na niektorej ceste, ktorá ním prechádza
+	// Checks whether assigning type to targetNode would exceed maxPerPath on any path passing through it.
 	private static bool WouldExceedMaxOnAnyPath(List<List<MapNodeData>> allPaths, MapNodeData targetNode, NodeType type, int maxPerPath)
 	{
 		foreach (var path in allPaths)

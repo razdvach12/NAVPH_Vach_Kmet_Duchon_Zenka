@@ -1,12 +1,19 @@
 using UnityEngine;
 
+/// <summary>
+/// Element type of a grid block, governing its visual variant and passive combat behavior.
+/// </summary>
 public enum BlockElement { None, Basic, Lava, Ice, Rock, Nature }
 
+/// <summary>
+/// Visual and state controller for an individual HP or weapon block inside a <see cref="GridSlot"/>.
+/// Manages 1–3 stacked tower layers, damage/healing/growth, layer-break animations, and Max HP upgrade pulsing.
+/// </summary>
 public class SlotValue : MonoBehaviour
 {
     public BlockElement element;
-    public int thickness = 1;    // Aktuálna hodnota HP (0 až maxThickness)
-    public int maxThickness = 1; // Maximálna hodnota HP tohto políčka (1 až 3)
+    public int thickness = 1;    // Current HP or cell thickness (0 up to maxThickness).
+    public int maxThickness = 1; // Maximum HP capacity of this cell (1 to 3).
 
     [HideInInspector]
     public int ownerEnemyIndex = -1;
@@ -21,14 +28,13 @@ public class SlotValue : MonoBehaviour
     [Header("Break Animation (Animator s triggermi BreakTop / BreakMiddle / BreakBottom)")]
     [SerializeField] private RuntimeAnimatorController breakAnimatorController;
 
-    // Názvy triggerov v Animatore pre vrstvu 1 (bottom), 2 (middle), 3 (top)
+    // Animator trigger names corresponding to layer 1 (bottom), 2 (middle), and 3 (top).
     private static readonly string[] BreakTriggers = { "BreakBottom", "BreakMiddle", "BreakTop" };
 
-    // Samostatné objekty pre animáciu rozbitia - vrstva sa po zásahu hneď vypne,
-    // preto animácia musí bežať na vlastnom objekte (jeden pre každú vrstvu)
+    // Dedicated child objects running layer-break animations so the hit tower layer itself can deactivate immediately.
     private readonly Animator[] breakFx = new Animator[3];
 
-    // Inštancia vizuálu zničeného políčka (keď thickness == 0)
+    // Visual instance shown when an unlocked Max HP cell drops to 0 thickness.
     private GameObject destroyedVisualInstance;
     private SpriteRenderer[] bottomRenderers;
     private SpriteRenderer[] middleRenderers;
@@ -59,7 +65,7 @@ public class SlotValue : MonoBehaviour
         thickness = maxThickness;
         ownerEnemyIndex = ownerIndex;
 
-        // Ak sme dostali prefab pre zničené políčko, vytvoríme ho ako dieťa (na štarte je schovaný)
+        // Instantiate the depleted-cell visual child hidden initially if a prefab was provided.
         if (destroyedPrefab != null && destroyedVisualInstance == null)
         {
             destroyedVisualInstance = Instantiate(destroyedPrefab, transform);
@@ -72,10 +78,12 @@ public class SlotValue : MonoBehaviour
         UpdateVisual();
     }
 
-    // Šanca, že Rock políčko na konci kola vykoná svoju schopnosť
+    // Probability that a living Rock cell grows by +1 HP at the end of the round.
     public const float RockGrowChance = 0.5f;
 
-    // Ice políčko má šancu uhnúť sa zásahu podľa svojej hrúbky (1 = 20 %, 2 = 35 %, 3 = 50 %)
+    /// <summary>
+    /// Returns the dodge probability of an Ice cell based on its current thickness (1 = 20%, 2 = 35%, 3 = 50%).
+    /// </summary>
     public static float GetIceDodgeChance(int thickness)
     {
         return thickness switch
@@ -87,7 +95,7 @@ public class SlotValue : MonoBehaviour
         };
     }
 
-    // Pasívka živlu nepriateľa je vypnutá relikviou (napr. Heart of Magna vypne lávu) - políčko si živel ponechá
+    // True when a player relic (e.g., Heart of Magna) disables this enemy cell's elemental passive while keeping its visual element.
     public bool IsPassiveNeutralized =>
         ownerEnemyIndex >= 0
         && Application.isPlaying
@@ -110,7 +118,7 @@ public class SlotValue : MonoBehaviour
         PlayBreakAnimations(before, thickness);
         if (thickness < before) PlayElementSound(GetBreakSoundName(element));
 
-        // Štatistiky runu: políčka nepriateľov majú ownerEnemyIndex >= 0, hráčove -1
+        // Record run damage statistics: enemy cells have ownerEnemyIndex >= 0, player cells have -1.
         int lost = before - thickness;
         if (lost > 0 && PlayerStats.Instance != null)
         {
@@ -119,7 +127,9 @@ public class SlotValue : MonoBehaviour
         }
     }
 
-    // Zvýši hodnotu políčka (max 3) - ak prekročí maximum, zvýši sa aj maximum (Rock, Nature)
+    /// <summary>
+    /// Increases current thickness (up to 3), raising <see cref="maxThickness"/> as well if exceeded (used by Rock and Nature growth).
+    /// </summary>
     public void Grow(int amount)
     {
         if (!IsAlive) return;
@@ -138,7 +148,7 @@ public class SlotValue : MonoBehaviour
         return true;
     }
 
-    // Nastaví aktuálnu hrúbku (napr. pri výmene živlu, aby políčko neprišlo o poškodenie)
+    // Sets current thickness directly (e.g., when swapping a cell's element while preserving prior damage).
     public void SetCurrentThickness(int value)
     {
         thickness = Mathf.Clamp(value, 0, maxThickness);
@@ -159,8 +169,10 @@ public class SlotValue : MonoBehaviour
         ApplyLayerColors();
     }
 
-    // Počas vylepšovania HP plynulo pulzuje medzi aktuálnymi (t = 0) a maximálnymi (t = 1) životmi,
-    // aby hráč videl typ živlu aj počet vrstiev poškodených / zničených políčok
+    /// <summary>
+    /// Smoothly pulses missing HP layers between current HP (<c>t = 0</c>) and Max HP (<c>t = 1</c>) during HP upgrades or healing targeting,
+    /// letting the player see both current damage and full capacity/element of damaged or depleted cells.
+    /// </summary>
     public void SetMaxHpPulse(bool active, float pulseT)
     {
         bool stateChanged = maxHpPulseActive != active;
@@ -206,7 +218,7 @@ public class SlotValue : MonoBehaviour
         }
     }
 
-    // Zvuk rozbitia vrstvy podľa živlu (Lava nemá vlastný, použije sa klasický)
+    // Returns the layer-break sound key for the given element (Lava falls back to BreakBasic).
     public static string GetBreakSoundName(BlockElement element)
     {
         return element switch
@@ -218,7 +230,7 @@ public class SlotValue : MonoBehaviour
         };
     }
 
-    // Zvuky živlov (MusicLibrary v MenuScene) - rovnaký zvuk naraz zaznie iba raz
+    // Plays a throttled elemental sound effect so simultaneous triggers of the same clip play only once.
     public static void PlayElementSound(string soundName)
     {
         if (Application.isPlaying && MusicManager.Instance != null)
@@ -227,12 +239,12 @@ public class SlotValue : MonoBehaviour
         }
     }
 
-    // Spustí animáciu rozbitia pre každú vrstvu, ktorá zásahom zmizla (pri damage 2 sa rozbijú dve naraz)
+    // Triggers a break animation for every tower layer lost in a hit (e.g., 2 damage breaks two layers simultaneously).
     private void PlayBreakAnimations(int before, int after)
     {
         if (breakAnimatorController == null) return;
 
-        // Vrstva s číslom N je viditeľná pri thickness >= N, takže zmizli vrstvy after+1 .. before
+        // Layer N is visible whenever thickness >= N, so layers (after + 1) through before were destroyed.
         for (int layer = Mathf.Min(before, 3); layer > after && layer >= 1; layer--)
         {
             Animator fx = GetOrCreateBreakFx(layer);
@@ -268,7 +280,7 @@ public class SlotValue : MonoBehaviour
             sr.sharedMaterial = sourceRenderer.sharedMaterial;
             sr.sortingLayerID = sourceRenderer.sortingLayerID;
         }
-        // Nad vrstvami vežičky (3-5) aj nad okrajom Max HP (6), pod ikonkou štítu (15) a číslom damagu (20)
+        // Render above tower layers (3–5) and Max HP borders (6), but below shield icons (15) and damage labels (20).
         sr.sortingOrder = 6 + layer;
 
         var animator = go.AddComponent<Animator>();
@@ -282,12 +294,12 @@ public class SlotValue : MonoBehaviour
     {
         int visibleLayers = (maxHpPulseActive && thickness < maxThickness) ? maxThickness : thickness;
 
-        // 1. Vrstvy vežičky (normálne podľa thickness, pri pulzovaní upgradu aj chýbajúce vrstvy do maxThickness)
+        // 1. Activate tower layers up to current thickness (or up to maxThickness while pulsing missing HP).
         if (bottomLayer != null) bottomLayer.SetActive(visibleLayers >= 1);
         if (middleLayer != null) middleLayer.SetActive(visibleLayers >= 2);
         if (topLayer != null)    topLayer.SetActive(visibleLayers >= 3);
 
-        // 2. Vizuál zničeného Max HP políčka (svieti iba keď thickness klesne na 0!)
+        // 2. Show the depleted Max HP marker only when current thickness is 0.
         if (destroyedVisualInstance != null)
         {
             destroyedVisualInstance.SetActive(thickness == 0);

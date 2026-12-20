@@ -3,26 +3,25 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Hra je navrhnutá pre 16:9 (1920x1080). Tento skript zabezpečí, že vyzerá rovnako na hocijakom rozlíšení:
-//  • Letterbox: obraz má vždy pomer 16:9, zvyšok obrazovky sú čierne pásy (4:3, 16:10 hore/dole; 21:9 po stranách).
-//  • Canvasy "Screen Space - Overlay" sa prepnú na "Screen Space - Camera", aby ostali vo vnútri 16:9 obrazu
-//    (Overlay canvas kameru ignoruje a zasahoval by do čiernych pásov). Ostanú navrchu ako predtým.
-//  • Každý Canvas Scaler sa nastaví na Scale With Screen Size 1920x1080, Match = 1 (podľa výšky - ako kamera).
-// Vytvorí sa sám pri štarte hry (netreba ho dávať do scény) a prežije prechody medzi scénami.
-// Loading obrazovka (LoadingScene) ostáva cez celú obrazovku.
+/// <summary>
+/// Enforces a consistent 16:9 (1920x1080) presentation across arbitrary display aspect ratios:
+/// applies letterboxing/pillarboxing to all game cameras, converts root <c>ScreenSpaceOverlay</c> canvases
+/// (except <see cref="LoadingScene"/>) to <c>ScreenSpaceCamera</c> so UI stays inside the 16:9 frame,
+/// and standardizes <see cref="CanvasScaler"/> settings. Self-bootstraps before the first scene loads.
+/// </summary>
 [DefaultExecutionOrder(-500)]
 public class ResolutionManager : MonoBehaviour
 {
     public const float TargetAspect = 16f / 9f;
     public static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
-    // Overlay canvasy boli vždy nad ostatným UI - po prepnutí na Camera canvas im pridáme toľkoto k poradiu
+    // Sorting order boost added to converted Overlay canvases so they remain rendered above regular Camera canvases.
     private const int OverlaySortingBoost = 1000;
     private const float RescanInterval = 0.25f;
 
     public static ResolutionManager Instance { get; private set; }
 
-    // Časť obrazovky (0-1), kde je 16:9 obraz
+    // Normalized screen viewport rect (0..1) occupied by the active 16:9 frame.
     public static Rect ViewportRect { get; private set; } = new Rect(0f, 0f, 1f, 1f);
 
     private Camera backgroundCamera;
@@ -30,7 +29,7 @@ public class ResolutionManager : MonoBehaviour
     private int lastHeight;
     private float nextScan;
 
-    // Canvasy, ktoré pôvodne boli Overlay (aby sme vedeli znovu priradiť kameru po zmene scény)
+    // Tracks canvases converted from ScreenSpaceOverlay so their camera reference can be re-bound across scene loads.
     private readonly HashSet<Canvas> convertedCanvases = new HashSet<Canvas>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -71,7 +70,9 @@ public class ResolutionManager : MonoBehaviour
         if (resized || Time.unscaledTime >= nextScan) ApplyNow();
     }
 
-    // Dá sa zavolať aj ručne (napr. hneď po vytvorení nového Canvasu v kóde)
+    /// <summary>
+    /// Immediately recalculates the 16:9 viewport and applies it to all active cameras and root canvases.
+    /// </summary>
     public void ApplyNow()
     {
         nextScan = Time.unscaledTime + RescanInterval;
@@ -92,19 +93,19 @@ public class ResolutionManager : MonoBehaviour
 
         if (screenAspect > TargetAspect)
         {
-            // Širšia obrazovka (21:9) - pásy vľavo a vpravo
+            // Ultrawide display (e.g., 21:9) — pillarbox bars on the left and right.
             float w = TargetAspect / screenAspect;
             return new Rect((1f - w) * 0.5f, 0f, w, 1f);
         }
 
-        // Užšia obrazovka (16:10, 4:3) - pásy hore a dole
+        // Taller display (e.g., 16:10, 4:3) — letterbox bars on the top and bottom.
         float h = screenAspect / TargetAspect;
         return new Rect(0f, (1f - h) * 0.5f, 1f, h);
     }
 
-    // --- KAMERY ---
+    // --- CAMERAS ---
 
-    // Čierne pásy: kamera bez objektov, ktorá iba vyčistí celú obrazovku na čierno (kreslí sa ako prvá)
+    // Low-depth culling-free camera that clears the entire screen to solid black behind the letterboxed game viewport.
     private void CreateBackgroundCamera()
     {
         GameObject go = new GameObject("LetterboxBackgroundCamera");
@@ -142,7 +143,7 @@ public class ResolutionManager : MonoBehaviour
         return null;
     }
 
-    // --- CANVASY ---
+    // --- CANVASES ---
 
     private void ApplyToCanvases()
     {
@@ -154,7 +155,7 @@ public class ResolutionManager : MonoBehaviour
             if (canvas == null || !IsRootCanvas(canvas)) continue;
             if (canvas.renderMode == RenderMode.WorldSpace) continue;
 
-            // Loading obrazovka má prekryť celú obrazovku (aj čierne pásy) - nechávame ju tak
+            // Leave LoadingScene full-screen so its transition overlay covers letterbox bars as well.
             if (canvas.GetComponentInParent<LoadingScene>(true) != null) continue;
 
             ApplyScaler(canvas);
@@ -164,13 +165,13 @@ public class ResolutionManager : MonoBehaviour
                 if (gameCamera == null) continue;
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = gameCamera;
-                canvas.planeDistance = Mathf.Max(gameCamera.nearClipPlane + 0.1f, 1f); // Pred celou hrou
-                canvas.sortingOrder += OverlaySortingBoost;                              // Nad ostatným UI
+                canvas.planeDistance = Mathf.Max(gameCamera.nearClipPlane + 0.1f, 1f); // Render in front of 2D world objects.
+                canvas.sortingOrder += OverlaySortingBoost;                              // Stay above regular UI canvases.
                 convertedCanvases.Add(canvas);
             }
             else if (canvas.worldCamera == null && gameCamera != null)
             {
-                // Canvas prežil zmenu scény (napr. PauseMenu) alebo nemá priradenú kameru
+                // Re-bind the active scene camera for persistent canvases (such as PauseMenu) after a scene change.
                 canvas.worldCamera = gameCamera;
                 if (convertedCanvases.Contains(canvas))
                 {

@@ -1,8 +1,12 @@
 using UnityEngine;
 
+/// <summary>
+/// UI button helper providing Inspector-bindable callbacks for scene navigation, test encounter triggers,
+/// and the Meadow healing pot interaction.
+/// </summary>
 public class LoadingSceneManager : MonoBehaviour
 {
-    // Testovacie tlačidlá v MapTemplate
+    // Test navigation buttons used in MapTemplate.
     public void OnClickPlay()
     {
         LoadingScene.Load(SceneIds.MapTemplate);
@@ -18,7 +22,9 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Map);
     }
 
-    // Tlačidlo na návrat do mapy (Chest, Meadow, Encounter ContinueButton) - ukončí scénu a vráti hráča na mapu
+    /// <summary>
+    /// Saves current player HP (if in combat) and transitions back to the map scene (used in Chest, Meadow, and Encounter).
+    /// </summary>
     public void OnClickReturnToMap()
     {
         TurnManager turnManager = FindAnyObjectByType<TurnManager>();
@@ -30,7 +36,9 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Map);
     }
 
-    // Tlačidlo "Return to Menu" (napr. vo FInalScene) - ukončí run a vráti hráča do menu
+    /// <summary>
+    /// Clears active map run state and returns to the main menu (e.g., from <c>FinalScene</c>).
+    /// </summary>
     public void OnClickMenu()
     {
         MapRunState.Clear();
@@ -47,7 +55,9 @@ public class LoadingSceneManager : MonoBehaviour
         LoadingScene.Load(SceneIds.Meadow);
     }
 
-    // Kliknutie na HealingPot v scéne Meadow - doplní všetky životy hráča na maximum
+    /// <summary>
+    /// Restores all player health-grid cells to full Max HP when clicking the Healing Pot in the Meadow scene.
+    /// </summary>
     public void OnClickHealingPot()
     {
         PlayerStats.EnsureInstance().HealToMax();
@@ -69,21 +79,21 @@ public class LoadingSceneManager : MonoBehaviour
         }
     }
 
-    // Normal encounter: 80 % Easy, 20 % Medium
+    // Normal encounter roll: 80% Easy, 20% Medium.
     public void OnClickNormalEncounter()
     {
         EncounterSelection.NextDifficulty = Random.value < 0.8f ? RoomDifficulty.Easy : RoomDifficulty.Medium;
         LoadingScene.Load(SceneIds.Encounter);
     }
 
-    // Challenging encounter: vždy Medium
+    // Challenging encounter: guaranteed Medium difficulty.
     public void OnClickChallengingEncounter()
     {
         EncounterSelection.NextDifficulty = RoomDifficulty.Medium;
         LoadingScene.Load(SceneIds.Encounter);
     }
 
-    // Encounter v konkrétnej room (napr. BossRoom1) - room sa priradí v On Click tlačidla
+    // Loads a specific encounter room asset assigned via the Button's OnClick parameter (e.g., BossRoom1).
     public void OnClickRoomEncounter(RoomData room)
     {
         EncounterSelection.NextRoom = room;

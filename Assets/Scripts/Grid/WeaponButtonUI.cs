@@ -3,13 +3,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+/// <summary>
+/// Interactive weapon slot button supporting hover footprint &amp; stamina-cost previews, single-click selection
+/// for <see cref="WeaponTargetingController"/>, double-click info bubbles, and shader outline + breathing glow highlights.
+/// </summary>
 public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     [Header("Weapon Preset (e.g. 3x3 Sword)")]
     public GridPreset weaponPreset;
 
     [Header("References")]
-    public GridManager weaponTooltipGrid; // Malý GridManager vedľa zbrane na zobrazenie jej tvaru
+    public GridManager weaponTooltipGrid; // Small preview GridManager displaying this weapon's cell footprint.
     public WeaponTargetingController targetingController;
     [Tooltip("Štvorec (SpriteRenderer), v ktorom sa vycentruje a ohraničí náhľad zbrane (napr. PlayerWeaponBg)")]
     public SpriteRenderer previewBox;
@@ -22,7 +26,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public float boxInnerFillRatio = 0.82f;
 
     [Header("Tooltip Position Offset (Fallback ak chýba previewBox)")]
-    public Vector3 tooltipOffset = new Vector3(2.2f, 0f, 0f); // O koľko vedľa stĺpca zbraní sa zobrazí jej grid
+    public Vector3 tooltipOffset = new Vector3(2.2f, 0f, 0f); // Fallback world offset next to the weapon column when no previewBox is assigned.
 
     [Tooltip("Horný slot zbraní - náhľad sa vždy zobrazí vedľa neho (horný okraj gridu = horný okraj slotu). Ak nie je nastavený, použije sa táto zbraň.")]
     public Transform tooltipAnchor;
@@ -44,7 +48,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public float highlightAnimSpeed = 6f;
 
     private static readonly int OutlineThicknessId = Shader.PropertyToID("_OutlineThickness");
-    private static Sprite glowSprite; // Zdieľaný mäkký kruhový gradient pre všetky zbrane
+    private static Sprite glowSprite; // Shared procedural radial gradient sprite used across all weapon glow instances.
     private Image outlineIcon;
     private Material outlineInstance;
     private float outlineThickness;
@@ -52,17 +56,17 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private Image glowImage;
     private Vector3 iconBaseScale = Vector3.one;
-    private float highlightAmount; // 0 = nevybraná, 1 = úplne zvýraznená (plynulý prechod)
+    private float highlightAmount; // Normalized highlight blend (0 = unselected, 1 = fully highlighted).
 
-    // Zbraň, nad ktorou je práve myš, zbraň, ktorej grid (+ cena v stamine) je práve zobrazený,
-    // a zbraň, na ktorú hráč klikol / stlačil kláves, ale nemá na ňu dosť staminy
+    // Tracks the currently hovered button, the button currently owning the shared tooltip grid/stamina preview,
+    // and any unaffordable weapon clicked by the player so its missing-stamina warning stays pinned.
     private static WeaponButtonUI hoveredButton;
     private static WeaponButtonUI tooltipOwner;
     private static WeaponButtonUI pinnedUnaffordableButton;
 
     private float lastClickTime = -10f;
 
-    // --- PRE UI OBJEKTY V CANVASE ---
+    // --- CANVAS UI POINTER EVENTS ---
     public void OnPointerEnter(PointerEventData eventData) => HoverEnter();
     public void OnPointerExit(PointerEventData eventData)  => HoverExit();
     public void OnPointerClick(PointerEventData eventData)
@@ -71,7 +75,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         HandleClick();
     }
 
-    // --- PRE 2D SPRITY V SCÉNE (S COLLIDEROM) ---
+    // --- WORLD-SPACE 2D COLLIDER EVENTS ---
     private void OnMouseEnter() => HoverEnter();
     private void OnMouseExit()  => HoverExit();
     private void OnMouseDown()  => HandleClick();
@@ -103,7 +107,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     private void HoverExit()
     {
         if (hoveredButton == this) hoveredButton = null;
-        // Ak je táto zbraň vybraná (alebo pripnutá pre náhľad chýbajúcej staminy), jej grid ostane zobrazený
+        // Keep the tooltip visible if this weapon is actively selected or pinned for an insufficient-stamina preview.
         if (!IsSelected && pinnedUnaffordableButton != this) HideWeaponGridTooltip();
     }
 
@@ -111,9 +115,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         && weaponPreset != null
         && targetingController.HighlightedWeapon == weaponPreset;
 
-    // Výber zbrane na upgrade (Victory / Shop) - zbraň svieti rovnako ako pri výbere na použitie
+    // Set when highlighting candidate weapons for an upgrade (Victory / Shop), reusing the selection glow visuals.
     [HideInInspector] public bool upgradeHighlight;
-    // Pri upgrade: true = ďalší upgrade by zvýšil cenu v stamine (žiara a obrys sú červené, inak biele)
+    // During weapon upgrades: true if the next upgrade would increase staminaCost (switches glow/outline from white to red).
     [HideInInspector] public bool upgradeRaisesCost;
 
     [Header("Farba žiary pri výbere zbrane na upgrade")]
@@ -123,10 +127,10 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public Color upgradeCostGlowColor = new Color(1f, 0.15f, 0.15f, 0.75f);
 
     private static readonly int OutlineColorId = Shader.PropertyToID("_OutlineColor");
-    private Color materialOutlineColor; // Pôvodná farba obrysu z materiálu (pri bežnom výbere zbrane)
-    private Color fadeGlowColor;        // Farba žiary použitá aj pri jej zhasínaní
+    private Color materialOutlineColor; // Base outline color read from outlineMaterial for normal combat selection.
+    private Color fadeGlowColor;        // Last active glow color preserved smoothly while fading out.
 
-    // Farba žiary podľa toho, prečo zbraň svieti (výber na upgrade má vlastné farby)
+    // Resolves the active glow color depending on whether the highlight comes from combat selection or upgrade targeting.
     private Color CurrentGlowColor => upgradeHighlight && !IsSelected
         ? (upgradeRaisesCost ? upgradeCostGlowColor : upgradeGlowColor)
         : glowColor;
@@ -139,7 +143,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         HideWeaponGridTooltip();
         SetOutline(false);
 
-        // Pri vypnutí hneď vrátime ikonku do normálu (bez animácie)
+        // Reset the icon scale and glow immediately on disable without waiting for fade-out.
         highlightAmount = 0f;
         ApplyHighlightVisuals();
     }
@@ -150,7 +154,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (glowImage != null) Destroy(glowImage.gameObject);
     }
 
-    // Outline svieti, kým je táto zbraň vybraná (zruší sa útokom, pravým klikom mimo, koncom ťahu alebo výberom inej zbrane)
+    // Updates selection outline, persistent footprint/stamina preview ownership, and smooth scale/glow transitions.
     private void LateUpdate()
     {
         if (pinnedUnaffordableButton == this)
@@ -170,24 +174,23 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
         bool shouldShow = IsSelected;
         bool shouldKeepTooltip = shouldShow || pinnedUnaffordableButton == this;
-        bool lit = shouldShow || upgradeHighlight; // Outline + žiara + zväčšenie
+        bool lit = shouldShow || upgradeHighlight; // Drives outline, glow, and icon scale-up.
 
         if (lit != outlineShown) SetOutline(lit);
         else if (lit) UpdateOutlineColor();
 
-        // Vybraná zbraň (alebo kliknutá zbraň bez dostatku staminy): jej grid a náhľad ceny v stamine ostávajú zobrazené aj bez hoveru.
-        // (Pri hoveri nad inou zbraňou sa dočasne ukáže tá, po odchode myši sa vráti pôvodná.)
+        // Keep the selected (or pinned unaffordable) weapon's footprint and stamina preview visible when no other weapon is hovered.
         if (shouldKeepTooltip && hoveredButton == null && tooltipOwner != this)
         {
             ShowWeaponGridTooltip();
         }
-        // Výber skončil (útok, koniec ťahu...) - skryjeme grid, ak nad zbraňou nie je myš
+        // Once selection ends (attack fired, turn ended, etc.), hide the tooltip if the cursor is elsewhere.
         else if (!shouldKeepTooltip && tooltipOwner == this && hoveredButton != this)
         {
             HideWeaponGridTooltip();
         }
 
-        // Plynulé zväčšenie / zmenšenie ikonky a zobrazenie / skrytie žiary
+        // Smoothly animate icon scale and background glow alpha.
         float target = lit ? 1f : 0f;
         if (!Mathf.Approximately(highlightAmount, target) || lit)
         {
@@ -209,14 +212,14 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         outlineShown = show;
 
-        // Materiál sa vytvorí až pri prvom zvýraznení (v Shope sa ikonky vôbec nemenia)
+        // Lazily instantiate the outline material on first highlight so untouched shop icons remain unmodified.
         if (outlineInstance == null)
         {
             if (!show || outlineMaterial == null) return;
 
             if (FindIcon() == null) return;
 
-            // Vlastná kópia, aby sa outline nezapínal na všetkých zbraniach naraz
+            // Per-instance material copy so toggling the outline does not affect other weapon slots.
             outlineInstance = new Material(outlineMaterial);
             outlineThickness = outlineMaterial.GetFloat(OutlineThicknessId);
             if (outlineMaterial.HasProperty(OutlineColorId)) materialOutlineColor = outlineMaterial.GetColor(OutlineColorId);
@@ -227,7 +230,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         UpdateOutlineColor();
     }
 
-    // Obrys má pri výbere na upgrade rovnakú farbu ako žiara (biela / červená), inak farbu z materiálu
+    // Matches the outline color to the upgrade glow (white/red) during upgrade selection, or restores the material's default color.
     private void UpdateOutlineColor()
     {
         if (outlineInstance == null || !outlineInstance.HasProperty(OutlineColorId)) return;
@@ -241,10 +244,10 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (outlineInstance.GetColor(OutlineColorId) != target) outlineInstance.SetColor(OutlineColorId, target);
     }
 
-    // Zväčšenie ikonky + žiara pod ňou podľa highlightAmount (0..1)
+    // Applies smooth icon scale-up and pulsing radial glow behind the icon according to highlightAmount (0..1).
     private void ApplyHighlightVisuals()
     {
-        if (highlightAmount <= 0f && glowImage == null) return; // nič sa ešte nezvýrazňovalo
+        if (highlightAmount <= 0f && glowImage == null) return; // Nothing has been highlighted yet.
         if (FindIcon() == null) return;
 
         float k = Mathf.SmoothStep(0f, 1f, highlightAmount);
@@ -259,9 +262,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             if (glowImage == null) return;
         }
 
-        // Žiara jemne "dýcha"
+        // Gentle sinusoidal breathing modulation on the glow.
         float pulse = 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * glowPulseSpeed);
-        // Kým zbraň svieti, farba sa sleduje; pri zhasínaní ostane posledná (bez preblesknutia na inú farbu)
+        // Track color changes while lit, then freeze the last active color during fade-out to avoid color pops.
         if (outlineShown) fadeGlowColor = CurrentGlowColor;
         Color c = fadeGlowColor;
         c.a *= k * pulse;
@@ -270,7 +273,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         glowImage.gameObject.SetActive(k > 0f);
     }
 
-    // Vytvorí objekt so žiarou hneď za ikonkou (vykreslí sa pod ňou)
+    // Creates the background glow Image positioned immediately behind the weapon icon in sibling order.
     private void CreateGlow(RectTransform iconRect)
     {
         Transform parent = iconRect.parent;
@@ -279,24 +282,25 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         GameObject go = new GameObject("SelectedWeaponGlow", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.SetParent(parent, false);
-        rect.SetSiblingIndex(iconRect.GetSiblingIndex()); // tesne pred ikonkou = pod ňou
+        rect.SetSiblingIndex(iconRect.GetSiblingIndex()); // Place right before the icon so it renders underneath.
 
         rect.anchorMin = iconRect.anchorMin;
         rect.anchorMax = iconRect.anchorMax;
         rect.pivot = iconRect.pivot;
         rect.anchoredPosition = iconRect.anchoredPosition;
         Vector2 size = iconRect.rect.size;
-        Vector2 stretch = iconRect.anchorMax - iconRect.anchorMin; // pri natiahnutých anchoroch je sizeDelta len rozdiel
+        Vector2 stretch = iconRect.anchorMax - iconRect.anchorMin; // For stretched anchors, sizeDelta represents an offset rather than absolute size.
         rect.sizeDelta = stretch == Vector2.zero ? size * glowSize : iconRect.sizeDelta + size * (glowSize - 1f);
 
         glowImage = go.GetComponent<Image>();
         glowImage.sprite = GetGlowSprite();
-        glowImage.raycastTarget = false; // nesmie blokovať kliky na zbraň
+        glowImage.raycastTarget = false; // Never block pointer clicks on the weapon button.
         glowImage.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0f);
     }
 
-    // Mäkký kruhový gradient (stred plný, okraj priehľadný) - vygeneruje sa raz pre celú hru
-    // (používa ho aj TutorialWeaponGlow v scéne s pravidlami)
+    /// <summary>
+    /// Returns a shared procedural soft circular gradient sprite (also reused by <see cref="TutorialWeaponGlow"/>).
+    /// </summary>
     public static Sprite GetGlowSprite()
     {
         if (glowSprite != null) return glowSprite;
@@ -316,7 +320,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
                 float dy = (y - half) / half;
                 float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
                 float a = 1f - Mathf.SmoothStep(0f, 1f, d);
-                a *= a; // rýchlejší pokles k okraju = mäkšia žiara
+                a *= a; // Quadratic falloff toward the edge produces a softer halo.
                 pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
             }
         }
@@ -332,7 +336,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     {
         tooltipOwner = this;
 
-        // Cena zbrane sa ukáže pri stamine hráča
+        // Pulse the weapon's stamina cost on the player's stamina bar.
         if (targetingController != null && targetingController.turnManager != null && weaponPreset != null)
         {
             targetingController.turnManager.ShowStaminaCost(targetingController.turnManager.GetStaminaCost(weaponPreset));
@@ -341,8 +345,8 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         if (weaponTooltipGrid == null || weaponPreset == null) return;
 
         weaponTooltipGrid.gameObject.SetActive(true);
-        weaponTooltipGrid.isPlayerGrid = true; // Aby náhľadový grid nereagoval na útoky
-        weaponTooltipGrid.SetShowMaxHpOutline(false); // Náhľad zbrane nezobrazuje obvod Max HP
+        weaponTooltipGrid.isPlayerGrid = true; // Prevent the tooltip preview grid from accepting combat attacks.
+        weaponTooltipGrid.SetShowMaxHpOutline(false); // Weapon previews do not display a Max HP perimeter.
         weaponTooltipGrid.GenerateSingleGrid(weaponPreset);
 
         if (previewBox == null)
@@ -357,24 +361,24 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             return;
         }
 
-        // Fallback, ak v scéne nie je PlayerWeaponBg
+        // Fallback positioning when PlayerWeaponBg is absent from the scene.
         Transform anchor = tooltipAnchor != null ? tooltipAnchor : transform;
         PlaceGridTopAt(weaponTooltipGrid, GetTopEdgeWorld(anchor) + tooltipOffset);
     }
 
-    // Horný stred objektu vo svete (pre UI slot horný okraj RectTransformu, inak jeho pozícia)
+    // Returns the world-space top-center edge of a UI RectTransform (or transform.position for non-UI objects).
     public static Vector3 GetTopEdgeWorld(Transform t)
     {
         if (t is RectTransform rect)
         {
             Vector3[] corners = new Vector3[4];
-            rect.GetWorldCorners(corners); // 1 = ľavý horný, 2 = pravý horný
+            rect.GetWorldCorners(corners); // 1 = top-left, 2 = top-right.
             return new Vector3(t.position.x, corners[1].y, t.position.z);
         }
         return t.position;
     }
 
-    // Posunie grid tak, aby jeho horný okraj (stred) bol v danom bode (Z = 0, aby nebol schovaný za UI/pozadím)
+    // Positions a GridManager so its top-center edge aligns with topCenter at Z = 0 (in front of backgrounds).
     public static void PlaceGridTopAt(GridManager grid, Vector3 topCenter)
     {
         float halfHeight = grid.GetTopCenterWorld().y - grid.transform.position.y;
@@ -383,7 +387,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     private void HideWeaponGridTooltip()
     {
-        // Grid práve patrí inej zbrani (napr. vybranej) - ten neskrývame
+        // Do not hide the shared preview grid if another weapon (e.g., the actively selected one) currently owns it.
         if (tooltipOwner != null && tooltipOwner != this) return;
         tooltipOwner = null;
 
@@ -396,7 +400,9 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         weaponTooltipGrid.gameObject.SetActive(false);
     }
 
-    // Volá sa po kliknutí na ikonu alebo stlačení klávesy slotu (1-4)
+    /// <summary>
+    /// Selects this weapon for targeting when clicked or triggered via hotkey (1–4).
+    /// </summary>
     public void SelectThisWeapon()
     {
         if (targetingController != null && weaponPreset != null)
@@ -410,7 +416,7 @@ public class WeaponButtonUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
             }
             else if (targetingController.turnManager != null && targetingController.turnManager.CanPlayerAct)
             {
-                // Hráč zvolil zbraň, na ktorú nemá dosť staminy: necháme zobrazený jej grid a červené chýbajúce miesta v stamina bare
+                // Weapon is unaffordable: keep its footprint and red missing-stamina slots visible as feedback.
                 pinnedUnaffordableButton = this;
                 ShowWeaponGridTooltip();
             }

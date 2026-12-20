@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Obsah save súboru (ukladá sa ako JSON). Assety sú uložené len cez ID zo SaveDatabase.
+/// <summary>
+/// Root JSON-serializable payload representing a saved run on disk.
+/// Project assets are referenced by persistent GUIDs resolved via <see cref="SaveDatabase"/>.
+/// </summary>
 [Serializable]
 public class RunSaveData
 {
@@ -43,12 +46,15 @@ public class RunSaveData
     public bool introPlayed;
 }
 
-// Grid (zbraň alebo HP grid). Ukladá sa celý, lebo počas hry sa môže meniť (pridané políčka, živly...)
+/// <summary>
+/// Serialized representation of a <see cref="GridPreset"/> (weapon or player health grid),
+/// storing full cell data so runtime upgrades, added cells, and element changes are preserved.
+/// </summary>
 [Serializable]
 public class GridSave
 {
-    public string assetId;   // Ak je to nezmenený asset z katalógu, použije sa priamo
-    public string name;      // Kópie majú meno originálu - podľa neho sa nájde ikona a ostatné nastavenia
+    public string assetId;   // Non-empty when referencing an unmodified catalog asset directly.
+    public string name;      // Runtime clones retain the original asset's name for icon and metadata lookup.
     public int width;
     public int height;
     public int staminaCost;
@@ -56,14 +62,20 @@ public class GridSave
     public CellSetup[] cells;
 }
 
+/// <summary>
+/// Serialized consumable entry preserving optional shop-locked footprint shapes.
+/// </summary>
 [Serializable]
 public class ConsumableSave
 {
-    public string assetId;                                  // Originálny asset consumable
-    public bool lockedShape;                                // Kúpený v shope s jedným pevným tvarom
+    public string assetId;                                  // Source ConsumableData catalog GUID.
+    public bool lockedShape;                                // True when purchased from the shop with a single pre-rolled footprint.
     public List<string> shapeIds = new List<string>();
 }
 
+/// <summary>
+/// Serialized overworld map node and its outgoing edge indices within <see cref="RunSaveData.nodes"/>.
+/// </summary>
 [Serializable]
 public class NodeSave
 {
@@ -71,7 +83,7 @@ public class NodeSave
     public int y;
     public NodeType type;
     public Vector2 uiPosition;
-    public List<int> next = new List<int>();               // Indexy nasledujúcich uzlov
+    public List<int> next = new List<int>();               // Indices of connected next-floor nodes.
     public bool visited;
     public bool revealed;
 }

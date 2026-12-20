@@ -6,8 +6,15 @@ using UnityEngine.Events;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
+/// <summary>
+/// High-level phase of a combat encounter.
+/// </summary>
 public enum TurnState { PlayerTurn, EnemyTurn, Victory, Defeat, Fled }
 
+/// <summary>
+/// Orchestrates turn-based combat encounters: room and enemy setup, player stamina bar and cost previews,
+/// enemy attack execution and animations, elemental end-of-turn effects, and victory/defeat/flee transitions.
+/// </summary>
 public class TurnManager : MonoBehaviour
 {
     [Header("Gridy v súboji")]
@@ -27,9 +34,9 @@ public class TurnManager : MonoBehaviour
     public int currentStamina;
 
     [Header("Časovanie útokov nepriateľov")]
-    [SerializeField] private float attackPreviewTime = 0.7f; // Ako dlho svieti cieľ útoku pred zásahom
+    [SerializeField] private float attackPreviewTime = 0.7f; // Duration an enemy attack target is highlighted before impact.
     [SerializeField] private float delayBetweenAttacks = 0.4f;
-    [SerializeField] private float lavaPreviewTime = 0.4f; // Ako dlho svieti cieľ lávového zásahu
+    [SerializeField] private float lavaPreviewTime = 0.4f; // Duration a lava burn target is highlighted before damage applies.
 
     [Header("Názov útoku nepriateľa (text v Canvase)")]
     [Tooltip("Text, do ktorého sa vypíše názov útoku nepriateľa (vzhľad a pozícia sa nastavujú v Unity)")]
@@ -65,9 +72,9 @@ public class TurnManager : MonoBehaviour
     [Tooltip("Popup po smrti (DefeatCanvas s DefeatPopupUI) - ak nie je priradený, nájde sa automaticky")]
     [SerializeField] private DefeatPopupUI defeatPopup;
 
-    // Zlato za porazených nepriateľov - pridá sa iba ak si ho hráč vyberie v popupe
+    // Total gold earned from defeated enemies in this encounter.
     private int pendingGoldReward;
-    private bool rewardChosen; // Ochrana proti dvojkliku na tlačidlá
+    private bool rewardChosen; // Guards against duplicate continue/transition triggers.
 
     [Header("Zobrazenie staminy v PlayerSection (objekt Stamina)")]
     [Tooltip("Rodičovský objekt Stamina v PlayerSection - ak nie je priradený, nájde sa automaticky")]
@@ -83,17 +90,19 @@ public class TurnManager : MonoBehaviour
     [Tooltip("Farba zvyšnej staminy, keď hráč už nemá dosť staminy na žiadnu alebo zvolenú zbraň")]
     [SerializeField] private Color staminaUnusableColor = new Color(1f, 0.25f, 0.25f, 1f);
 
-    // Cena zbrane, nad ktorou je myš alebo ktorú hráč chcel zvoliť (0 = nič sa nezobrazuje)
+    // Stamina cost currently previewed from a hovered or selected weapon (0 = no preview active).
     private int previewStaminaCost;
     private float staminaPulseStartTime;
     private readonly List<SpriteRenderer[]> activeStaminaSlotRenderers = new List<SpriteRenderer[]>();
-    // Náhľadové inštancie SlotStamina na prázdnych políčkach (ukazujú chýbajúce body staminy červeným pulzovaním)
+    // Overlay SlotStamina instances on empty slots used to pulse missing stamina points in red.
     private readonly List<GameObject> missingStaminaObjects = new List<GameObject>();
     private readonly List<SpriteRenderer[]> missingStaminaRenderers = new List<SpriteRenderer[]>();
-    // Pôvodné farby políčok staminy (aby sa po zčervenaní dali vrátiť)
+    // Cached base colors of stamina renderers so red insufficient-stamina tinting can be reverted cleanly.
     private readonly Dictionary<SpriteRenderer, Color> staminaOriginalColors = new Dictionary<SpriteRenderer, Color>();
 
-    // True, ak je ťah hráča, ešte mu ostala stamina, ale nestačí na žiadnu jeho zbraň
+    /// <summary>
+    /// True during the player's turn when remaining stamina is above zero but insufficient to fire any owned weapon.
+    /// </summary>
     public bool NoWeaponAffordable
     {
         get
@@ -112,7 +121,7 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Mystický prášok - najbližší útok zbraňou je zadarmo (platí, kým sa nevyužije)
+    // Mystic Powder flag — makes the next weapon attack cost 0 stamina until consumed.
     private bool nextAttackFree;
 
     private ShopUIController shopUI;
@@ -120,14 +129,14 @@ public class TurnManager : MonoBehaviour
     public TurnState State { get; private set; }
     public bool CanPlayerAct => State == TurnState.PlayerTurn && !InputLocked;
 
-    // --- TUTORIÁL ---
-    // Počas vysvetľovania tutoriál zamkne ovládanie (hráč nemôže útočiť ani ukončiť ťah)
+    // --- TUTORIAL HOOKS ---
+    // Locks player combat actions and turn-ending while tutorial dialogue is active.
     public bool InputLocked { get; set; }
-    // Tutoriál si koniec súboja rieši sám - bez popupu odmeny/prehry, bez zlata a bez návratu na mapu
+    // Allows TutorialManager to handle combat end without reward/defeat popups, gold payouts, or map transitions.
     public bool HandleCombatEndExternally { get; set; }
-    // Zavolá sa po každom úspešnom útoku zbraňou
+    // Raised after each successful weapon attack.
     public event System.Action WeaponUsed;
-    // Objekt Stamina v PlayerSection (napr. pre zvýraznenie v tutoriáli)
+    // Exposes the Stamina container transform in PlayerSection (e.g., for tutorial highlighting).
     public Transform StaminaContainer
     {
         get
@@ -139,10 +148,10 @@ public class TurnManager : MonoBehaviour
 
     private void Awake()
     {
-        // Názov útoku nepriateľa sa zobrazí až počas jeho útoku
+        // Keep the enemy attack label hidden until an enemy actively executes an attack.
         HideEnemyAttackLabel();
 
-        // Ak playerGrid nie je priradený alebo je vo vypnutom objekte, nájdeme aktívny hráčov grid v scéne
+        // Fall back to searching for an active player HP grid if none is assigned or the assigned one is inactive.
         if (playerGrid == null || !playerGrid.gameObject.activeInHierarchy)
         {
             GridManager[] allGrids = FindObjectsByType<GridManager>();
@@ -165,13 +174,13 @@ public class TurnManager : MonoBehaviour
         currentStamina = maxStamina;
         UpdateStaminaUI();
 
-        // Ak hráč prišiel z výberu postavy, použijeme jeho grid životov
+        // Apply the player's persistent runtime health grid preset when entering from character selection or the map.
         if (playerGrid != null && stats.playerHealthPreset != null)
         {
             playerGrid.SetSinglePreset(stats.playerHealthPreset);
         }
 
-        // Výber z mapy má prednosť pred hodnotou z inšpektora (použije sa iba raz)
+        // Consume any one-shot room/difficulty override passed from the map before falling back to Inspector values.
         RoomData selectedRoom = EncounterSelection.NextRoom;
         EncounterSelection.NextRoom = null;
 
@@ -190,10 +199,10 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Bossfight má vlastnú hudbu, bežný súboj náhodne jeden z dvoch trackov
+    // Plays dedicated boss music for boss fights or randomly picks one of two standard combat tracks.
     private void PlayEncounterMusic()
     {
-        // V tutoriáli hrá vlastná hudba (TutorialManager) - súboj ju nemení
+        // Keep the tutorial's own background track uninterrupted during practice combat.
         if (MusicManager.Instance == null || HandleCombatEndExternally) return;
 
         if (difficulty == RoomDifficulty.Boss)
@@ -219,12 +228,12 @@ public class TurnManager : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // Tréningový súboj v tutoriáli sa do štatistík runu neráta
+        // Exclude the tutorial practice battle from run encounter statistics.
         if (!HandleCombatEndExternally && PlayerStats.Instance != null) PlayerStats.Instance.RecordEncounterVisited();
 
         PlayEncounterMusic();
 
-        // Počkáme jeden frame, aby gridy stihli vygenerovať svoje políčka
+        // Wait one frame so player and enemy grids finish generating their slots first.
         yield return null;
 
         RefreshUpperPartEnemies(-1);
@@ -242,7 +251,9 @@ public class TurnManager : MonoBehaviour
         return CanPlayerAct && preset != null && currentStamina >= GetStaminaCost(preset);
     }
 
-    // Skutočná cena útoku zbraňou - 0, ak je aktívny mystický prášok
+    /// <summary>
+    /// Returns the effective stamina cost of <paramref name="preset"/> (0 while Mystic Powder is active).
+    /// </summary>
     public int GetStaminaCost(GridPreset preset)
     {
         return nextAttackFree ? 0 : preset.staminaCost;
@@ -254,7 +265,7 @@ public class TurnManager : MonoBehaviour
         UpdateStaminaUI();
     }
 
-    // Hot Pepper - najbližší útok zbraňou dá na každom políčku +1 damage
+    // Hot Pepper flag — adds +1 damage to every cell hit by the next weapon attack.
     private bool nextAttackBoosted;
     public int NextAttackDamageBonus => nextAttackBoosted ? 1 : 0;
 
@@ -263,7 +274,7 @@ public class TurnManager : MonoBehaviour
         nextAttackBoosted = true;
     }
 
-    // Pre consumables bez tvaru (napr. prášok) - cena je v ConsumableData.staminaCost
+    // Checks stamina availability for non-targeted consumables using ConsumableData.staminaCost.
     public bool HasStamina(int cost)
     {
         return CanPlayerAct && currentStamina >= cost;
@@ -278,7 +289,10 @@ public class TurnManager : MonoBehaviour
         if (currentStamina <= 0) EndPlayerTurn();
     }
 
-    // Zavolá WeaponTargetingController po úspešnom útoku hráča
+    /// <summary>
+    /// Called by <see cref="WeaponTargetingController"/> after a weapon attack lands; plays the slash effect,
+    /// deducts stamina, consumes single-attack buffs, and checks for victory or turn end.
+    /// </summary>
     public void OnPlayerUsedWeapon(GridPreset preset)
     {
         if (shopUI == null) shopUI = FindAnyObjectByType<ShopUIController>();
@@ -294,12 +308,14 @@ public class TurnManager : MonoBehaviour
         WeaponUsed?.Invoke();
         if (CheckCombatEnd()) return;
 
-        // Zatiaľ sa ťah končí automaticky po minutí celej staminy
+        // Automatically end the player's turn once all stamina has been spent.
         if (currentStamina <= 0) EndPlayerTurn();
     }
 
-    // Zavolá WeaponTargetingController po úspešnom použití consumable s tvarom (Bomba, Health Potion)
-    // Na rozdiel od zbrane nevyužije mystický prášok, ale skontroluje koniec súboja (bomba môže zabiť posledného nepriateľa)
+    /// <summary>
+    /// Called by <see cref="WeaponTargetingController"/> after using a grid-targeted consumable (e.g., Bomb or Health Potion).
+    /// Preserves weapon-only buffs while still checking for combat end in case an offensive consumable defeats the last enemy.
+    /// </summary>
     public void OnPlayerUsedConsumable(int cost)
     {
         currentStamina = Mathf.Max(0, currentStamina - Mathf.Max(0, cost));
@@ -319,7 +335,7 @@ public class TurnManager : MonoBehaviour
     {
         State = TurnState.PlayerTurn;
 
-        // Maximálna stamina patrí hráčovi - ak existuje PlayerStats, berieme ju odtiaľ (vrátane bonusov z relikvií)
+        // Refresh max stamina from PlayerStats at the start of each turn to include any passive relic bonuses.
         if (PlayerStats.Instance != null)
         {
             maxStamina = PlayerStats.Instance.GetEffectiveMaxStamina();
@@ -330,7 +346,7 @@ public class TurnManager : MonoBehaviour
         onPlayerTurnStart?.Invoke();
     }
 
-    // Shield of Courage: na začiatku ťahu ochráni jedno náhodné živé políčko na celé kolo (ak má hráč aspoň 4 živé)
+    // Shield of Courage protects one random living cell for the full round when the player has at least 4 living cells.
     private const int ShieldOfCourageMinAlive = 4;
 
     private void ApplyShieldOfCourage()
@@ -401,7 +417,7 @@ public class TurnManager : MonoBehaviour
         activeStaminaSlotRenderers.Clear();
         missingStaminaObjects.Clear();
         missingStaminaRenderers.Clear();
-        staminaOriginalColors.Clear(); // políčka sa vytvorili nanovo
+        staminaOriginalColors.Clear(); // Slots were recreated, so invalidate cached original colors.
         if (staminaContainer == null) return;
 
         for (int i = 0; i < staminaContainer.childCount; i++)
@@ -446,7 +462,10 @@ public class TurnManager : MonoBehaviour
         return staminaObj;
     }
 
-    // Vygeneruje podľa maxStamina políčka GridSlot v objekte Stamina a podľa currentStamina do nich vloží SlotStamina
+    /// <summary>
+    /// Rebuilds the <c>Stamina</c> container with <paramref name="maxStaminaCount"/> <c>GridSlot</c> instances
+    /// and fills the first <paramref name="currentStaminaCount"/> slots with <c>SlotStamina</c>.
+    /// </summary>
     public static void PopulateStaminaContainer(
         Transform container,
         GameObject gridSlotPrefab,
@@ -477,8 +496,7 @@ public class TurnManager : MonoBehaviour
         const float slotScale = 83.1f;
         const float slotSpacingY = 54f;
         const float slotOffsetX = 4f;
-        // Fixná horná pozícia prvého políčka (zarovnaná s vrchom HP gridu hráča),
-        // aby sa pri zvýšení maximálnej staminy nové políčka pridávali iba nadol
+        // Anchor the first slot at a fixed top Y aligned with the player's HP grid so extra stamina slots grow downward.
         const float slotTopY = 182f;
 
         for (int i = 0; i < totalSlots; i++)
@@ -536,9 +554,8 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Pulzuje alfu posledných previewStaminaCost políčok SlotStamina (tých, ktoré sa pri útoku minú).
-    // Ak hráč na zvolenú/zobrazenú zbraň nemá dosť staminy, zvyšné políčka sčervenajú a chýbajúce miesta
-    // zobrazia samotný obrázok staminy s červeným filtrom a rovnakým pulzovaním.
+    // Pulses the alpha of the last previewStaminaCost filled SlotStamina cells that would be spent by the hovered weapon.
+    // When stamina is insufficient, tints remaining filled cells red and pulses temporary red stamina icons in the missing slots.
     private void ApplyStaminaPulseAlpha()
     {
         if (missingStaminaObjects.Count == 0 && staminaContainer != null && staminaContainer.childCount > 0)
@@ -563,7 +580,7 @@ public class TurnManager : MonoBehaviour
             pulseAlpha = Mathf.Lerp(staminaMinPulseAlpha, 1f, t);
         }
 
-        // Zvyšná stamina sa zafarbí na červeno, keď už nestačí na žiadnu zbraň alebo na aktuálne zvolenú zbraň
+        // Tint remaining filled stamina red when no weapon is affordable or the currently previewed weapon costs too much.
         bool turnFilledRed = NoWeaponAffordable || insufficient;
 
         for (int i = 0; i < filledCount; i++)
@@ -572,7 +589,7 @@ public class TurnManager : MonoBehaviour
             ApplyStaminaRenderersColor(activeStaminaSlotRenderers[i], turnFilledRed, targetAlpha);
         }
 
-        // Chýbajúce miesta v stamina bare (od filledCount po previewStaminaCost - 1) zobrazia červenú pulzujúcu staminu
+        // Pulse red placeholder stamina icons across missing slots (from filledCount up to previewStaminaCost - 1).
         int missingEndIndex = insufficient ? Mathf.Min(previewStaminaCost, totalSlots) : 0;
         for (int i = 0; i < totalSlots; i++)
         {
@@ -613,10 +630,12 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // True, keď AttackText práve ukazuje damage hráčovej zbrane (nie názov útoku nepriateľa)
+    // True while AttackText is displaying the player's weapon damage preview rather than an enemy attack name.
     private bool showingPlayerDamage;
 
-    // Počas ťahu hráča: AttackText ukáže, koľko HP zbraň nepriateľovi uberie (bez ikonky)
+    /// <summary>
+    /// Displays the projected HP damage of the player's hovered weapon target in the shared attack label (without targeting icon).
+    /// </summary>
     public void ShowPlayerDamagePreview(int damage)
     {
         if (enemyAttackLabel == null) return;
@@ -628,12 +647,12 @@ public class TurnManager : MonoBehaviour
 
     public void HidePlayerDamagePreview()
     {
-        // Neskryjeme názov útoku nepriateľa, ak ho práve ukazuje
+        // Avoid hiding the label if an enemy attack name is currently being shown.
         if (!showingPlayerDamage) return;
         HideEnemyAttackLabel();
     }
 
-    // Názov a ikonka sú v Canvase - skript iba vpíše text a vymení obrázok
+    // Updates the pre-positioned Canvas attack label and targeting mode icon for an incoming enemy attack.
     private void ShowEnemyAttackLabel(EnemyAttack attack)
     {
         showingPlayerDamage = false;
@@ -660,12 +679,12 @@ public class TurnManager : MonoBehaviour
     {
         State = TurnState.EnemyTurn;
         HideStaminaCost();
-        ApplyStaminaPulseAlpha(); // počas ťahu nepriateľov stamina nie je červená
+        ApplyStaminaPulseAlpha(); // Clear red unspent-stamina tinting during the enemy turn.
 
-        // Pasívne schopnosti živlov hráča sa aktivujú hneď po jeho ťahu (pred útokmi nepriateľov)
+        // Trigger passive elemental effects on the player's grid immediately after the player's turn ends.
         if (playerGrid != null && playerGrid.HasEndOfTurnElementEffects())
         {
-            // Krátka pauza po poslednej akcii hráča (zároveň nechá WeaponTargetingController zrušiť prípadný náhľad)
+            // Brief pause after the player's final action (also lets WeaponTargetingController clear any hover preview).
             yield return new WaitForSeconds(delayBetweenAttacks);
 
             yield return playerGrid.ApplyElementEffects(enemyGrid, lavaPreviewTime);
@@ -681,22 +700,22 @@ public class TurnManager : MonoBehaviour
             EnemyAttack attack = enemy.GetRandomAttack();
             if (attack == null || attack.pattern == null) continue;
 
-            // Útok môže zasiahnuť viackrát - každý zásah si cieľ vyberá znova podľa aktuálneho stavu gridu
+            // Multi-hit attacks re-evaluate their target before each strike based on the current player grid state.
             int hits = Mathf.Max(1, attack.hitCount);
             for (int hit = 0; hit < hits; hit++)
             {
                 GridSlot target = playerGrid.FindEnemyAttackTarget(attack.pattern, attack.targeting);
                 if (target == null) break;
 
-                // Zvýrazníme práve útočiaceho nepriateľa červeným obrysom Max HP
+                // Highlight the currently attacking enemy's Max HP border in red.
                 enemyGrid.SetAttackingEnemy(i);
                 RefreshUpperPartEnemies(i);
 
-                // Názov a tvar útoku sa ukáže v stĺpci vedľa zbraní (pod náhľadom zbrane)
+                // Show the enemy attack pattern preview and remaining hit diamonds in the center preview box.
                 if (shopUI != null)
                 {
                     shopUI.ShowEnemyAttackPreview(attack);
-                    shopUI.SetEnemyAttackHits(hits - hit); // Pod útokom: kosoštvorček za každý zostávajúci úder
+                    shopUI.SetEnemyAttackHits(hits - hit); // Display one diamond per remaining strike.
                 }
                 ShowEnemyAttackLabel(attack);
 
@@ -712,7 +731,7 @@ public class TurnManager : MonoBehaviour
                         playerGrid.ApplyEnemyAttack(target, attack.pattern);
                         if (MusicManager.Instance != null) MusicManager.Instance.PlayHitSound();
                         Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
-                        shopUI.SetEnemyAttackHits(hits - hit - 1); // Po údere jeden kosoštvorček ubudne
+                        shopUI.SetEnemyAttackHits(hits - hit - 1); // Consume one hit diamond on impact.
                     });
                 }
                 else
@@ -723,7 +742,7 @@ public class TurnManager : MonoBehaviour
                     Debug.Log($"{enemy.enemyName} útočí: {attack.pattern.name} ({hit + 1}/{hits})");
                 }
 
-                // Po útoku vrátime obrys nepriateľa späť na bielo
+                // Restore the enemy's Max HP border back to default white after the strike.
                 enemyGrid.SetAttackingEnemy(-1);
                 RefreshUpperPartEnemies(-1);
                 if (shopUI != null)
@@ -744,11 +763,11 @@ public class TurnManager : MonoBehaviour
                 if (remainingDelay > 0f) yield return new WaitForSeconds(remainingDelay);
             }
 
-            // Útok skončil skôr (nebolo čo zasiahnuť) - zvyšné kosoštvorčeky zmiznú
+            // Clear any leftover hit diamonds if the multi-hit sequence ended early (no valid targets left).
             if (shopUI != null) shopUI.SetEnemyAttackHits(0);
         }
 
-        // Pasívne schopnosti živlov nepriateľov sa aktivujú po ich ťahu
+        // Trigger passive elemental effects on the enemy grid after all enemies finish attacking.
         if (enemyGrid != null && enemyGrid.HasEndOfTurnElementEffects())
         {
             yield return enemyGrid.ApplyElementEffects(playerGrid, lavaPreviewTime);
@@ -760,7 +779,7 @@ public class TurnManager : MonoBehaviour
         StartPlayerTurn();
     }
 
-    // Schopnosti živých nepriateľov na konci kola (napr. boss sa otočí a zmení živly)
+    // Executes end-of-round abilities on living enemies (e.g., boss grid rotation and element cycling).
     private void ApplyEndOfRoundAbilities()
     {
         for (int i = 0; i < enemyGrid.Enemies.Count; i++)
@@ -773,10 +792,10 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Vráti true, ak súboj skončil
+    // Evaluates whether either side has been defeated and triggers end-of-combat handling; returns true if combat ended.
     private bool CheckCombatEnd()
     {
-        // Aktualizujeme portréty nepriateľov (ak bol niektorý nepriateľ zabitý, jeho obrázok zmizne)
+        // Refresh upper portraits so newly defeated enemies shatter/disappear immediately.
         RefreshUpperPartEnemies(-1);
 
         if (!playerGrid.HasAnyAliveBlock())
@@ -784,7 +803,7 @@ public class TurnManager : MonoBehaviour
             State = TurnState.Defeat;
             Debug.Log("Prehra - hráč prišiel o všetky životy.");
 
-            // Smrť ukončí run - uložená hra sa zmaže (len v skutočnom súboji, nie v skúšobnom boji tutoriálu)
+            // Permadeath: delete the active save file on defeat in real encounters (never in the tutorial battle).
             if (!HandleCombatEndExternally
                 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex == SceneIds.Encounter)
             {
@@ -792,7 +811,7 @@ public class TurnManager : MonoBehaviour
             }
             if (MusicManager.Instance != null)
             {
-                if (!HandleCombatEndExternally) MusicManager.Instance.StopMusic(); // Tutoriál: hudba hrá ďalej
+                if (!HandleCombatEndExternally) MusicManager.Instance.StopMusic(); // Keep tutorial music playing.
                 MusicManager.Instance.PlaySound("Loss");
             }
             if (!HandleCombatEndExternally) OnDefeat();
@@ -807,7 +826,7 @@ public class TurnManager : MonoBehaviour
             if (MusicManager.Instance != null)
             {
                 MusicManager.Instance.PlaySound("Win");
-                // Pokračuje plynulo aj po návrate na mapu (v tutoriáli hrá ďalej hudba tutoriálu)
+                // Start map music immediately so it continues seamlessly across the return transition (except in tutorial).
                 if (!HandleCombatEndExternally) MusicManager.Instance.PlayMusic("MapBackground");
             }
             if (!HandleCombatEndExternally) OnVictory();
@@ -818,10 +837,10 @@ public class TurnManager : MonoBehaviour
         return false;
     }
 
-    // Po výhre hráč vždy dostane zlato za nepriateľov a popup mu ukáže, koľko získal
+    // Applies post-combat healing relics, awards enemy gold, and opens the victory reward popup.
     private void OnVictory()
     {
-        // Relikvia Časa: po výhre vylieči 20 % Max HP do náhodných políčok (nie nad maximum)
+        // Chalice relic: heal a percentage of Max HP distributed across random damaged cells.
         if (PlayerStats.Instance != null && playerGrid != null)
         {
             float healPercent = PlayerStats.Instance.GetHealAfterEncounter();
@@ -848,7 +867,7 @@ public class TurnManager : MonoBehaviour
         }
         rewardChosen = false;
 
-        if (victoryReward == null) victoryReward = FindAnyObjectByType<VictoryRewardUI>(FindObjectsInactive.Include); // Nájde ho aj vo vypnutom Canvase
+        if (victoryReward == null) victoryReward = FindAnyObjectByType<VictoryRewardUI>(FindObjectsInactive.Include); // Include inactive Canvas objects.
         if (victoryReward != null)
         {
             int rewardPicks = difficulty == RoomDifficulty.Medium ? mediumRoomRewardPicks : 1;
@@ -856,22 +875,24 @@ public class TurnManager : MonoBehaviour
         }
         else
         {
-            // Bez popupu v scéne (napr. testovanie) hráč ostane v scéne
+            // Keep the player in the scene when testing an isolated scene without VictoryRewardUI.
             Debug.LogWarning("V scéne chýba VictoryRewardUI - hráč ostáva v scéne.");
             rewardChosen = true;
         }
     }
 
-    // Tlačidlo "Continue" v popupe - vráti hráča na mapu (zlato už bolo pridané pri výhre)
+    /// <summary>
+    /// Invoked by the victory popup's Continue button; advances either to <c>FinalScene</c> after a boss fight or back to the map.
+    /// </summary>
     public void ContinueAfterVictory()
     {
         if (State != TurnState.Victory || rewardChosen) return;
         rewardChosen = true;
 
-        // Po porazení bossa je hra dohraná - ide sa na záverečnú scénu namiesto mapy
+        // Defeating the boss completes the run — transition to FinalScene instead of returning to the map.
         if (IsBossFight)
         {
-            SaveSystem.DeleteSave(); // Hra dohraná
+            SaveSystem.DeleteSave(); // Run completed.
             MapRunState.Clear();
             RunSummaryUI.LastRunWon = true;
             LoadingScene.Load(SceneIds.FinalName);
@@ -881,8 +902,7 @@ public class TurnManager : MonoBehaviour
         ReturnToMap();
     }
 
-    // Po prehre sa (po krátkej pauze) zapne DefeatCanvas; jeho Continue presunie hráča rovno na štatistiky vo FinalScene.
-    // Ak v scéne DefeatCanvas nie je, hráč sa presunie do FinalScene sám (tam vidí "YOU HAVE DIED" a po PROCEED súhrn runu).
+    // Schedules DefeatCanvas after a short delay, or transitions straight to FinalScene if no DefeatPopupUI exists in the scene.
     private void OnDefeat()
     {
         rewardChosen = false;
@@ -894,7 +914,7 @@ public class TurnManager : MonoBehaviour
         yield return new WaitForSeconds(defeatToFinalSceneDelay);
         if (State != TurnState.Defeat || rewardChosen) yield break;
 
-        if (defeatPopup == null) defeatPopup = FindAnyObjectByType<DefeatPopupUI>(FindObjectsInactive.Include); // Nájde ho aj vo vypnutom Canvase
+        if (defeatPopup == null) defeatPopup = FindAnyObjectByType<DefeatPopupUI>(FindObjectsInactive.Include); // Include inactive Canvas objects.
         if (defeatPopup != null)
         {
             defeatPopup.Show();
@@ -917,7 +937,9 @@ public class TurnManager : MonoBehaviour
         LoadingScene.Load(SceneIds.FinalName);
     }
 
-    // Tlačidlo "Continue" v DefeatCanvas (DefeatPopupUI.OnClickMenu) - presunie hráča rovno na štatistiky runu
+    /// <summary>
+    /// Invoked by <see cref="DefeatPopupUI"/>'s Continue button to open the run statistics page in <c>FinalScene</c>.
+    /// </summary>
     public void ReturnToMenuAfterDefeat()
     {
         GoToFinalSceneAfterDefeatNow(skipDeathMessage: true);
@@ -925,11 +947,13 @@ public class TurnManager : MonoBehaviour
 
     private void ReturnToMap()
     {
-        // Po výhre už hrá hudba mapy - necháme ju hrať aj počas loadingu
+        // Preserve map music across the loading screen when returning after a victory.
         LoadingScene.Load(mapSceneBuildIndex, State == TurnState.Victory);
     }
 
-    // Stratené HP sa prenesie do ďalšieho encountru
+    /// <summary>
+    /// Persists the player's current cell HP values to <see cref="PlayerStats"/> so damage carries over to subsequent encounters.
+    /// </summary>
     public void SavePlayerHp()
     {
         if (playerGrid != null)
@@ -938,14 +962,16 @@ public class TurnManager : MonoBehaviour
         }
     }
 
-    // Finálny boss
+    // True when the current encounter is the final boss fight.
     public bool IsBossFight => difficulty == RoomDifficulty.Boss
         || (MapRunState.CurrentNode != null && MapRunState.CurrentNode.type == NodeType.Boss);
 
-    // Z finálneho bossa sa utiecť nedá
+    // Fleeing is disabled during the final boss fight.
     public bool CanFlee => CanPlayerAct && !IsBossFight;
 
-    // Smoke Bomb - hráč utečie zo súboja bez odmeny, stratené HP sa zachová
+    /// <summary>
+    /// Attempts to flee the encounter (e.g., via Smoke Bomb) without rewards while preserving lost HP.
+    /// </summary>
     public bool TryFlee()
     {
         if (!CanFlee) return false;

@@ -1,6 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem; // Použitie nového Unity Input Systemu
+using UnityEngine.InputSystem;
 
+/// <summary>
+/// Handles mouse targeting, 90-degree clockwise rotation, grid hover previews, and execution for selected weapons
+/// and shaped consumables (such as Health Potions, Restorative Flowers, and Bombs) during combat.
+/// </summary>
 public class WeaponTargetingController : MonoBehaviour
 {
     [Header("Currently Selected Weapon")]
@@ -11,27 +15,29 @@ public class WeaponTargetingController : MonoBehaviour
 
     private GridSlot lastHoveredSlot;
 
-    // Dočasná otočená kópia zbrane (originálny asset sa pri otáčaní nemení)
+    // Temporary rotated runtime clone of the selected footprint (keeps the source asset unmodified).
     private GridPreset rotatedWeapon;
 
-    // Ak je nastavený, vybraný tvar patrí consumable s tvarom (Health Potion -> grid hráča, Bomba -> grid nepriateľa)
+    // Non-null while aiming a shaped consumable (healing consumables target the player grid; offensive ones target enemies).
     private ConsumableButtonUI pendingConsumable;
 
-    // Grid hráča, na ktorom práve beží pulzovanie aktuálneho ↔ maximálneho HP počas mierenia liečivým consumable
+    // Player health grid currently pulsing current-to-Max HP while aiming a healing consumable.
     private GridManager pulsedPlayerGrid;
 
-    // Pôvodný (neotočený) preset zbrane, na ktorú hráč klikol - podľa neho sa zvýrazní ikonka zbrane
+    // Unrotated original weapon preset used to identify which WeaponButtonUI icon should stay highlighted.
     private GridPreset selectedOriginalWeapon;
 
-    // Zbraň, ktorej ikonka má mať outline (null = žiadna zbraň nie je vybraná)
+    // Weapon preset whose UI button should show an active selection outline (null when no weapon or a consumable is selected).
     public GridPreset HighlightedWeapon =>
         selectedWeapon != null && pendingConsumable == null ? selectedOriginalWeapon : null;
 
-    // Health Potion lieči vlastný grid, ostatné tvarové consumables (Bomba) útočia na nepriateľa
+    // Healing consumables target the player's own grid; other shaped consumables (e.g., Bomb) target the enemy board.
     private bool IsHealSelected => pendingConsumable != null && pendingConsumable.consumable != null
         && pendingConsumable.consumable.consumableEffect == ConsumableEffect.HealPlayer;
 
-    // Zavolá sa po kliknutí na consumable s tvarom (Health Potion, Bomba) - tvar je už náhodne vybraný
+    /// <summary>
+    /// Begins grid targeting for a shaped consumable (e.g., Health Potion, Restorative Flower, or Bomb) using its rolled footprint.
+    /// </summary>
     public void SelectConsumable(GridPreset shape, ConsumableButtonUI source)
     {
         SetHealPulse(false);
@@ -42,14 +48,16 @@ public class WeaponTargetingController : MonoBehaviour
         selectedWeapon = shape;
         pendingConsumable = source;
 
-        // Pri liečivých consumables (Health Potion, Restorative Flower) pulzuje aktuálne ↔ maximálne HP hráča
+        // Pulse current-to-Max HP across the player's grid while aiming a healing consumable.
         if (IsHealSelected)
         {
             SetHealPulse(true);
         }
     }
 
-    // Zavolá sa po kliknutí na ikonu zbrane
+    /// <summary>
+    /// Selects <paramref name="weaponPreset"/> for combat targeting if it is the player's turn and sufficient stamina is available.
+    /// </summary>
     public void SelectWeapon(GridPreset weaponPreset)
     {
         SetHealPulse(false);
@@ -68,7 +76,7 @@ public class WeaponTargetingController : MonoBehaviour
         selectedOriginalWeapon = weaponPreset;
     }
 
-    // Je vybraná zbraň alebo consumable s tvarom (ESC ich najprv zruší, až potom otvorí pauza menu)
+    // True while a weapon or shaped consumable is selected (ESC cancels selection before opening PauseMenu).
     public bool HasSelection => selectedWeapon != null;
 
     private void OnDisable()
@@ -76,6 +84,9 @@ public class WeaponTargetingController : MonoBehaviour
         SetHealPulse(false);
     }
 
+    /// <summary>
+    /// Deselects any active weapon or consumable, stops HP pulsing, and clears grid hover previews.
+    /// </summary>
     public void CancelSelection()
     {
         SetHealPulse(false);
@@ -125,7 +136,7 @@ public class WeaponTargetingController : MonoBehaviour
         return null;
     }
 
-    // Náhľad podľa toho, či je vybraná zbraň alebo potion
+    // Displays either a healing preview or an offensive damage preview depending on the active selection.
     private void ShowPreview(GridSlot slot)
     {
         if (IsHealSelected)
@@ -137,18 +148,18 @@ public class WeaponTargetingController : MonoBehaviour
         int bonus = CurrentDamageBonus;
         slot.parentGrid.ShowWeaponPreview(slot, selectedWeapon, bonus);
 
-        // Nad gridom nepriateľa ukáže AttackText, koľko HP útok uberie
+        // Display total projected HP damage in AttackText while hovering over the enemy board.
         if (turnManager != null && !slot.parentGrid.isPlayerGrid)
         {
             turnManager.ShowPlayerDamagePreview(slot.parentGrid.GetWeaponDamagePreview(slot, selectedWeapon, bonus));
         }
     }
 
-    // Hot Pepper platí iba pre útok zbraňou (nie pre Bombu ani iné consumables)
+    // Hot Pepper bonus applies only to weapon attacks (never to Bombs or other consumables).
     private int CurrentDamageBonus =>
         pendingConsumable == null && turnManager != null ? turnManager.NextAttackDamageBonus : 0;
 
-    // Otočí vybranú zbraň o 90° v smere hodinových ručičiek a prekreslí náhľad
+    // Rotates the active weapon/consumable footprint 90 degrees clockwise and refreshes the hover preview.
     private void RotateSelectedWeapon()
     {
         GridPreset rotated = selectedWeapon.CreateRotatedClockwise();
@@ -171,29 +182,29 @@ public class WeaponTargetingController : MonoBehaviour
 
     private void Update()
     {
-        // Ak nie je vybraná žiadna zbraň alebo myš nie je pripojená, nič nerobíme
+        // Do nothing when nothing is selected, no mouse is present, or the game is paused.
         if (selectedWeapon == null || Mouse.current == null || PauseMenu.IsPaused) return;
 
-        // Počas ťahu nepriateľov (alebo po konci súboja) sa zbraň zruší
+        // Automatically cancel selection once the player's turn ends or input is locked.
         if (turnManager != null && !turnManager.CanPlayerAct)
         {
             CancelSelection();
             return;
         }
 
-        // Pravý klik myšou otočí zbraň o 90°
+        // Right-click rotates the selected footprint 90 degrees clockwise.
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             RotateSelectedWeapon();
         }
 
-        // Zistíme pozíciu myši cez nový Input System
+        // Raycast against 2D grid slot colliders under the cursor.
         Vector2 screenMousePos = Mouse.current.position.ReadValue();
         Vector2 worldMousePos = Camera.main.ScreenToWorldPoint(screenMousePos);
         RaycastHit2D hit = Physics2D.Raycast(worldMousePos, Vector2.zero);
 
         GridSlot currentSlot = hit.collider != null ? hit.collider.GetComponentInParent<GridSlot>() : null;
-        // Ak sa myš presunula na iné políčko, prekreslíme náhľad zásahu
+        // Refresh the footprint preview whenever the cursor moves onto a different slot.
         if (currentSlot != lastHoveredSlot)
         {
             ClearLastPreview();
@@ -204,7 +215,7 @@ public class WeaponTargetingController : MonoBehaviour
             lastHoveredSlot = currentSlot;
         }
 
-        // Ľavý klik s vybraným consumable: Health Potion = LIEČENIE vlastného gridu, Bomba = ZÁSAH nepriateľa
+        // Left-click with a shaped consumable: heal the player grid or damage the enemy board.
         if (pendingConsumable != null)
         {
             if (Mouse.current.leftButton.wasPressedThisFrame && currentSlot != null && currentSlot.parentGrid != null)
@@ -226,7 +237,7 @@ public class WeaponTargetingController : MonoBehaviour
                     lastHoveredSlot = null;
                     DiscardRotatedWeapon();
 
-                    // Predmet sa spotrebuje až po úspešnom použití (minutie = predmet ostáva)
+                    // Consume the item only after a valid placement succeeds (misclicks preserve the item).
                     used.ConsumeItem();
                     if (turnManager != null) turnManager.OnPlayerUsedConsumable(cost);
                 }
@@ -234,7 +245,7 @@ public class WeaponTargetingController : MonoBehaviour
             return;
         }
 
-        // Ľavý klik myšou nad políčkom nepriateľa = ÚTOK (Damage)
+        // Left-click over the enemy board executes the selected weapon attack.
         if (Mouse.current.leftButton.wasPressedThisFrame && currentSlot != null && currentSlot.parentGrid != null)
         {
             bool attackSuccess = currentSlot.parentGrid.ApplyWeaponDamage(currentSlot, selectedWeapon, CurrentDamageBonus);

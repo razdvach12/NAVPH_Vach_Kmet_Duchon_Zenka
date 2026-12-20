@@ -1,7 +1,9 @@
 using UnityEngine;
 
-// Nastaví pozadie panelu hráča podľa zvolenej postavy (CharacterData.backgroundSprite).
-// Patrí na objekt so SpriteRendererom (PlayerSection -> BoardBordersBackground -> backgroundLeft).
+/// <summary>
+/// Applies the selected character's background sprite (<see cref="CharacterData.backgroundSprite"/>)
+/// to the player's board background <see cref="SpriteRenderer"/> while preserving the panel's world area.
+/// </summary>
 [RequireComponent(typeof(SpriteRenderer))]
 public class PlayerBackgroundUI : MonoBehaviour
 {
@@ -18,11 +20,14 @@ public class PlayerBackgroundUI : MonoBehaviour
         ApplyCharacterBackground();
     }
 
+    /// <summary>
+    /// Updates the background sprite to match the currently selected character in <see cref="PlayerStats"/>.
+    /// </summary>
     public void ApplyCharacterBackground()
     {
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
 
-        // Bez zvolenej postavy (napr. scéna spustená priamo v editore) ostane pôvodný vzhľad z prefabu/scény
+        // Keep the default prefab/scene sprite if no character was selected (e.g. launching the scene directly in the Editor).
         CharacterData character = PlayerStats.Instance != null ? PlayerStats.Instance.selectedCharacter : null;
         if (character == null || character.backgroundSprite == null) return;
 
@@ -33,7 +38,7 @@ public class PlayerBackgroundUI : MonoBehaviour
     {
         if (spriteRenderer.sprite == newSprite) return;
 
-        // Plocha (v lokálnych jednotkách rodiča), ktorú panel zaberá teraz = veľkosť spritu × scale
+        // Measure the local-space area currently covered by the placeholder sprite (bounds size * local scale).
         Vector2 targetSize = Vector2.one;
         if (spriteRenderer.sprite != null)
         {
@@ -44,7 +49,7 @@ public class PlayerBackgroundUI : MonoBehaviour
         spriteRenderer.sprite = newSprite;
         spriteRenderer.color = backgroundTint;
 
-        // Prepočítame scale tak, aby nový obrázok zabral rovnakú plochu bez ohľadu na jeho rozlíšenie / Pixels Per Unit
+        // Rescale the transform so the new sprite covers the same area regardless of resolution or Pixels Per Unit.
         Vector2 newSize = newSprite.bounds.size;
         if (newSize.x <= 0f || newSize.y <= 0f) return;
 

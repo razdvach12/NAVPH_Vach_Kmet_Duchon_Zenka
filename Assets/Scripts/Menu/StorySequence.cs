@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Príbeh v StoryTimeScene - texty sa ukazujú postupne, každé kliknutie na Continue ukáže ďalší.
-// Každý text (aj prvý) sa plynulo objaví a pred ďalším plynulo zmizne. Po poslednom texte prejde hra do menu (Fade).
-// Klik počas fadu nečaká - aktuálny text hneď zmizne a pokračuje sa ďalším, takže sa dá príbehom rýchlo preklikať.
-// Skript daj na Canvas. Ak polia nižšie necháš prázdne, texty (Story1, Story2, Story3, ...) a tlačidlo
-// (ContinueButton) sa nájdu samé podľa mena.
+/// <summary>
+/// Drives the sequential fade-in / fade-out story text presentation in <c>StoryTimeScene</c>.
+/// Clicking Continue advances through <c>Story1..N</c> (skipping active fades immediately for fast clicking)
+/// and transitions to the main menu via a smooth fade after the final passage.
+/// </summary>
 public class StorySequence : MonoBehaviour
 {
     [Tooltip("Texty príbehu v poradí, v akom sa majú ukázať. Prázdne = nájdu sa objekty Story1, Story2, ...")]
@@ -30,9 +30,9 @@ public class StorySequence : MonoBehaviour
 
     private readonly List<CanvasGroup> groups = new List<CanvasGroup>();
     private int currentIndex = -1;
-    private Coroutine running; // práve prebiehajúci fade (null = text je celý zobrazený)
-    private bool started;      // prvý text už začal (loading obrazovka zmizla)
-    private bool leaving;      // prechod do menu už beží
+    private Coroutine running; // Currently active fade coroutine (null when the current text is fully shown).
+    private bool started;      // True once the loading screen has cleared and the first passage has started fading in.
+    private bool leaving;      // True once the final fade transition to the main menu has begun.
 
     private void Awake()
     {
@@ -46,7 +46,7 @@ public class StorySequence : MonoBehaviour
         if (continueButton != null) continueButton.onClick.AddListener(OnContinueClicked);
         else Debug.LogWarning("StorySequence: v scéne chýba tlačidlo ContinueButton.");
 
-        // Všetky texty na začiatku skryté (priehľadné)
+        // Initialize all story text objects hidden and transparent.
         foreach (GameObject text in storyTexts)
         {
             CanvasGroup group = null;
@@ -63,14 +63,14 @@ public class StorySequence : MonoBehaviour
 
     private IEnumerator Start()
     {
-        // Ak sa do scény prišlo cez loading obrazovku, prvý text sa objaví až keď loading zmizne
+        // Wait until any incoming loading screen overlay finishes clearing before fading in the first passage.
         while (LoadingScene.IsBusy) yield return null;
 
         started = true;
         running = StartCoroutine(Run(FadeIn(0)));
     }
 
-    // Spustí fade a po jeho skončení označí, že už nič nebeží
+    // Wraps a fade coroutine and clears the running handle upon completion.
     private IEnumerator Run(IEnumerator fade)
     {
         yield return fade;
@@ -83,7 +83,7 @@ public class StorySequence : MonoBehaviour
 
         if (running != null)
         {
-            // Klik počas fadu - hráč nemusí čakať: aktuálny text hneď zmizne a pokračuje sa ďalším
+            // Clicking mid-fade skips waiting: hide the current text immediately and advance to the next passage.
             StopCoroutine(running);
             running = null;
             HideInstantly(currentIndex);
@@ -91,12 +91,12 @@ public class StorySequence : MonoBehaviour
         }
         else
         {
-            // Text je celý zobrazený - plynulo zmizne a potom sa pokračuje
+            // Current text is fully visible — fade it out smoothly before advancing.
             running = StartCoroutine(FadeOutThenNext());
         }
     }
 
-    // Nie cez Run() - GoToNext tu už nastaví running na nový fade a Run by ho potom prepísal na null
+    // Executed directly rather than via Run() because GoToNext() assigns a new coroutine to running that Run() would overwrite.
     private IEnumerator FadeOutThenNext()
     {
         yield return FadeOut(currentIndex);
@@ -112,7 +112,7 @@ public class StorySequence : MonoBehaviour
         }
         else
         {
-            // Posledný text - plynulý prechod do menu, ďalšie kliky sa ignorujú
+            // Final passage finished — transition smoothly to the main menu and ignore further clicks.
             leaving = true;
             LoadingScene.Load(SceneIds.Menu, LoadingTransition.Fade, extraSceneFadeOutSeconds, extraMenuFadeInSeconds);
         }
@@ -156,7 +156,7 @@ public class StorySequence : MonoBehaviour
 
     private bool IsValid(int index) => index >= 0 && index < storyTexts.Count && storyTexts[index] != null && groups[index] != null;
 
-    // Story1, Story2, Story3, ... (aj vypnuté) - hľadá, kým ďalší v poradí neexistuje
+    // Auto-discovers sequential Story1, Story2, Story3, ... objects (including inactive ones).
     private void FindStoryTexts()
     {
         for (int number = 1; ; number++)
@@ -169,7 +169,7 @@ public class StorySequence : MonoBehaviour
         if (storyTexts.Count == 0) Debug.LogWarning("StorySequence: v scéne nie sú žiadne texty Story1, Story2, ...");
     }
 
-    // Objekt v scéne podľa mena (aj vypnutý)
+    // Finds a GameObject by name in any valid loaded scene, including inactive objects.
     private static GameObject FindSceneObject(string objectName)
     {
         foreach (Transform t in FindObjectsByType<Transform>(FindObjectsInactive.Include))

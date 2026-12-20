@@ -3,9 +3,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Počítadlo coinov s animáciou:
-//  - hodnota sa nemení naraz, ale rýchlo "odpočíta" (200 -> 190 -> 180 ... -> 80) a text sa pritom trochu zväčší
-//  - pri míňaní sa ikonka mince "rozbije" na malé mince (Particle System), tie sa rozletia a zase sa poskladajú späť
+/// <summary>
+/// Animated gold counter UI that ticks smoothly toward updated balances with scale punches and color flashes,
+/// and bursts the coin icon into orbiting particle shards that reassemble whenever gold is spent.
+/// </summary>
 public class CoinCounterUI : MonoBehaviour
 {
     public TextMeshProUGUI coinText;
@@ -61,12 +62,12 @@ public class CoinCounterUI : MonoBehaviour
         }
         ResolveCoinIcon();
 
-        // Hneď pri načítaní scény nastaví správnu hodnotu (bez animácie)
+        // Display the current balance immediately on scene load without playing a count animation.
         displayedValue = targetValue = CurrentMoney();
         SetText(displayedValue);
         started = true;
 
-        // Prihlásenie na odber zmien z PlayerStats (aby sa UI menilo samo pri nákupe)
+        // Subscribe to PlayerStats currency changes so purchases/rewards animate automatically.
         if (PlayerStats.Instance != null)
         {
             PlayerStats.Instance.OnMoneyChanged += UpdateUI;
@@ -75,7 +76,7 @@ public class CoinCounterUI : MonoBehaviour
 
     void OnDestroy()
     {
-        // Odhlásenie pri zničení objektu (dôležité, aby hra nepadla pri prechode do inej scény)
+        // Unsubscribe on destroy to prevent dangling callbacks across scene transitions.
         if (PlayerStats.Instance != null)
         {
             PlayerStats.Instance.OnMoneyChanged -= UpdateUI;
@@ -86,7 +87,7 @@ public class CoinCounterUI : MonoBehaviour
     {
         if (!started) return;
 
-        // Ak sa objekt vypne uprostred animácie, nenecháme text/ikonku v rozbitom stave
+        // Snap text and coin icon cleanly to their final resting state if disabled mid-animation.
         countRoutine = null;
         breakRoutine = null;
         displayedValue = targetValue;
@@ -113,7 +114,7 @@ public class CoinCounterUI : MonoBehaviour
         bool spent = newValue < targetValue;
         targetValue = newValue;
 
-        // Vypnutý objekt nemôže spúšťať coroutiny - iba prepíšeme hodnotu
+        // Inactive components cannot start coroutines — update the displayed text directly instead.
         if (!isActiveAndEnabled)
         {
             displayedValue = targetValue;
@@ -136,7 +137,7 @@ public class CoinCounterUI : MonoBehaviour
         if (coinText != null) coinText.text = value.ToString();
     }
 
-    // --- ODPOČÍTAVANIE HODNOTY ---
+    // --- VALUE COUNTING ANIMATION ---
 
     private IEnumerator CountRoutine(bool spent)
     {
@@ -153,7 +154,7 @@ public class CoinCounterUI : MonoBehaviour
             displayedValue = Mathf.RoundToInt(Mathf.Lerp(start, targetValue, t));
             SetText(displayedValue);
 
-            // Pri každom kroku malé "ťuknutie" - text vyskočí a počas odpočítavania ostáva zväčšený
+            // Small per-step scale tap while keeping the text enlarged throughout the count.
             tr.localScale = textBaseScale * textPunchScale * 1.06f;
             yield return WaitUnscaled(stepInterval * 0.4f);
             tr.localScale = textBaseScale * textPunchScale;
@@ -163,7 +164,7 @@ public class CoinCounterUI : MonoBehaviour
         displayedValue = targetValue;
         SetText(displayedValue);
 
-        // Plynulý návrat do pôvodnej veľkosti a farby
+        // Smoothly settle back to the resting scale and text color.
         Color fromColor = coinText.color;
         const float settleTime = 0.15f;
         for (float e = 0f; e < settleTime; e += Time.unscaledDeltaTime)
@@ -183,13 +184,13 @@ public class CoinCounterUI : MonoBehaviour
         for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime) yield return null;
     }
 
-    // --- ROZBITIE IKONKY MINCE ---
+    // --- COIN ICON SHATTER & REASSEMBLY ---
 
     private void ResolveCoinIcon()
     {
         if (coinIcon == null && coinText != null && coinText.transform.parent != null)
         {
-            // Ikonka je súrodenec textu v objekte "Coins"
+            // Locate the sibling coin icon Image inside the "Coins" container.
             foreach (Image img in coinText.transform.parent.GetComponentsInChildren<Image>(true))
             {
                 if (img.transform == coinText.transform || img.sprite == null) continue;
@@ -219,19 +220,19 @@ public class CoinCounterUI : MonoBehaviour
         main.playOnAwake = false;
         main.loop = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.scalingMode = ParticleSystemScalingMode.Shape; // veľkosť úlomkov nastavujeme sami vo svetových jednotkách
+        main.scalingMode = ParticleSystemScalingMode.Shape; // Particle sizes are computed explicitly in world units.
         main.startSpeed = 0f;
         main.gravityModifier = 0f;
         main.useUnscaledTime = true;
         main.maxParticles = Mathf.Max(1, pieceCount);
 
         var emission = pieces.emission;
-        emission.enabled = false; // úlomky vypúšťame ručne cez Emit()
+        emission.enabled = false; // Shards are emitted manually via Emit().
 
         var shape = pieces.shape;
         shape.enabled = false;
 
-        // Každý úlomok je malá kópia ikonky mince
+        // Render every shard particle using the coin icon sprite.
         var sheet = pieces.textureSheetAnimation;
         sheet.enabled = true;
         sheet.mode = ParticleSystemAnimationMode.Sprites;
@@ -265,14 +266,14 @@ public class CoinCounterUI : MonoBehaviour
         Transform iconTr = coinIcon.transform;
         iconTr.localScale = iconBaseScale;
 
-        // 1. Krátke "napnutie" ikonky pred rozbitím
+        // 1. Brief anticipation swell on the coin icon before shattering.
         for (float e = 0f; e < 0.06f; e += Time.unscaledDeltaTime)
         {
             iconTr.localScale = iconBaseScale * Mathf.Lerp(1f, 1.25f, e / 0.06f);
             yield return null;
         }
 
-        // 2. Ikonka zmizne a namiesto nej sa rozletia úlomky
+        // 2. Hide the main icon and burst miniature coin particles outward.
         ShowIcon(false);
         iconTr.localScale = iconBaseScale;
 
@@ -281,7 +282,7 @@ public class CoinCounterUI : MonoBehaviour
         int count = pieceBuffer.Length;
 
         pieces.Clear();
-        pieces.Play(); // emisia je vypnutá, Play iba zapne simuláciu - úlomky vypustíme cez Emit
+        pieces.Play(); // Emission module is disabled; Play activates simulation for manually emitted particles.
         var emitParams = new ParticleSystem.EmitParams
         {
             position = center,
@@ -293,7 +294,7 @@ public class CoinCounterUI : MonoBehaviour
         };
         pieces.Emit(emitParams, count);
 
-        // Smery rozletu - rovnomerne dookola s trochou náhody
+        // Distribute burst directions evenly around a circle with slight angular jitter.
         float angleOffset = Random.Range(0f, 360f);
         for (int i = 0; i < count; i++)
         {
@@ -303,11 +304,11 @@ public class CoinCounterUI : MonoBehaviour
             pieceSpins[i] = Random.Range(-720f, 720f);
         }
 
-        // 3. Úlomky letia von a potom sa vrátia späť do stredu (sin krivka 0 -> 1 -> 0)
+        // 3. Fly outward and magnetize back to the center along a 0 -> 1 -> 0 sine arc.
         for (float e = 0f; e < breakDuration; e += Time.unscaledDeltaTime)
         {
             float p = Mathf.Clamp01(e / breakDuration);
-            // Von letia rýchlo, späť sa vracajú pomalšie a na konci zrýchlia (efekt "pritiahnutia")
+            // Fast outward burst followed by a slower float and snappy pull back inward.
             float outward = Mathf.Sin(Mathf.PI * Mathf.Pow(p, 0.7f));
 
             int alive = pieces.GetParticles(pieceBuffer);
@@ -323,13 +324,13 @@ public class CoinCounterUI : MonoBehaviour
 
         pieces.Clear();
 
-        // 4. Ikonka sa poskladá späť s malým "popnutím"
+        // 4. Reveal the reassembled coin icon with a brief scale pop.
         ShowIcon(true);
         const float popTime = 0.18f;
         for (float e = 0f; e < popTime; e += Time.unscaledDeltaTime)
         {
             float k = e / popTime;
-            // 0.6 -> 1.3 -> 1.0
+            // Scale curve: 0.6 -> 1.3 -> 1.0.
             float s = k < 0.5f ? Mathf.Lerp(0.6f, 1.3f, k * 2f) : Mathf.Lerp(1.3f, 1f, (k - 0.5f) * 2f);
             iconTr.localScale = iconBaseScale * s;
             yield return null;

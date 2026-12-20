@@ -1,12 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Target selection strategy used when an enemy places an attack pattern on the player's grid.
+/// </summary>
 public enum EnemyTargeting
 {
-    Random,     // Náhodné miesto, ktoré zasiahne aspoň jedno živé políčko
-    BestHit     // Mierený útok - miesto, kde spôsobí najviac poškodenia
+    Random,     // Picks a random grid position that hits at least one alive cell
+    BestHit     // Picks a position that maximizes total effective damage dealt
 }
 
+/// <summary>
+/// Defines a single enemy attack pattern, its targeting mode, and how many consecutive hits it performs.
+/// </summary>
 [System.Serializable]
 public class EnemyAttack
 {
@@ -17,6 +23,10 @@ public class EnemyAttack
     public int hitCount = 1;
 }
 
+/// <summary>
+/// ScriptableObject defining an enemy's portrait, tier, health grid layout, attack list,
+/// end-of-round boss abilities, and gold reward.
+/// </summary>
 [CreateAssetMenu(fileName = "NewEnemy", menuName = "Combat/Enemy Data")]
 public class EnemyData : ScriptableObject
 {
@@ -44,6 +54,9 @@ public class EnemyData : ScriptableObject
     [Header("Odmena")]
     public int goldReward = 10;
 
+    /// <summary>
+    /// Returns the enemy's UI portrait sprite, falling back to its body preset icon if unassigned.
+    /// </summary>
     public Sprite GetEnemySprite()
     {
         if (enemySprite != null) return enemySprite;
@@ -51,6 +64,9 @@ public class EnemyData : ScriptableObject
         return null;
     }
 
+    /// <summary>
+    /// Selects a random attack entry from this enemy's configured attack list.
+    /// </summary>
     public EnemyAttack GetRandomAttack()
     {
         if (attacks == null || attacks.Count == 0) return null;
