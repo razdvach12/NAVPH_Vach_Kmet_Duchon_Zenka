@@ -17,6 +17,9 @@ public class WeaponTargetingController : MonoBehaviour
     // Ak je nastavený, vybraný tvar patrí consumable s tvarom (Health Potion -> grid hráča, Bomba -> grid nepriateľa)
     private ConsumableButtonUI pendingConsumable;
 
+    // Grid hráča, na ktorom práve beží pulzovanie aktuálneho ↔ maximálneho HP počas mierenia liečivým consumable
+    private GridManager pulsedPlayerGrid;
+
     // Pôvodný (neotočený) preset zbrane, na ktorú hráč klikol - podľa neho sa zvýrazní ikonka zbrane
     private GridPreset selectedOriginalWeapon;
 
@@ -31,17 +34,25 @@ public class WeaponTargetingController : MonoBehaviour
     // Zavolá sa po kliknutí na consumable s tvarom (Health Potion, Bomba) - tvar je už náhodne vybraný
     public void SelectConsumable(GridPreset shape, ConsumableButtonUI source)
     {
+        SetHealPulse(false);
         ClearLastPreview();
         DiscardRotatedWeapon();
         lastHoveredSlot = null;
 
         selectedWeapon = shape;
         pendingConsumable = source;
+
+        // Pri liečivých consumables (Health Potion, Restorative Flower) pulzuje aktuálne ↔ maximálne HP hráča
+        if (IsHealSelected)
+        {
+            SetHealPulse(true);
+        }
     }
 
     // Zavolá sa po kliknutí na ikonu zbrane
     public void SelectWeapon(GridPreset weaponPreset)
     {
+        SetHealPulse(false);
         ClearLastPreview();
         DiscardRotatedWeapon();
         pendingConsumable = null;
@@ -60,13 +71,58 @@ public class WeaponTargetingController : MonoBehaviour
     // Je vybraná zbraň alebo consumable s tvarom (ESC ich najprv zruší, až potom otvorí pauza menu)
     public bool HasSelection => selectedWeapon != null;
 
+    private void OnDisable()
+    {
+        SetHealPulse(false);
+    }
+
     public void CancelSelection()
     {
+        SetHealPulse(false);
         ClearLastPreview();
         DiscardRotatedWeapon();
         selectedWeapon = null;
         pendingConsumable = null;
         lastHoveredSlot = null;
+    }
+
+    private void SetHealPulse(bool active)
+    {
+        if (!active)
+        {
+            if (pulsedPlayerGrid != null)
+            {
+                pulsedPlayerGrid.SetMaxHpUpgradePulse(false);
+                pulsedPlayerGrid = null;
+            }
+            return;
+        }
+
+        GridManager playerGrid = ResolvePlayerHealthGrid();
+        if (pulsedPlayerGrid != null && pulsedPlayerGrid != playerGrid)
+        {
+            pulsedPlayerGrid.SetMaxHpUpgradePulse(false);
+        }
+
+        pulsedPlayerGrid = playerGrid;
+        if (pulsedPlayerGrid != null)
+        {
+            pulsedPlayerGrid.SetMaxHpUpgradePulse(true);
+        }
+    }
+
+    private GridManager ResolvePlayerHealthGrid()
+    {
+        if (turnManager != null && turnManager.playerGrid != null)
+        {
+            return turnManager.playerGrid;
+        }
+
+        foreach (GridManager gm in FindObjectsByType<GridManager>(FindObjectsInactive.Exclude))
+        {
+            if (gm != null && gm.IsPlayerHealthGrid) return gm;
+        }
+        return null;
     }
 
     // Náhľad podľa toho, či je vybraná zbraň alebo potion
@@ -159,6 +215,7 @@ public class WeaponTargetingController : MonoBehaviour
 
                 if (success)
                 {
+                    SetHealPulse(false);
                     if (MusicManager.Instance != null) MusicManager.Instance.PlaySound(IsHealSelected ? "Gulp" : "Boom");
 
                     if (turnManager != null) turnManager.HidePlayerDamagePreview();
