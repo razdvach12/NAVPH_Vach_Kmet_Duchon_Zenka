@@ -4,10 +4,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Menu: Tools → Create Character Description Prefabs
-// V otvorenej scéne (ChoosingCharacterScene) nájde objekty *Description (IceDescription, LavaDescription, ...)
-// pod objektom "Description", uloží každý ako prefab do Assets/Prefabs/CharacterDescriptions
-// a objekt v scéne nahradí inštanciou toho prefabu (prepojí ho).
+/// <summary>
+/// Editor utility that converts "*Description" child objects under "Description"
+/// in the currently open scene (e.g. ChoosingCharacterScene) into reusable prefabs
+/// and reconnects the scene objects to those prefabs.
+/// </summary>
 public static class CreateDescriptionPrefabs
 {
     private const string Folder = "Assets/Prefabs/CharacterDescriptions";
@@ -35,6 +36,7 @@ public static class CreateDescriptionPrefabs
             GameObject go = child.gameObject;
             if (!go.name.EndsWith("Description") || go.name == "Description") continue;
 
+			// Skip objects that are already the root of an existing prefab instance to avoid overwriting or nesting.
             if (PrefabUtility.IsPartOfPrefabInstance(go) && PrefabUtility.GetOutermostPrefabInstanceRoot(go) == go)
             {
                 report += $"• {go.name} – už je prefab, preskočené\n";
@@ -60,6 +62,7 @@ public static class CreateDescriptionPrefabs
             }
         }
 
+		// Mark the scene dirty so Unity prompts to save the new prefab instance links.
         EditorSceneManager.MarkSceneDirty(root.scene);
         AssetDatabase.SaveAssets();
 
