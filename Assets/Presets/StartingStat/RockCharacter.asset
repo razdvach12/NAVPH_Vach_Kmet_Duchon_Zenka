@@ -20,6 +20,7 @@ MonoBehaviour:
   mapFingerSprite: {fileID: 1484025325969547760, guid: 4d2c4cde6ffd23444acc967c711467d5, type: 3}
   mapLeftHandSprite: {fileID: 7076928104210139120, guid: 0d83d43a5f735cb46845b83148ffec8f, type: 3}
   mapLeftThumbSprite: {fileID: -2515370503586096595, guid: 48686535301a29540abe1b40ad8eeebd, type: 3}
+  cursorTexture: {fileID: 2800000, guid: dd6b704984664ba48a1a9d303a0b2350, type: 3}
   startingGold: 120
   startingStamina: 8
   healthGridPreset: {fileID: 11400000, guid: a4f5a8ee37acbd847a482221365835f3, type: 2}

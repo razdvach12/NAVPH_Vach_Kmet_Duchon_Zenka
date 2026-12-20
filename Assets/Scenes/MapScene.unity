@@ -593,6 +593,12 @@ MonoBehaviour:
   maxPreviewScale: 0.45
   circleFillRatio: 0.62
   hoveredIconAlpha: 0
+  staminaSprite: {fileID: -5996137207798834499, guid: 456c27bd7df75d44ca4235becb1c37d7, type: 3}
+  staminaSlotSprite: {fileID: 5604211359086491676, guid: 1e77d8ad1c834944a97b08e3550588d8, type: 3}
+  maxStaminaIcons: 4
+  staminaIconSizeRatio: 0.24
+  staminaColumnGapRatio: 0.05
+  staminaIconInset: 0.92
 --- !u!1 &271639137
 GameObject:
   m_ObjectHideFlags: 0
@@ -1541,6 +1547,12 @@ MonoBehaviour:
   maxPreviewScale: 0.45
   circleFillRatio: 0.62
   hoveredIconAlpha: 0
+  staminaSprite: {fileID: -5996137207798834499, guid: 456c27bd7df75d44ca4235becb1c37d7, type: 3}
+  staminaSlotSprite: {fileID: 5604211359086491676, guid: 1e77d8ad1c834944a97b08e3550588d8, type: 3}
+  maxStaminaIcons: 4
+  staminaIconSizeRatio: 0.24
+  staminaColumnGapRatio: 0.05
+  staminaIconInset: 0.92
 --- !u!1 &658355362
 GameObject:
   m_ObjectHideFlags: 0
@@ -3372,6 +3384,12 @@ MonoBehaviour:
   maxPreviewScale: 0.45
   circleFillRatio: 0.62
   hoveredIconAlpha: 0
+  staminaSprite: {fileID: -5996137207798834499, guid: 456c27bd7df75d44ca4235becb1c37d7, type: 3}
+  staminaSlotSprite: {fileID: 5604211359086491676, guid: 1e77d8ad1c834944a97b08e3550588d8, type: 3}
+  maxStaminaIcons: 4
+  staminaIconSizeRatio: 0.24
+  staminaColumnGapRatio: 0.05
+  staminaIconInset: 0.92
 --- !u!1 &1412455732
 GameObject:
   m_ObjectHideFlags: 0
@@ -8618,6 +8636,12 @@ MonoBehaviour:
   maxPreviewScale: 0.45
   circleFillRatio: 0.62
   hoveredIconAlpha: 0
+  staminaSprite: {fileID: -5996137207798834499, guid: 456c27bd7df75d44ca4235becb1c37d7, type: 3}
+  staminaSlotSprite: {fileID: 5604211359086491676, guid: 1e77d8ad1c834944a97b08e3550588d8, type: 3}
+  maxStaminaIcons: 4
+  staminaIconSizeRatio: 0.24
+  staminaColumnGapRatio: 0.05
+  staminaIconInset: 0.92
 --- !u!1 &2007583979
 GameObject:
   m_ObjectHideFlags: 0
