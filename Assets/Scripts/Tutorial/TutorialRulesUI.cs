@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Scéna s pravidlami (NewTutorialScene): sekcie (Health / Weapons / Items) sa prepínajú šípkami,
-// Training Battle otvorí skúšobný boj (scéna Encounter s TutorialManagerom), MenuButton vráti hráča do menu.
-// Dá sa na InfoBubble - sekcie sú jeho deti s menom končiacim na "Section" (v poradí ako v Hierarchy).
-// Tlačidlá sa nájdu podľa mena (BackButton, ForwardButton, BattleButton, MenuButton), On Click netreba nastavovať.
+/// <summary>
+/// Controls the multi-section rules overview screen (<c>NewTutorialScene</c>), binding Back/Forward navigation arrows,
+/// launching the guided practice battle (<see cref="TutorialManager.StartTraining"/>), and returning to the main menu.
+/// </summary>
 public class TutorialRulesUI : MonoBehaviour
 {
     [Tooltip("Sekcie v poradí, v akom sa zobrazujú. Ak je zoznam prázdny, použijú sa deti objektu Sections Root s menom končiacim na 'Section'.")]
@@ -56,21 +56,26 @@ public class TutorialRulesUI : MonoBehaviour
             if (sections[i] != null) sections[i].SetActive(i == currentIndex);
         }
 
-        // Na prvej strane sa nedá ísť dozadu, na poslednej dopredu
+        // Disable backward navigation on the first page and forward navigation on the last page.
         if (backButton != null) backButton.interactable = currentIndex > 0;
         if (forwardButton != null) forwardButton.interactable = currentIndex < sections.Count - 1;
     }
 
+    /// <summary>
+    /// Starts the interactive training encounter controlled by <see cref="TutorialManager"/>.
+    /// </summary>
     public void OpenTrainingBattle() => TutorialManager.StartTraining();
 
+    /// <summary>
+    /// Returns to the main menu scene.
+    /// </summary>
     public void BackToMenu()
     {
         if (LoadingScene.IsBusy) return;
         LoadingScene.Load(SceneIds.Menu);
     }
 
-    // Pridá akciu k tlačidlu (zvuk kliknutia z prefabu ostáva). Tlačidlo z prefabu BasicButton má
-    // komponent Button na dieťati "Button", meno (napr. BackButton) má jeho rodič.
+    // Binds an action to a named button while preserving prefab click audio (supports BasicButton prefabs where the Button component sits on a child).
     private Button Bind(Button button, string objectName, UnityEngine.Events.UnityAction action)
     {
         if (button == null) button = FindButton(objectName);

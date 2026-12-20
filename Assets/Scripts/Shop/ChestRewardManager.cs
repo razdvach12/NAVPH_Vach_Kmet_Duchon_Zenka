@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Reward categories eligible to appear inside a treasure chest.
+/// </summary>
 public enum ChestRewardType
 {
     AddMaxHpCell,
@@ -12,6 +15,10 @@ public enum ChestRewardType
     Relic
 }
 
+/// <summary>
+/// Populates treasure-scene <see cref="ShopSlotUI"/> slots with free Max HP, elemental cell, and unowned relic rewards,
+/// and optionally clears remaining slots once a single reward has been claimed.
+/// </summary>
 public class ChestRewardManager : MonoBehaviour
 {
     public static ChestRewardManager Instance { get; private set; }
@@ -50,7 +57,7 @@ public class ChestRewardManager : MonoBehaviour
 
     private void Start()
     {
-        // Hudba ChestScene z MusicLibrary (Track Name "ChestBackground")
+        // Play ChestScene background music from MusicLibrary ("ChestBackground").
         if (MusicManager.Instance != null)
         {
             MusicManager.Instance.PlayMusic("ChestBackground");
@@ -65,7 +72,7 @@ public class ChestRewardManager : MonoBehaviour
         if (rewardSlots == null) rewardSlots = new List<ShopSlotUI>();
         rewardSlots.RemoveAll(s => s == null);
 
-        // Ak si do rewardSlots v Inspectore nič nedal, nájde tvoje sloty v TreasureSection
+        // Auto-discover ShopSlotUI components inside TreasureSection if none were assigned in the Inspector.
         if (rewardSlots.Count == 0 && treasureSection != null)
         {
             ShopSlotUI[] inTreasure = treasureSection.GetComponentsInChildren<ShopSlotUI>(true);
@@ -75,7 +82,7 @@ public class ChestRewardManager : MonoBehaviour
             }
         }
 
-        // Len pripraví referencie, ale NEMENÍ pozíciu (x, y), scale ani sizeDelta
+        // Configure free-reward references and flatten Z offsets without altering X/Y position, scale, or sizeDelta.
         foreach (ShopSlotUI slot in rewardSlots)
         {
             if (slot == null) continue;
@@ -85,9 +92,8 @@ public class ChestRewardManager : MonoBehaviour
         }
     }
 
-    // Canvas je Screen Space - Camera: veľké záporné Z (ChestItem -9719, BuyButton2 v prefabe Item -10588) posunie
-    // tlačidlá za kameru a GraphicRaycaster ich potom nezasiahne (klik nefunguje). Poradie vykresľovania
-    // určuje hierarchia a sorting order, nie Z - preto Z odmien vynulujeme, vzhľad sa nezmení.
+    // In a ScreenSpaceCamera Canvas, large negative Z offsets on prefab children push buttons behind the camera near plane,
+    // preventing GraphicRaycaster hits. Zeroing local Z restores click detection without changing visual draw order.
     private static void FlattenDepth(Transform root)
     {
         foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
@@ -99,6 +105,9 @@ public class ChestRewardManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Rolls a randomized selection of upgrades and unowned relics and assigns them to the chest's reward slots.
+    /// </summary>
     public void GenerateChestRewards()
     {
         if (rewardSlots == null || rewardSlots.Count == 0) return;
@@ -135,7 +144,7 @@ public class ChestRewardManager : MonoBehaviour
             remainingPool.RemoveAt(idx);
         }
 
-        // Náhodne premieša poradie odmien
+        // Shuffle the selected rewards so fixed categories do not always appear in the same slot positions.
         for (int i = chosenRewards.Count - 1; i > 0; i--)
         {
             int swapIdx = Random.Range(0, i + 1);
@@ -191,10 +200,10 @@ public class ChestRewardManager : MonoBehaviour
             }
         }
 
-        // Predmety, ktoré sa dajú iba kúpiť v obchode, sa v truhlici neponúkajú
+        // Exclude shop-only items from chest offerings.
         pool.RemoveAll(i => i != null && i.excludeFromChest);
 
-        // Relikvie, ktoré hráč už má, sa v truhlici neponúkajú (každú môže mať len raz)
+        // Exclude relics already owned by the player (each relic can only be owned once per run).
         return PlayerStats.WithoutOwnedRelics(pool);
     }
 
@@ -205,6 +214,9 @@ public class ChestRewardManager : MonoBehaviour
         return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(cleaned.ToLowerInvariant());
     }
 
+    /// <summary>
+    /// Clears all other chest reward slots after a claim when <see cref="singleChoiceOnly"/> is enabled.
+    /// </summary>
     public void OnRewardClaimed(ShopSlotUI claimedSlot)
     {
         if (!singleChoiceOnly || rewardSlots == null) return;

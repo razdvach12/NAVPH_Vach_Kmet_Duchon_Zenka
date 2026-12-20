@@ -2,11 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Persistent singleton holding the player's run state, inventory (weapons, consumables, relics),
+/// runtime health grid preset, passive relic modifiers, and cumulative run statistics.
+/// </summary>
 public class PlayerStats : MonoBehaviour
 {
     public static PlayerStats Instance;
 
-    // --- UDALOSTI (SIGNÁLY) PRE UI ---
+    // --- UI CHANGE EVENTS ---
     public event Action OnMoneyChanged;
     public event Action OnWeaponsChanged;
     public event Action OnConsumablesChanged; 
@@ -15,10 +19,10 @@ public class PlayerStats : MonoBehaviour
 
     [Header("Aktuálny stav hráča")]
     public int money = 0;
-    public int maxStamina = 5; // Dá sa zvyšovať počas hry (napr. odmena za bossa)
+    public int maxStamina = 5; // Can increase permanently during a run (e.g., shop upgrade or boss reward).
     public int encountersDefeated = 0;
     
-    // --- OBRÁZOK POSTAVY ---
+    // --- CHARACTER PORTRAIT ---
     public Sprite playerSprite; 
 
     [Tooltip("Postava (classa), za ktorú sa hrá tento run. Nastaví sa v InitializeCharacter.")]
@@ -34,7 +38,7 @@ public class PlayerStats : MonoBehaviour
     public int[] playerCurrentHp;
 
     [Header("Inventár consumables")]
-    public int maxConsumables = 4; // Toľko, koľko je slotov consumables v encountri
+    public int maxConsumables = 4; // Matches the number of consumable UI slots in combat.
     public List<ConsumableData> consumables = new List<ConsumableData>();
 
     [Header("Štatistiky runu (na výpis pri výhre/smrti)")]
@@ -44,7 +48,7 @@ public class PlayerStats : MonoBehaviour
     public int damageDone = 0;
     public int damageTaken = 0;
 
-    // Unikátne itemy, ktoré hráč počas runu získal (HashSet = každý asset sa ráta len raz)
+    // Unique items acquired during the run (HashSet ensures each distinct asset is counted once).
     private readonly HashSet<ConsumableData> uniquePotions = new HashSet<ConsumableData>();
     private readonly HashSet<ItemData> uniqueRelics = new HashSet<ItemData>();
 
@@ -53,9 +57,11 @@ public class PlayerStats : MonoBehaviour
     public IEnumerable<ConsumableData> UniquePotions => uniquePotions;
     public IEnumerable<ItemData> UniqueRelics => uniqueRelics;
 
-    // --- NAČÍTANIE ULOŽENEJ HRY (SaveSystem) ---
+    // --- SAVE SYSTEM RESTORATION ---
 
-    // HP grid zo save je už vlastná kópia (nie originálny asset)
+    /// <summary>
+    /// Assigns a deserialized runtime copy of the player's health grid preset when loading a save.
+    /// </summary>
     public void SetRuntimeHealthPreset(GridPreset runtimeCopy)
     {
         playerHealthPreset = runtimeCopy;
@@ -70,7 +76,9 @@ public class PlayerStats : MonoBehaviour
         foreach (ItemData r in relicItems) if (r != null) uniqueRelics.Add(r);
     }
 
-    // Po načítaní save dá vedieť všetkým UI, že sa všetko zmenilo
+    /// <summary>
+    /// Fires all inventory and currency change events to refresh UI listeners after loading a save.
+    /// </summary>
     public void NotifyAllChanged()
     {
         OnMoneyChanged?.Invoke();
@@ -79,6 +87,9 @@ public class PlayerStats : MonoBehaviour
         OnRelicsChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Returns the active <see cref="PlayerStats"/> singleton, locating or creating one if needed.
+    /// </summary>
     public static PlayerStats EnsureInstance()
     {
         if (Instance == null)
@@ -108,6 +119,9 @@ public class PlayerStats : MonoBehaviour
 
     private bool isRuntimeHealthPresetInstance;
 
+    /// <summary>
+    /// Ensures <see cref="playerHealthPreset"/> points to a mutable runtime clone rather than a project asset.
+    /// </summary>
     public GridPreset EnsureRuntimeHealthPreset(GridPreset fallbackPreset = null)
     {
         if (playerHealthPreset == null && fallbackPreset != null)
@@ -125,6 +139,9 @@ public class PlayerStats : MonoBehaviour
         return playerHealthPreset;
     }
 
+    /// <summary>
+    /// Initializes a new run using the starting attributes, health grid, and weapons of the chosen <see cref="CharacterData"/>.
+    /// </summary>
     public void InitializeCharacter(CharacterData character)
     {
         if (character == null) return;
@@ -137,10 +154,9 @@ public class PlayerStats : MonoBehaviour
             ? Instantiate(character.healthGridPreset)
             : null;
         isRuntimeHealthPresetInstance = playerHealthPreset != null;
-        playerCurrentHp = null; // Nový run začína s plnými životmi
+        playerCurrentHp = null; // A fresh run starts at full HP across all cells.
         
-        // --- ULOŽENIE OBRÁZKA POSTAVY ---
-        // Ak sa v tvojom CharacterData volá premenná inak, zmeň slovo "characterSprite"
+        // --- CHARACTER SPRITE ---
         playerSprite = character.characterSprite; 
         
         unlockedWeapons.Clear();
@@ -149,7 +165,7 @@ public class PlayerStats : MonoBehaviour
             unlockedWeapons.AddRange(character.startingWeapons);
         }
 
-        // Nový run začína s prázdnym inventárom
+        // Start the run with empty consumable and relic inventories.
         consumables.Clear();
         relics.Clear();
 
@@ -180,6 +196,9 @@ public class PlayerStats : MonoBehaviour
         OnMoneyChanged?.Invoke(); 
     }
 
+    /// <summary>
+    /// Adds a purchased or rewarded <see cref="ItemData"/> (weapon, consumable, or unique relic) to the player's inventory.
+    /// </summary>
     public void AddPurchasedItem(ItemData item)
     {
         if (item == null) return;
@@ -194,12 +213,12 @@ public class PlayerStats : MonoBehaviour
         }
         else if (item.itemType == ItemType.Consumable)
         {
-            // Consumable musí byť ConsumableData asset (TryAddConsumable už zavolá OnConsumablesChanged)
+            // TryAddConsumable already invokes OnConsumablesChanged on success.
             if (item is ConsumableData consumable) TryAddConsumable(consumable);
         }
         else if (item.itemType == ItemType.Relic)
         {
-            // Každú relikviu môže mať hráč najviac raz
+            // Each relic type can only be owned once per run.
             if (HasRelicItem(item)) return;
             relics.Add(item);
             uniqueRelics.Add(item);
@@ -207,7 +226,9 @@ public class PlayerStats : MonoBehaviour
         }
     }
 
-    // Nahradí zbraň na danom indexe (napr. zväčšenou kópiou po upgrade - originálny asset sa nemení)
+    /// <summary>
+    /// Replaces the weapon at <paramref name="index"/> (e.g., with an upgraded runtime clone so the source asset stays intact).
+    /// </summary>
     public void ReplaceWeapon(int index, GridPreset newWeapon)
     {
         if (newWeapon == null || index < 0 || index >= unlockedWeapons.Count) return;
@@ -215,7 +236,9 @@ public class PlayerStats : MonoBehaviour
         OnWeaponsChanged?.Invoke();
     }
 
-    // Vráti relikviu s daným efektom, ak ju hráč má (inak null)
+    /// <summary>
+    /// Returns the owned relic providing <paramref name="effect"/>, or <c>null</c> if not owned.
+    /// </summary>
     public ItemData GetRelic(RelicEffect effect)
     {
         if (effect == RelicEffect.None) return null;
@@ -224,14 +247,16 @@ public class PlayerStats : MonoBehaviour
 
     public bool HasRelic(RelicEffect effect) => GetRelic(effect) != null;
 
-    // Či hráč už vlastní túto konkrétnu relikviu (každý druh relikvie sa dá mať len raz)
+    /// <summary>
+    /// Returns <c>true</c> if the player already owns an equivalent relic.
+    /// </summary>
     public bool HasRelicItem(ItemData relic)
     {
         if (relic == null) return false;
         return relics.Exists(r => IsSameRelic(r, relic));
     }
 
-    // Rovnaký asset, alebo rovnaká ikona (relikvie z truhlice vytvorené za behu sú nové inštancie)
+    // Matches either the same asset reference or the same icon (chest relics instantiated at runtime are distinct instances).
     public static bool IsSameRelic(ItemData a, ItemData b)
     {
         if (a == null || b == null) return false;
@@ -239,7 +264,9 @@ public class PlayerStats : MonoBehaviour
         return a.icon != null && a.icon == b.icon;
     }
 
-    // Zoznam relikvií bez tých, ktoré už hráč má (pre ponuku v obchode / truhlici)
+    /// <summary>
+    /// Filters out relics already owned by the player when building shop or chest pools.
+    /// </summary>
     public static List<ItemData> WithoutOwnedRelics(List<ItemData> source)
     {
         var result = new List<ItemData>();
@@ -253,7 +280,7 @@ public class PlayerStats : MonoBehaviour
         return result;
     }
 
-    // Rovnaká zbraň: rovnaký asset, alebo rovnaká ikona (zväčšená/otočená zbraň je kópia s rovnakou ikonou)
+    // Matches either the same asset reference or the same icon (expanded/rotated weapons are runtime clones sharing the icon).
     public static bool IsSameWeapon(GridPreset a, GridPreset b)
     {
         if (a == null || b == null) return false;
@@ -261,7 +288,9 @@ public class PlayerStats : MonoBehaviour
         return a.weaponIcon != null && a.weaponIcon == b.weaponIcon;
     }
 
-    // Či hráč už má zbraň, ktorú predáva tento predmet z obchodu
+    /// <summary>
+    /// Returns <c>true</c> if the player already owns the weapon represented by <paramref name="weaponItem"/>.
+    /// </summary>
     public bool HasWeaponItem(ItemData weaponItem)
     {
         if (weaponItem == null || weaponItem.itemType != ItemType.Weapon) return false;
@@ -271,7 +300,9 @@ public class PlayerStats : MonoBehaviour
             || (weaponItem.icon != null && w != null && w.weaponIcon == weaponItem.icon));
     }
 
-    // Zoznam zbraní bez tých, ktoré už hráč má (pre ponuku v obchode)
+    /// <summary>
+    /// Filters out weapons already owned by the player when building shop offerings.
+    /// </summary>
     public static List<ItemData> WithoutOwnedWeapons(List<ItemData> source)
     {
         var result = new List<ItemData>();
@@ -285,18 +316,22 @@ public class PlayerStats : MonoBehaviour
         return result;
     }
 
-    // Predaj zbrane (krížik v obchode) - zbraň sa odstráni a hráč dostane späť refund goldov
+    /// <summary>
+    /// Sells the weapon at <paramref name="index"/> and refunds gold, keeping at least one weapon in the player's loadout.
+    /// </summary>
     public void SellWeapon(int index, int refund)
     {
-        // Hráč musí mať vždy aspoň jednu zbraň
+        // Always keep at least one weapon so the player is never left unarmed.
         if (index < 0 || index >= unlockedWeapons.Count || unlockedWeapons.Count <= 1) return;
         RemoveWeapon(index);
         if (refund > 0) AddMoney(refund);
     }
 
-    // --- MODULÁRNE MODIFIKÁTORY Z RELIKVIÍ (sčítavajú sa cez všetky vlastnené relikvie) ---
+    // --- MODULAR RELIC MODIFIERS (aggregated across all owned relics) ---
 
-    // Maximálna stamina vrátane pasívnych bonusov z relikvií
+    /// <summary>
+    /// Returns maximum stamina including passive bonuses from all owned relics (clamped to at least 1).
+    /// </summary>
     public int GetEffectiveMaxStamina()
     {
         int total = maxStamina;
@@ -307,7 +342,9 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, total);
     }
 
-    // Trvalé zvýšenie max staminy (napr. Stamina upgrade v obchode)
+    /// <summary>
+    /// Permanently modifies base maximum stamina (e.g., from a shop upgrade).
+    /// </summary>
     public void AddMaxStamina(int amount)
     {
         if (amount == 0) return;
@@ -315,7 +352,9 @@ public class PlayerStats : MonoBehaviour
         OnStaminaChanged?.Invoke();
     }
 
-    // Koľko percent Max HP sa vylieči po vyhranom encountri (Časa), sčítané cez všetky relikvie
+    /// <summary>
+    /// Returns the total fraction of Max HP healed after winning an encounter, summed across all relics and clamped to [0, 1].
+    /// </summary>
     public float GetHealAfterEncounter()
     {
         float total = 0f;
@@ -326,7 +365,9 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Clamp01(total);
     }
 
-    // Celková zľava v obchode pre daný typ predmetu (stackuje sa, napr. 30 % + 50 % = 80 %, max 90 %)
+    /// <summary>
+    /// Returns the combined shop discount fraction for <paramref name="itemType"/> across all relics, capped at 90%.
+    /// </summary>
     public float GetShopDiscount(ItemType itemType)
     {
         float totalDiscount = 0f;
@@ -337,7 +378,9 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Clamp(totalDiscount, 0f, 0.9f);
     }
 
-    // Výsledná cena predmetu po započítaní zliav z relikvií
+    /// <summary>
+    /// Calculates the final shop price after applying relic discounts (minimum 1 gold for positive base prices).
+    /// </summary>
     public int GetDiscountedPrice(int basePrice, ItemType itemType)
     {
         if (basePrice <= 0) return 0;
@@ -346,7 +389,9 @@ public class PlayerStats : MonoBehaviour
         return Mathf.Max(1, Mathf.RoundToInt(basePrice * (1f - discount)));
     }
 
-    // Výsledná odmena v goldoch po započítaní náhodných/percentuálnych bonusov z relikvií
+    /// <summary>
+    /// Calculates the final post-combat gold reward after rolling percentage bonuses from owned relics.
+    /// </summary>
     public int CalculateGoldReward(int baseGold)
     {
         if (baseGold <= 0) return 0;
@@ -365,7 +410,9 @@ public class PlayerStats : MonoBehaviour
         return Mathf.RoundToInt(baseGold * (1f + totalBonusPercent));
     }
 
-    // Zistí, či niektorá z hráčových relikvií neutralizuje daný živel nepriateľa (napr. Lava -> Basic)
+    /// <summary>
+    /// Returns <c>true</c> if any owned relic neutralizes the given enemy <see cref="BlockElement"/> into <see cref="BlockElement.Basic"/>.
+    /// </summary>
     public bool IsEnemyElementNeutralized(BlockElement element)
     {
         if (element == BlockElement.None || element == BlockElement.Basic) return false;
@@ -385,7 +432,9 @@ public class PlayerStats : MonoBehaviour
         }
     }
 
-    // Vráti false, ak je inventár plný (napr. obchod potom nákup nepovolí)
+    /// <summary>
+    /// Attempts to add a consumable to the player's pouch; returns <c>false</c> if the inventory is full.
+    /// </summary>
     public bool TryAddConsumable(ConsumableData consumable)
     {
         if (consumable == null || consumables.Count >= maxConsumables) return false;
@@ -396,8 +445,8 @@ public class PlayerStats : MonoBehaviour
         return true;
     }
 
-    // --- ŠTATISTIKY RUNU ---
-    // Volať z miest, kde sa daná vec stane (encounter, shop, meadow, súboj)
+    // --- RUN STATISTICS ---
+    // Invoked by encounter, shop, meadow, and combat systems as run events occur.
 
     public void RecordEncounterVisited() => encountersVisited++;
     public void RecordShopVisited() => shopsVisited++;
@@ -424,13 +473,15 @@ public class PlayerStats : MonoBehaviour
         uniqueRelics.Clear();
     }
 
-    // Zavolá sa po použití consumable v súboji
+    // Removes a used consumable from the player's pouch and notifies UI listeners.
     public void RemoveConsumable(ConsumableData consumable)
     {
         if (consumables.Remove(consumable)) OnConsumablesChanged?.Invoke();
     }
 
-    // Doplní všetky odomknuté Max HP políčka hráča na maximálnu hrúbku (3)
+    /// <summary>
+    /// Restores all unlocked player health-grid cells to their preset maximum thickness (clamped to 1..3).
+    /// </summary>
     public void HealToMax()
     {
         if (playerHealthPreset != null)
@@ -446,7 +497,7 @@ public class PlayerStats : MonoBehaviour
                     CellSetup cell = playerHealthPreset.GetCell(x, y);
                     if (cell.element != BlockElement.None)
                     {
-                        // Hrúbka v presete = maximum políčka (1 až 3)
+                        // Preset thickness defines the cell's Max HP (1 to 3).
                         playerCurrentHp[y * width + x] = Mathf.Clamp(cell.thickness, 1, 3);
                     }
                 }

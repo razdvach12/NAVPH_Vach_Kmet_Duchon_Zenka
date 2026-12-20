@@ -1,11 +1,14 @@
 using UnityEngine;
 using System.Collections;
 
+/// <summary>
+/// Animates the treasure chest UI with continuous subtle breathing and periodic sudden mimic-like twitches.
+/// </summary>
 public class ChestShaking : MonoBehaviour
 {
     private RectTransform rectTransform;
     
-    // Pôvodné hodnoty na návrat do normálu
+    // Resting transform values used to snap the chest back into place after each shake.
     private Vector2 originalPosition;
     private Quaternion originalRotation;
     private Vector3 originalScale;
@@ -33,18 +36,18 @@ public class ChestShaking : MonoBehaviour
     {
         rectTransform = GetComponent<RectTransform>();
         
-        // Zapamätáme si pôvodné hodnoty, aby truhla neušla z obrazovky
+        // Cache resting transform values so repeated shakes never drift across the screen.
         originalPosition = rectTransform.anchoredPosition;
         originalRotation = rectTransform.localRotation;
         originalScale = rectTransform.localScale;
 
-        // Spustíme nekonečnú slučku trasenia
+        // Run the periodic twitch loop continuously while active.
         StartCoroutine(MimicRoutine());
     }
 
     private void Update()
     {
-        // Jemné pulzovanie (dýchanie), kým truhla čaká
+        // Gentle idle sinusoidal breathing scale while waiting between twitches.
         if (enableBreathing)
         {
             float breath = Mathf.Sin(Time.time * breathSpeed) * breathAmount;
@@ -56,28 +59,26 @@ public class ChestShaking : MonoBehaviour
     {
         while (true)
         {
-            // 1. Čakáme náhodný čas (truhla sa tvári nenápadne)
+            // 1. Wait a random idle interval before twitching.
             float waitTime = Random.Range(minTimeBetweenShakes, maxTimeBetweenShakes);
             yield return new WaitForSeconds(waitTime);
 
-            // 2. Náhly agresívny záchvev
+            // 2. Sudden rapid position and rotation jitter.
             float elapsed = 0f;
             while (elapsed < shakeDuration)
             {
                 elapsed += Time.deltaTime;
 
-                // Generovanie náhodnej pozície a rotácie
                 Vector2 randomOffset = Random.insideUnitCircle * shakeIntensity;
                 float randomRot = Random.Range(-shakeRotation, shakeRotation);
 
-                // Aplikovanie otrasu
                 rectTransform.anchoredPosition = originalPosition + randomOffset;
                 rectTransform.localRotation = originalRotation * Quaternion.Euler(0, 0, randomRot);
 
-                yield return null; // Počkáme na ďalší frame
+                yield return null;
             }
 
-            // 3. Okamžitý návrat do pôvodnej (nevinnej) pózy
+            // 3. Snap immediately back to the resting pose.
             rectTransform.anchoredPosition = originalPosition;
             rectTransform.localRotation = originalRotation;
         }

@@ -2,7 +2,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Automaticky vykreslí rámik pod každý viditeľný relic / consumable v Journale (aj pri premenlivom počte).
+/// <summary>
+/// Dynamically pools and positions decorative background frames behind every visible relic and consumable icon
+/// in the map Journal UI, adapting automatically as inventory counts change.
+/// </summary>
 public class JournalItemFrameDecorator : MonoBehaviour
 {
 	[Header("Kontajnery v PlayerSection (Relics, Consumables)")]
@@ -11,7 +14,7 @@ public class JournalItemFrameDecorator : MonoBehaviour
 	[Header("Vizuál rámika")]
 	public Sprite frameSprite;
 	public Color frameColor = Color.white;
-	public Image.Type imageType = Image.Type.Simple; // Ak si rámik 9-sliceneš, prepni na Sliced
+	public Image.Type imageType = Image.Type.Simple; // Switch to Sliced when using a 9-sliced frame sprite.
 	[Tooltip("O koľko pixelov bude rámik väčší než samotná ikonka")]
 	public Vector2 framePadding = new Vector2(18f, 18f);
 	[Tooltip("Vynúti štvorcový rámik podľa dlhšej strany ikonky")]
@@ -81,7 +84,7 @@ public class JournalItemFrameDecorator : MonoBehaviour
 			rt.pivot = new Vector2(0.5f, 0.5f);
 
 			Image img = go.GetComponent<Image>();
-			img.raycastTarget = false; // Nesmie blokovať dvojklik na itemy
+			img.raycastTarget = false; // Must not block double-click info triggers on the item slots.
 			framePool.Add(img);
 		}
 

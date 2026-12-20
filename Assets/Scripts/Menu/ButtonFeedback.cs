@@ -3,12 +3,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Pekná odozva tlačidiel (rovnaká pre všetky tlačidlá v hre):
-//  • Hover  – tlačidlo sa jemne zväčší
-//  • Stlačenie – tlačidlo sa "zatlačí" (zmenší)
-//  • Pustenie – tlačidlo pruží späť s malým prekmitom, ako keby naozaj cvaklo
-// Pridáva sa AUTOMATICKY ku každému Button v každej scéne (viď ButtonFeedbackInstaller nižšie).
-// Ak ho na nejakom tlačidle nechceš, pridaj naň komponent "No Button Feedback".
+/// <summary>
+/// Provides consistent spring-driven hover/press scale feedback and optional 9-sliced outer glow across all UI buttons.
+/// Automatically attached to every <see cref="Button"/> in every loaded scene by <see cref="ButtonFeedbackInstaller"/>
+/// unless opted out via <see cref="NoButtonFeedback"/>.
+/// </summary>
 [DisallowMultipleComponent]
 public class ButtonFeedback : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
@@ -41,13 +40,13 @@ public class ButtonFeedback : MonoBehaviour,
     private bool hovered;
     private bool pressed;
 
-    // Pružina pre mierku (poloha + rýchlosť)
+    // Spring state driving smooth scale transitions (scale factor + velocity).
     private float currentScale = 1f;
     private float scaleVelocity;
     private bool scaleAnimating;
 
     private Image glow;
-    private float glowAmount; // 0..1
+    private float glowAmount; // Normalized glow blend (0..1).
 
     private void Awake()
     {
@@ -93,7 +92,7 @@ public class ButtonFeedback : MonoBehaviour,
     {
         if (!pressed) return;
         pressed = false;
-        // "Cvaknutie" - pružina dostane impulz smerom von, tlačidlo pekne odskočí
+        // Apply an outward spring velocity impulse on release for a tactile click bounce.
         scaleVelocity += 2.5f * bounciness * scaleSpeed * 0.1f;
     }
 
@@ -106,14 +105,14 @@ public class ButtonFeedback : MonoBehaviour,
 
         if (!scaleAnimating && target == 1f)
         {
-            // V pokoji mierku nechávame tak (ak ju mení iný skript, zoberieme ju ako novú základnú)
+            // Track external scale changes as the new resting baseline while idle.
             baseScale = transform.localScale;
         }
         else
         {
             scaleAnimating = true;
 
-            // Tlmená pružina - plynulý pohyb s malým prekmitom
+            // Damped harmonic spring producing smooth motion with configurable overshoot.
             float stiffness = scaleSpeed * scaleSpeed;
             float damping = 2f * scaleSpeed * (1f - bounciness * 0.6f);
             scaleVelocity += (target - currentScale) * stiffness * dt;
@@ -124,12 +123,12 @@ public class ButtonFeedback : MonoBehaviour,
             {
                 currentScale = target;
                 scaleVelocity = 0f;
-                if (target == 1f) scaleAnimating = false; // späť v pokoji
+                if (target == 1f) scaleAnimating = false; // Back at rest.
             }
             transform.localScale = baseScale * currentScale;
         }
 
-        // Žiara
+        // Optional hover/press glow.
         float glowTarget = active && (hovered || pressed) ? (pressed ? pressedGlowBoost : 1f) : 0f;
         glowAmount = Mathf.MoveTowards(glowAmount, glowTarget, dt * 6f);
         UpdateGlow();
@@ -146,7 +145,7 @@ public class ButtonFeedback : MonoBehaviour,
         if (glow == null && !CreateGlow()) return;
         if (!glow.gameObject.activeSelf) glow.gameObject.SetActive(true);
 
-        // Žiara sleduje polohu, veľkosť aj mierku tlačidla
+        // Keep the sibling glow aligned with the button's position, rotation, size, and scale.
         RectTransform g = glow.rectTransform;
         g.anchorMin = rect.anchorMin;
         g.anchorMax = rect.anchorMax;
@@ -163,9 +162,7 @@ public class ButtonFeedback : MonoBehaviour,
         glow.color = c;
     }
 
-    // Žiara len pre "klasické" tlačidlá. Postavy a objekty s vlastným outlinom (AvatarOutline,
-    // BreathingOutline, materiál s outline shaderom) sa len zväčšujú - obdĺžniková žiara by za
-    // priehľadným obrázkom vyzerala ako box.
+    // Suppresses rectangular glow on sprites that already use silhouette outlines (AvatarOutline, BreathingOutline, or outline shaders).
     private bool? glowAllowed;
     private bool GlowAllowed
     {
@@ -188,7 +185,7 @@ public class ButtonFeedback : MonoBehaviour,
         }
     }
 
-    // Žiara je súrodenec tesne pred tlačidlom -> vykreslí sa za ním
+    // Places the glow Image as the preceding sibling so it renders directly behind the button.
     private bool CreateGlow()
     {
         if (!GlowAllowed) return false;
@@ -200,17 +197,17 @@ public class ButtonFeedback : MonoBehaviour,
         g.SetParent(rect.parent, false);
         g.SetSiblingIndex(rect.GetSiblingIndex());
 
-        go.GetComponent<LayoutElement>().ignoreLayout = true; // nerozbije Layout Group rodiča
+        go.GetComponent<LayoutElement>().ignoreLayout = true; // Do not disturb parent LayoutGroups.
 
         glow = go.GetComponent<Image>();
         glow.sprite = GetGlowSprite();
         glow.type = Image.Type.Sliced;
-        glow.raycastTarget = false; // nesmie zachytávať kliky
+        glow.raycastTarget = false; // Never intercept pointer clicks.
         glow.color = new Color(glowColor.r, glowColor.g, glowColor.b, 0f);
         return true;
     }
 
-    // Mäkký zaoblený obdĺžnik (9-slice) - žiara sa prispôsobí hocijakému tvaru tlačidla
+    // Generates a shared 9-sliced rounded-rectangle halo sprite that adapts to any button dimensions.
     private static Sprite GetGlowSprite()
     {
         if (glowSprite != null) return glowSprite;
@@ -226,12 +223,12 @@ public class ButtonFeedback : MonoBehaviour,
         {
             for (int x = 0; x < size; x++)
             {
-                // Vzdialenosť od vnútorného obdĺžnika (= okraj tlačidla): 0 na okraji, 1 na okraji textúry
+                // Distance outside the inner button rect: 0 along the button border, 1 at the outer texture edge.
                 float dx = Mathf.Max(0f, Mathf.Max(border - (x + 0.5f), (x + 0.5f) - (size - border)));
                 float dy = Mathf.Max(0f, Mathf.Max(border - (y + 0.5f), (y + 0.5f) - (size - border)));
                 bool inside = dx <= 0f && dy <= 0f;
                 float d = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / border);
-                // Prstenec: vnútri (pod tlačidlom) priehľadné, najsilnejšie pri okraji, von mäkko slabne
+                // Hollow halo ring: transparent underneath the button, brightest at the border, and smoothly fading outward.
                 float a = inside ? 0f : 1f - Mathf.SmoothStep(0f, 1f, d);
                 a *= a;
                 px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
@@ -247,7 +244,9 @@ public class ButtonFeedback : MonoBehaviour,
     }
 }
 
-// Po načítaní každej scény pridá ButtonFeedback ku všetkým tlačidlám
+/// <summary>
+/// Automatically attaches <see cref="ButtonFeedback"/> to every UI <see cref="Button"/> across all loaded scenes.
+/// </summary>
 public static class ButtonFeedbackInstaller
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -255,7 +254,7 @@ public static class ButtonFeedbackInstaller
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
-        AttachAll(); // prvá scéna je už načítaná
+        AttachAll(); // Process buttons in the initially loaded scene as well.
     }
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => AttachAll();
@@ -268,7 +267,9 @@ public static class ButtonFeedbackInstaller
         }
     }
 
-    // Dá sa zavolať aj pre tlačidlá vytvorené až počas hry
+    /// <summary>
+    /// Attaches <see cref="ButtonFeedback"/> to a single button (can also be called for buttons instantiated dynamically at runtime).
+    /// </summary>
     public static void Attach(Button b)
     {
         if (b == null || !(b.transform is RectTransform)) return;

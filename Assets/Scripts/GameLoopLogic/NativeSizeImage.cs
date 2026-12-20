@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Drží Image v natívnej veľkosti spritu (Set Native Size) aj keď sprite mení Animator.
-// keepBottom = spodná hrana ostáva na mieste (postava stojí na podstavci aj keď sa zmení veľkosť).
+/// <summary>
+/// Keeps a UI <see cref="Image"/> sized to its sprite's native dimensions, even when animated by an Animator.
+/// Optionally anchors the bottom edge so characters stay grounded on pedestals across frame size changes.
+/// </summary>
 [RequireComponent(typeof(Image))]
 public class NativeSizeImage : MonoBehaviour
 {
@@ -18,7 +20,7 @@ public class NativeSizeImage : MonoBehaviour
 
         if (keepBottom)
         {
-            // Pivot na spodný stred bez posunu objektu - zmena veľkosti potom rastie smerom hore
+            // Shift the pivot to bottom-center while compensating position so resizing grows upward from the base.
             RectTransform rt = image.rectTransform;
             Vector2 newPivot = new Vector2(0.5f, 0f);
             Vector2 delta = newPivot - rt.pivot;
@@ -35,6 +37,9 @@ public class NativeSizeImage : MonoBehaviour
         if (image.sprite != lastSprite) Apply();
     }
 
+    /// <summary>
+    /// Applies the current sprite's native pixel dimensions to the <see cref="Image"/>.
+    /// </summary>
     public void Apply()
     {
         if (image == null) image = GetComponent<Image>();

@@ -1,5 +1,9 @@
 using UnityEngine;
 
+/// <summary>
+/// Represents a single coordinate cell within a <see cref="GridManager"/>, holding an optional <see cref="SlotValue"/>
+/// block and rendering cell highlights, Max HP / weapon footprint borders, shield icons, and projected damage labels.
+/// </summary>
 public class GridSlot : MonoBehaviour
 {
     public int x { get; private set; }
@@ -8,16 +12,16 @@ public class GridSlot : MonoBehaviour
 
     public SlotValue currentBlock;
 
-    // Či toto políčko patrí do Max HP (z presetu postavy alebo odomknuté upgradom, nie dočasný rast Nature)
+    // True when this cell belongs to permanent Max HP (from the base preset or an upgrade, excluding temporary Nature growth).
     public bool isMaxHp { get; private set; }
 
-    // Políčko je odomknuté v Max HP (aj keď je práve zničené na 0)
+    // True when this cell is an unlocked Max HP cell (even if currently depleted to 0 HP).
     public bool IsUnlockedMaxHp => isMaxHp && currentBlock != null;
 
-    // Políčko má aktuálne život > 0
+    // True when this cell currently holds a block with HP > 0.
     public bool HasAliveBlock => currentBlock != null && currentBlock.IsAlive;
 
-    // Políčko sa dá liečiť potionom (je súčasťou Max HP a nemá plnú hrúbku)
+    // True when this cell belongs to Max HP and is below its maximum thickness.
     public bool CanBeHealed => IsUnlockedMaxHp && currentBlock.thickness < currentBlock.maxThickness;
 
     [SerializeField] private SpriteRenderer slotRenderer;
@@ -46,7 +50,9 @@ public class GridSlot : MonoBehaviour
         isMaxHp = value;
     }
 
-    // Zobrazí biele čiary po obvode Max HP na tých stranách políčka, kde nesusedí s iným Max HP políčkom
+    /// <summary>
+    /// Updates the Max HP perimeter edge lines on sides where this cell does not border another Max HP cell of the same owner.
+    /// </summary>
     public void SetMaxHpOutline(bool top, bool bottom, bool left, bool right, float spacing, float thickness, Color color)
     {
         float halfSpacing = spacing * 0.5f;
@@ -70,7 +76,7 @@ public class GridSlot : MonoBehaviour
             new Vector3(thickness, length, 1f), color);
     }
 
-    // Obrys zbrane pri mierení na grid nepriateľov - čiary po obvode tvaru zbrane (nad obrysom Max HP)
+    // Perimeter border renderers for weapon/attack footprint previews (rendered above the Max HP outline).
     private SpriteRenderer weaponTopBorder;
     private SpriteRenderer weaponBottomBorder;
     private SpriteRenderer weaponLeftBorder;
@@ -108,7 +114,7 @@ public class GridSlot : MonoBehaviour
         if (weaponRightBorder != null) weaponRightBorder.gameObject.SetActive(false);
     }
 
-    // sortingOrder 6 = nad GridSlot (2) aj nad všetkými vrstvami HP vežičky (3, 4, 5)
+    // sortingOrder 6 renders above GridSlot (2) and all three HP tower layers (3, 4, 5).
     private void UpdateBorderEdge(ref SpriteRenderer borderRenderer, string edgeName, bool active, Vector3 localPos, Vector3 localScale, Color color, int sortingOrder = 6)
     {
         if (!active)
@@ -166,7 +172,7 @@ public class GridSlot : MonoBehaviour
         return s_whitePixelSprite;
     }
 
-    // Ikonka štítu (Shield of Courage) - políčko je toto kolo chránené pred damagom
+    // Shield of Courage icon overlay indicating that this cell is immune to damage for the current round.
     private SpriteRenderer shieldIcon;
 
     public void SetShieldIcon(Sprite icon)
@@ -183,12 +189,12 @@ public class GridSlot : MonoBehaviour
             go.transform.SetParent(transform, false);
             go.transform.localPosition = new Vector3(0f, 0f, -0.05f);
             shieldIcon = go.AddComponent<SpriteRenderer>();
-            shieldIcon.sortingOrder = 15; // nad blokmi, pod číslom damagu
+            shieldIcon.sortingOrder = 15; // Above tower blocks, below the damage label.
         }
 
         shieldIcon.sprite = icon;
 
-        // Ikonka zaberie ~70 % políčka bez ohľadu na veľkosť sprite-u
+        // Fit the shield icon uniformly to ~70% of the slot regardless of source sprite dimensions.
         Vector2 size = icon.bounds.size;
         float maxSide = Mathf.Max(size.x, size.y);
         float scale = maxSide > 0f ? 0.7f / maxSide : 1f;
@@ -197,10 +203,10 @@ public class GridSlot : MonoBehaviour
         shieldIcon.gameObject.SetActive(true);
     }
 
-    // Číslo damagu na políčku pri náhľade zbrane aj útoku nepriateľa (zobrazí sa iba pri damage > 1, 0 = skryť)
+    // World-space numeric label showing projected damage/healing during previews (shown only for values > 1; <= 1 hides it).
     private TMPro.TextMeshPro damageLabel;
 
-    // Rovnaký font ako väčšina hry (asset je v TextMesh Pro/Resources/Fonts & Materials)
+    // Shared pixel font loaded from TextMesh Pro/Resources/Fonts & Materials.
     private const string DamageLabelFontPath = "Fonts & Materials/PressStart2P-Regular SDF";
     private static TMPro.TMP_FontAsset s_damageLabelFont;
 
@@ -226,7 +232,7 @@ public class GridSlot : MonoBehaviour
             damageLabel.color = Color.white;
             damageLabel.outlineWidth = 0.25f;
             damageLabel.outlineColor = Color.black;
-            damageLabel.sortingOrder = 20; // nad blokmi aj okrajmi políčka
+            damageLabel.sortingOrder = 20; // Above blocks, borders, and shield icons.
             damageLabel.rectTransform.sizeDelta = new Vector2(1f, 1f);
         }
 

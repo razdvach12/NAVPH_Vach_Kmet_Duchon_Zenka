@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Constrains the minimum and maximum occurrences of a room type along every generated path within a floor range.
+/// </summary>
 [System.Serializable]
 public class PathCountRule
 {
@@ -15,6 +18,9 @@ public class PathCountRule
 	public int maxFloor = 10;
 }
 
+/// <summary>
+/// Enforces a minimum number of intervening nodes along connected paths before the same room type may repeat.
+/// </summary>
 [System.Serializable]
 public class CooldownRule
 {
@@ -23,7 +29,9 @@ public class CooldownRule
 	public int minDistanceBetween = 2;
 }
 
-// Koľko miestností daného typu má byť na CELEJ mape (náhodne medzi min a max)
+/// <summary>
+/// Constrains the total global count (rolled between <see cref="min"/> and <see cref="max"/>) and floor range for a room type across the whole map.
+/// </summary>
 [System.Serializable]
 public class RoomCountRule
 {
@@ -38,7 +46,9 @@ public class RoomCountRule
 	public int maxFloor = 11;
 }
 
-// Celé poschodie bude vždy tohto typu (napr. 0 = Encounter, posledné = Rest)
+/// <summary>
+/// Forces every node on a specific floor index to be assigned a fixed <see cref="NodeType"/> (e.g., floor 0 = Encounter).
+/// </summary>
 [System.Serializable]
 public class FixedFloorRule
 {
@@ -47,7 +57,9 @@ public class FixedFloorRule
 	public NodeType nodeType = NodeType.Encounter;
 }
 
-// Akú obtiažnosť majú Encountery na daných poschodiach
+/// <summary>
+/// Maps an inclusive floor range to a combat <see cref="RoomDifficulty"/> for standard Encounter nodes.
+/// </summary>
 [System.Serializable]
 public class EncounterDifficultyRule
 {
@@ -56,8 +68,14 @@ public class EncounterDifficultyRule
 	public RoomDifficulty difficulty = RoomDifficulty.Easy;
 }
 
+/// <summary>
+/// Validates cooldown spacing constraints along forward and backward graph edges during procedural room assignment.
+/// </summary>
 public static class MapRuleValidator
 {
+	/// <summary>
+	/// Returns <c>true</c> if placing <paramref name="typeToPlace"/> on <paramref name="targetNode"/> satisfies all configured <see cref="CooldownRule"/> distances.
+	/// </summary>
 	public static bool CanPlaceNodeType(
 		MapNodeData targetNode,
 		NodeType typeToPlace,

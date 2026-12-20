@@ -2,8 +2,10 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Jednotný detektor dvojkliku na UI sloty (relikvie, zbrane mimo súboja, consumables mimo súboja, odmeny v truhle).
-// Pri dvojkliku zobrazí popis predmetu v hráčovej bubline (PlayerInfoBubble).
+/// <summary>
+/// Unified double-click detector for UI slots (relics, non-combat weapons/consumables, chest rewards).
+/// Displays the assigned item or weapon description via <see cref="PlayerInfoBubble"/> when double-clicked.
+/// </summary>
 public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
 {
     public ItemData itemData;
@@ -14,6 +16,9 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
 
     private float lastClickTime = -10f;
 
+    /// <summary>
+    /// Binds an <see cref="ItemData"/> entry for double-click inspection and clears any weapon preset.
+    /// </summary>
     public void SetItem(ItemData item)
     {
         itemData = item;
@@ -21,6 +26,9 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
         lastClickTime = -10f;
     }
 
+    /// <summary>
+    /// Binds a <see cref="GridPreset"/> weapon for double-click inspection and clears any item entry.
+    /// </summary>
     public void SetWeapon(GridPreset preset)
     {
         weaponPreset = preset;
@@ -28,6 +36,9 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
         lastClickTime = -10f;
     }
 
+    /// <summary>
+    /// Clears all bound inspection data and resets the double-click timer.
+    /// </summary>
     public void Clear()
     {
         itemData = null;
@@ -45,7 +56,7 @@ public class DoubleClickInfoTrigger : MonoBehaviour, IPointerClickHandler
         if (eventData == null || eventData.button != PointerEventData.InputButton.Left) return;
         if (itemData == null && weaponPreset == null) return;
 
-        // Počas mierenia upgradom (napr. výber zbrane na Bonus Weapon size) nezasahujeme
+        // Suppress inspection clicks while an upgrade targeting mode (e.g. Bonus Weapon Size) is active.
         if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting) return;
 
         if (ignoreClicksOnButtons && ClickedInsideButton(eventData))

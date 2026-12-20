@@ -1,14 +1,14 @@
 using UnityEngine;
 
-//toto je zakladna forma presetu pre tvorbu gridu
-
-
+/// <summary>
+/// Serializable configuration for a single cell inside a <see cref="GridPreset"/>.
+/// </summary>
 [System.Serializable]
 public struct CellSetup
 {
-    public BlockElement element; // None = prázdne miesto, Basic, Lava, Ice, Rock, Nature
+    public BlockElement element; // None = empty cell; otherwise Basic, Lava, Ice, Rock, or Nature.
     [Range(1, 3)]
-    public int thickness;        // Hrúbka políčka 1 až 3
+    public int thickness;        // Cell HP or damage thickness (1 to 3).
 
     public enum Gridtype
     {
@@ -18,6 +18,9 @@ public struct CellSetup
     }
 }
 
+/// <summary>
+/// ScriptableObject defining a 2D cell pattern used for character/enemy health grids, weapon footprints, or healing consumables.
+/// </summary>
 [CreateAssetMenu(fileName = "NewGridPreset", menuName = "Combat/Grid Preset")]
 public class GridPreset : ScriptableObject
 {
@@ -31,7 +34,7 @@ public class GridPreset : ScriptableObject
     public CellSetup.Gridtype actionType = CellSetup.Gridtype.Character;
     public int staminaCost = 1;
     
-    // 1D pole reprezentujúce 2D mriežku (veľkosť = width * height)
+    // Flattened 1D array storing the 2D grid (length = width * height, row-major).
     public CellSetup[] cells = new CellSetup[25];
 
     public CellSetup GetCell(int x, int y)
@@ -43,7 +46,9 @@ public class GridPreset : ScriptableObject
         return new CellSetup { element = BlockElement.None, thickness = 1 };
     }
 
-    // Vytvorí dočasnú kópiu otočenú o 90° v smere hodinových ručičiek (originálny asset sa nemení)
+    /// <summary>
+    /// Creates a temporary runtime copy rotated 90 degrees clockwise without modifying the source asset.
+    /// </summary>
     public GridPreset CreateRotatedClockwise()
     {
         GridPreset rotated = CreateInstance<GridPreset>();
@@ -55,7 +60,7 @@ public class GridPreset : ScriptableObject
         rotated.staminaCost = staminaCost;
         rotated.cells = new CellSetup[width * height];
 
-        // (x, y) -> (height - 1 - y, x); riadky idú zhora nadol
+        // Map (x, y) -> (height - 1 - y, x) with rows ordered top-to-bottom.
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -67,7 +72,9 @@ public class GridPreset : ScriptableObject
         return rotated;
     }
 
-    // Kópia s prázdnym okrajom okolo (napr. pre pridanie políčka na okraj zbrane); originál sa nemení
+    /// <summary>
+    /// Creates a runtime copy surrounded by <paramref name="pad"/> empty border cells (e.g., to allow adding cells along a weapon's edge).
+    /// </summary>
     public GridPreset CreatePaddedCopy(int pad = 1)
     {
         GridPreset copy = CreateEmptyCopy(width + 2 * pad, height + 2 * pad);
@@ -81,7 +88,9 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
-    // Kópia orezaná na najmenší obdĺžnik, ktorý obsahuje všetky neprázdne políčka
+    /// <summary>
+    /// Creates a runtime copy cropped tightly to the minimal bounding rectangle of all non-empty cells.
+    /// </summary>
     public GridPreset CreateTrimmedCopy()
     {
         int minX = width, minY = height, maxX = -1, maxY = -1;
@@ -94,7 +103,7 @@ public class GridPreset : ScriptableObject
                 minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
             }
         }
-        if (maxX < 0) return CreatePaddedCopy(0); // Prázdny preset - nie je čo orezať
+        if (maxX < 0) return CreatePaddedCopy(0); // Empty preset — nothing to trim.
 
         GridPreset copy = CreateEmptyCopy(maxX - minX + 1, maxY - minY + 1);
         for (int x = 0; x < copy.width; x++)
@@ -107,7 +116,9 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
-    // Celkový damage zbrane = súčet damage (hrúbky) všetkých jej políčok
+    /// <summary>
+    /// Returns the total damage across all active cells in this weapon preset (sum of cell thicknesses).
+    /// </summary>
     public int GetTotalDamage()
     {
         int total = 0;
@@ -119,8 +130,10 @@ public class GridPreset : ScriptableObject
         return total;
     }
 
-    // Po upgrade zbrane: ak celkový damage prekročí hranicu pre jej aktuálnu cenu, stamina cost sa zvýši o 1.
-    // Cena 2 -> hranica 8, cena 3 -> hranica 15. Vráti true, ak sa cena zvýšila.
+    /// <summary>
+    /// Increments <see cref="staminaCost"/> if total weapon damage exceeds the threshold for its current tier
+    /// (cost 2 caps at 8 total damage; cost 3 caps at 15). Returns <c>true</c> if the cost increased.
+    /// </summary>
     public bool ApplyDamageStaminaIncrease()
     {
         if (GetTotalDamage() <= GetDamageStaminaLimit()) return false;
@@ -129,13 +142,15 @@ public class GridPreset : ScriptableObject
         return true;
     }
 
-    // Či by ďalší upgrade (každý pridá +1 damage) zvýšil stamina cost zbrane
+    /// <summary>
+    /// Returns <c>true</c> if adding +1 damage from the next weapon upgrade would push this weapon into a higher stamina cost tier.
+    /// </summary>
     public bool WouldNextUpgradeIncreaseStamina()
     {
         return GetTotalDamage() + 1 > GetDamageStaminaLimit();
     }
 
-    // Najvyšší celkový damage, pri ktorom zbraň ešte stojí svoju aktuálnu staminu
+    // Maximum total weapon damage allowed before staminaCost increases to the next tier.
     private int GetDamageStaminaLimit()
     {
         return staminaCost switch
@@ -170,7 +185,7 @@ public class GridPreset : ScriptableObject
         return copy;
     }
 
-    // Automaticky upraví veľkosť poľa, keď v Inspectore zmeníš width alebo height
+    // Automatically resizes the flattened cell array when width or height is modified in the Inspector.
     private void OnValidate()
     {
         int targetSize = Mathf.Max(1, width * height);

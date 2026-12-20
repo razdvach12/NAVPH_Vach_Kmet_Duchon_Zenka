@@ -1,9 +1,11 @@
-// Výber encountera z mapy - statický, aby prežil načítanie scény
+/// <summary>
+/// Holds the encounter configuration selected on the map across scene transitions.
+/// </summary>
 public static class EncounterSelection
 {
-    // Konkrétna room - má prednosť pred obtiažnosťou
+    // Specific room override; takes precedence over NextDifficulty when assigned.
     public static RoomData NextRoom;
 
-    // null = nič nebolo zvolené - použije sa hodnota z TurnManagera
+    // Target difficulty when no specific room is set (null falls back to TurnManager's Inspector value).
     public static RoomDifficulty? NextDifficulty;
 }

@@ -1,22 +1,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Stav mapy počas jednej hry - statický, aby prežil prechody medzi scénami.
-// Mapa sa vygeneruje pri odchode z výberu postavy a ostane rovnaká, kým sa hra neukončí / nezačne nová.
+/// <summary>
+/// Static cross-scene store holding the active run's generated map graph, current player node, and intro-pan flag.
+/// Generated when leaving character selection and preserved across room transitions until the run ends or resets.
+/// </summary>
 public static class MapRunState
 {
 	public static MapPreset Preset { get; private set; }
 	public static List<MapNodeData> Nodes { get; private set; }
 	public static MapNodeData BossNode { get; private set; }
 
-	// Uzol, na ktorom hráč práve stojí (null = ešte si nevybral prvý uzol)
+	// Node the player currently occupies (null before selecting a starting node on floor 0).
 	public static MapNodeData CurrentNode;
 
-	// Intro scroll (od bossa dole) sa pustí iba raz za hru
+	// Ensures the top-to-bottom intro pan plays at most once per run.
 	public static bool IntroPlayed;
 
 	public static bool HasActiveMap => Nodes != null && Nodes.Count > 0;
 
+	/// <summary>
+	/// Clears previous map state and procedurally generates a fresh run map from <paramref name="preset"/>.
+	/// </summary>
 	public static void StartNewRun(MapPreset preset)
 	{
 		Clear();
@@ -33,7 +38,9 @@ public static class MapRunState
 		BossNode = map.bossNode;
 	}
 
-	// Obnoví mapu z uloženej hry (SaveSystem)
+	/// <summary>
+	/// Restores a previously serialized map graph and player position from <see cref="SaveSystem"/>.
+	/// </summary>
 	public static void RestoreRun(MapPreset preset, List<MapNodeData> nodes, MapNodeData bossNode, MapNodeData currentNode, bool introPlayed)
 	{
 		Preset = preset;
@@ -43,6 +50,9 @@ public static class MapRunState
 		IntroPlayed = introPlayed;
 	}
 
+	/// <summary>
+	/// Clears all active map graph state.
+	/// </summary>
 	public static void Clear()
 	{
 		Preset = null;
@@ -52,7 +62,7 @@ public static class MapRunState
 		IntroPlayed = false;
 	}
 
-	// Vyčistí stav aj keď je v editore vypnutý Domain Reload (Enter Play Mode Options)
+	// Resets static state on entering Play Mode even when Editor Domain Reload is disabled.
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
 	private static void ResetOnPlay() => Clear();
 }

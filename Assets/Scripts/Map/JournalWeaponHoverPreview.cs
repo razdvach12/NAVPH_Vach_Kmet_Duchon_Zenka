@@ -2,6 +2,10 @@
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>
+/// Displays a weapon's cell footprint grid fitted inside its circular Journal weapon slot while hovered,
+/// temporarily fading out the weapon's 2D icon.
+/// </summary>
 public class JournalWeaponHoverPreview : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
 	[Header("Náhľadový grid (inštancia WeaponGrid v MapScene)")]

@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// Katalóg všetkých assetov, ktoré sa dajú uložiť (postavy, itemy, zbrane/gridy, mapy).
-// Save súbor neukladá celé assety, iba ich ID - pri načítaní sa asset nájde tu.
-//
-// Súbor Assets/Resources/SaveDatabase.asset sa vytvára a NAPĹŇA AUTOMATICKY
-// (pri každom spustení Play módu a pri builde) - ručne ho netreba upravovať.
-// Ručne: menu Tools -> Save System -> Refresh Save Database.
+/// <summary>
+/// Catalog mapping persistent Unity asset GUIDs to saveable ScriptableObjects (characters, items, weapons/grids, and map presets).
+/// Automatically generated and refreshed at <c>Assets/Resources/SaveDatabase.asset</c> on entering Play Mode and before builds
+/// (or manually via <c>Tools -&gt; Save System -&gt; Refresh Save Database</c>).
+/// </summary>
 public class SaveDatabase : ScriptableObject
 {
     public const string ResourcesPath = "SaveDatabase";
@@ -16,7 +15,7 @@ public class SaveDatabase : ScriptableObject
     [Serializable]
     public struct Entry
     {
-        public string id;   // GUID assetu - nemení sa ani pri premenovaní / presune súboru
+        public string id;   // Persistent Unity asset GUID (survives file renames and folder moves).
         public Object asset;
     }
 
@@ -28,6 +27,9 @@ public class SaveDatabase : ScriptableObject
 
     private static SaveDatabase cached;
 
+    /// <summary>
+    /// Loads and caches the global <see cref="SaveDatabase"/> asset from <c>Resources</c>.
+    /// </summary>
     public static SaveDatabase Get()
     {
         if (cached == null)
@@ -38,7 +40,7 @@ public class SaveDatabase : ScriptableObject
         return cached;
     }
 
-    // Editor po aktualizácii zoznamu zavolá, aby sa slovníky postavili znova
+    // Called by the Editor builder after refreshing entries so runtime lookup dictionaries rebuild on next access.
     public void Invalidate() => idByAsset = null;
 
     private void EnsureLookups()
@@ -63,7 +65,9 @@ public class SaveDatabase : ScriptableObject
         }
     }
 
-    // ID assetu, alebo null ak to nie je asset z katalógu (napr. kópia vytvorená počas hry)
+    /// <summary>
+    /// Returns the catalog GUID for <paramref name="asset"/>, or <c>null</c> if it is an unregistered runtime clone.
+    /// </summary>
     public string GetId(Object asset)
     {
         if (asset == null) return null;
@@ -71,6 +75,9 @@ public class SaveDatabase : ScriptableObject
         return idByAsset.TryGetValue(asset, out string id) ? id : null;
     }
 
+    /// <summary>
+    /// Resolves a catalog GUID back to its typed asset reference, or <c>null</c> if not found.
+    /// </summary>
     public T Find<T>(string id) where T : Object
     {
         if (string.IsNullOrEmpty(id)) return null;
@@ -78,7 +85,9 @@ public class SaveDatabase : ScriptableObject
         return assetById.TryGetValue(id, out Object asset) ? asset as T : null;
     }
 
-    // Pre kópie zbraní (zväčšené / otočené) - majú rovnaké meno ako originálny asset
+    /// <summary>
+    /// Finds the original catalog <see cref="GridPreset"/> matching <paramref name="gridName"/> (used to recover icons/templates for upgraded runtime clones).
+    /// </summary>
     public GridPreset FindGridByName(string gridName, CellSetup.Gridtype preferredType)
     {
         if (string.IsNullOrEmpty(gridName)) return null;

@@ -2,7 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Sekcia hráča v súboji: sloty zbraní vedľa gridu a sloty consumables pod gridom
+/// <summary>
+/// Manages world-space weapon and consumable slots in the player's combat section,
+/// including number-key (1-4) weapon hotkeys.
+/// </summary>
 public class PlayerLoadoutUI : MonoBehaviour
 {
     [Header("Sloty zbraní (zhora nadol)")]
@@ -13,22 +16,22 @@ public class PlayerLoadoutUI : MonoBehaviour
 
     private void Start()
     {
-        // Ak hráč prišiel z výberu postavy, dáme do slotov jeho zbrane.
-        // Inak (spustenie scény priamo v editore) ostanú zbrane nastavené v scéne.
+        // Populate weapon slots from PlayerStats when coming from character selection;
+        // otherwise keep whatever test presets are assigned in the scene.
         if (PlayerStats.Instance != null)
         {
             FillWeaponSlots(PlayerStats.Instance.unlockedWeapons);
         }
         RefreshWeaponIcons();
 
-        // Inventár consumables zatiaľ neexistuje - sloty sú prázdne
+        // Clear placeholder consumable sprites on startup.
         foreach (SpriteRenderer slot in consumableSlots)
         {
             if (slot != null) slot.sprite = null;
         }
     }
 
-    // Klávesy 1-4 vyberú zbraň z príslušného slotu
+    // Number keys 1-4 select the corresponding weapon slot.
     private void Update()
     {
         if (Keyboard.current == null || PauseMenu.IsPaused) return;
@@ -45,6 +48,9 @@ public class PlayerLoadoutUI : MonoBehaviour
         weaponSlots[index].SelectThisWeapon();
     }
 
+    /// <summary>
+    /// Assigns the provided list of weapon presets into the available weapon slots.
+    /// </summary>
     public void FillWeaponSlots(List<GridPreset> weapons)
     {
         for (int i = 0; i < weaponSlots.Count; i++)
@@ -54,7 +60,7 @@ public class PlayerLoadoutUI : MonoBehaviour
         }
     }
 
-    // Ikona v slote sa vezme z Weapon Icon zbrane
+    // Syncs each slot's SpriteRenderer with its assigned weapon preset icon.
     private void RefreshWeaponIcons()
     {
         foreach (WeaponButtonUI slot in weaponSlots)

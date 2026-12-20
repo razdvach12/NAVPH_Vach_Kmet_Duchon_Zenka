@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Room category represented by a node on the overworld map.
+/// </summary>
 public enum NodeType
 {
 	Encounter,
@@ -13,6 +16,10 @@ public enum NodeType
 	MediumEncounter
 }
 
+/// <summary>
+/// Runtime data for a single node in the generated map graph, storing its grid coordinates, room type,
+/// outgoing path connections, UI button references, and visited/revealed state.
+/// </summary>
 public class MapNodeData
 {
 	public int x;

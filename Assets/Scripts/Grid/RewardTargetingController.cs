@@ -2,6 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Upgrade placement mode handled by <see cref="RewardTargetingController"/>.
+/// </summary>
 public enum RewardTargetingMode
 {
     None = 0,
@@ -10,6 +13,10 @@ public enum RewardTargetingMode
     AddWeaponCell = 3
 }
 
+/// <summary>
+/// Handles interactive grid-cell selection when applying Max HP, elemental cell, or weapon size upgrades
+/// earned from combat victories, treasure chests, or the shop.
+/// </summary>
 public class RewardTargetingController : MonoBehaviour
 {
     public static RewardTargetingController Instance { get; private set; }
@@ -75,7 +82,9 @@ public class RewardTargetingController : MonoBehaviour
         return null;
     }
 
-    // Spustí režim pridania nového Max HP políčka (Reward Type A)
+    /// <summary>
+    /// Enters targeting mode for placing or stacking a new Max HP cell on the player's health grid.
+    /// </summary>
     public void StartAddMaxHpTargeting(Action onApplied = null)
     {
         CancelTargeting();
@@ -92,7 +101,9 @@ public class RewardTargetingController : MonoBehaviour
         Debug.Log("RewardTargeting: Vyber prázdne políčko susediace s tvojím Max HP gridom.");
     }
 
-    // Spustí režim zmeny živlu existujúceho Max HP políčka (Reward Type B)
+    /// <summary>
+    /// Enters targeting mode for converting an existing Max HP cell to <paramref name="newElement"/>.
+    /// </summary>
     public void StartChangeElementTargeting(BlockElement newElement, Action onApplied = null)
     {
         CancelTargeting();
@@ -109,16 +120,20 @@ public class RewardTargetingController : MonoBehaviour
         Debug.Log($"RewardTargeting: Vyber existujúce Max HP políčko pre zmenu živlu na {newElement}.");
     }
 
-    // --- BONUS WEAPON SIZE ---
-    // 1. hráč klikne na slot zbrane dole v UI, 2. namiesto HP gridu sa ukáže grid zbrane s voľným okrajom,
-    // 3. klik na zelené políčko pridá zbrani políčko s 1 damage (uloží sa kópia, originálny asset sa nemení)
+    // --- WEAPON CELL UPGRADE ---
+    // 1. Player clicks a weapon slot in the loadout UI.
+    // 2. A padded editable preview grid of that weapon temporarily replaces the player's HP grid.
+    // 3. Clicking a valid green cell adds a 1-damage cell (or stacks +1 damage) onto a runtime clone, leaving the source asset untouched.
 
     private ShopUIController shopUI;
     private int weaponUpgradeIndex = -1;
-    private GridPreset weaponUpgradePreview; // Kópia zbrane s prázdnym okrajom, ktorú ukazuje weaponUpgradeGrid
+    private GridPreset weaponUpgradePreview; // Padded runtime copy displayed by weaponUpgradeGrid.
     private GridManager weaponUpgradeGrid;
     private bool hiddenHealthGrid;
 
+    /// <summary>
+    /// Enters weapon-upgrade mode, highlighting the player's weapon slots so they can pick a weapon to expand or strengthen.
+    /// </summary>
     public void StartAddWeaponCellTargeting(Action onApplied = null)
     {
         CancelTargeting();
@@ -150,8 +165,8 @@ public class RewardTargetingController : MonoBehaviour
         weaponUpgradeIndex = index;
         weaponUpgradePreview = weapon.CreatePaddedCopy(1);
 
-        // Grid zbrane sa zobrazí na mieste HP gridu v rovnakej veľkosti políčok
-        // (názov "WeaponGrid" = GridManager ho neberie ako HP grid hráča)
+        // Spawn the editable weapon grid in place of the player's HP grid using matching slot scale.
+        // Naming it "WeaponGrid" ensures GridManager treats it as a weapon grid rather than the player's health grid.
         var go = new GameObject("WeaponGrid");
         go.transform.SetParent(hpGrid.transform.parent, false);
         go.transform.localPosition = hpGrid.transform.localPosition;
@@ -178,7 +193,7 @@ public class RewardTargetingController : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            // Klik na slot zbrane = výber (alebo zmena) zbrane
+            // Clicking a weapon slot selects (or switches) the weapon being upgraded.
             int clickedWeapon = shopUI != null ? shopUI.GetWeaponSlotIndexAt(screenMousePos) : -1;
             if (clickedWeapon >= 0)
             {
@@ -194,7 +209,7 @@ public class RewardTargetingController : MonoBehaviour
         GridSlot currentSlot = hit.collider != null ? hit.collider.GetComponentInParent<GridSlot>() : null;
         if (currentSlot != null && currentSlot.parentGrid != weaponUpgradeGrid) currentSlot = null;
 
-        // Náhľad prekresľujeme každý frame - GridManager si v Start() grid vygeneruje znova (nové políčka bez zvýraznenia)
+        // Redraw the preview every frame because GridManager.Start() regenerates fresh unhighlighted slots on the frame after creation.
         weaponUpgradeGrid.ShowAddWeaponCellPreview(currentSlot);
         lastHoveredSlot = currentSlot;
 
@@ -202,7 +217,7 @@ public class RewardTargetingController : MonoBehaviour
         {
             if (weaponUpgradeGrid.CanStackWeaponCellAt(currentSlot))
             {
-                // Uloženie na existujúce políčko: damage +1 (max 3)
+                // Stack onto an existing weapon cell: +1 damage (capped at 3).
                 CellSetup cell = weaponUpgradePreview.GetCell(currentSlot.x, currentSlot.y);
                 cell.thickness = Mathf.Clamp(cell.thickness + 1, 1, 3);
                 weaponUpgradePreview.SetCell(currentSlot.x, currentSlot.y, cell);
@@ -214,7 +229,7 @@ public class RewardTargetingController : MonoBehaviour
             GridPreset upgraded = weaponUpgradePreview.CreateTrimmedCopy();
             int index = weaponUpgradeIndex;
 
-            // Silnejšia zbraň stojí viac staminy (2 -> 3 nad 8 damage, 3 -> 4 nad 15 damage)
+            // Upgrading total weapon damage past tier thresholds raises its stamina cost (2 -> 3 above 8 dmg; 3 -> 4 above 15 dmg).
             int oldCost = upgraded.staminaCost;
             if (upgraded.ApplyDamageStaminaIncrease())
             {
@@ -255,6 +270,9 @@ public class RewardTargetingController : MonoBehaviour
         if (IsTargeting) CancelTargeting();
     }
 
+    /// <summary>
+    /// Cancels any active upgrade targeting mode, restoring the player's HP grid and clearing all previews.
+    /// </summary>
     public void CancelTargeting()
     {
         if (currentMode == RewardTargetingMode.AddWeaponCell) EndWeaponUpgrade();
@@ -280,7 +298,7 @@ public class RewardTargetingController : MonoBehaviour
     {
         if (!IsTargeting || Mouse.current == null || PauseMenu.IsPaused) return;
 
-        // Pravý klik zruší výber cieľa (hráč môže kliknúť na inú odmenu)
+        // Right-click cancels active targeting so the player can pick a different reward or shop item.
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             CancelTargeting();

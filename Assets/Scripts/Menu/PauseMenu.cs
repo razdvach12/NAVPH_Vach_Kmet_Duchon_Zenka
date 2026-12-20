@@ -5,24 +5,22 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Pauza menu na ESC - funguje vo všetkých scénach okrem hlavného menu.
-//
-// Ako to funguje:
-//  • Prefab "PauseMenu" musí byť v priečinku Assets/Resources (presne s týmto menom).
-//  • Pri štarte hry sa sám vytvorí a prežije prechody medzi scénami (DontDestroyOnLoad),
-//    takže ho NEMUSÍŠ vkladať do žiadnej scény.
-//  • ESC otvorí / zavrie menu. Hra sa počas pauzy zastaví (Time.timeScale = 0).
-//
-// Všetky polia nižšie sú voliteľné - čo nepriradíš, to sa jednoducho nepoužije.
+/// <summary>
+/// Persistent ESC pause menu active across all gameplay scenes outside the main menu.
+/// Automatically instantiated from <c>Assets/Resources/PauseMenu.prefab</c> at startup (<c>DontDestroyOnLoad</c>),
+/// freezing <see cref="Time.timeScale"/>, ducking music volume, and exposing Resume, Save (on the map), Settings, and Main Menu/Quit controls.
+/// </summary>
 public class PauseMenu : MonoBehaviour
 {
-    private const string PrefabPath = "PauseMenu"; // Assets/Resources/PauseMenu.prefab
+    private const string PrefabPath = "PauseMenu"; // Loaded from Assets/Resources/PauseMenu.prefab.
     private const string MusicVolumeKey = "MusicVolume";
     private const string SoundVolumeKey = "SoundVolume";
 
     public static PauseMenu Instance { get; private set; }
 
-    // Iné skripty sa môžu opýtať, či je hra pauznutá (napr. aby ignorovali klávesy / klik)
+    /// <summary>
+    /// True while the pause menu is open, allowing gameplay scripts to ignore input.
+    /// </summary>
     public static bool IsPaused => Instance != null && Instance.isOpen;
 
     [Header("Panely")]
@@ -85,9 +83,8 @@ public class PauseMenu : MonoBehaviour
         creatingFromPrefab = false;
     }
 
-    // Platné je len pauza menu vytvorené z prefabu v Resources.
-    // Kópia vložená priamo do scény má tlačidlá napojené na objekty tej scény,
-    // ktoré po prechode do inej scény zaniknú (MissingReferenceException) - preto ju zrušíme.
+    // Only the instance spawned from Resources/PauseMenu is valid; stray scene-placed copies hold scene-local listeners
+    // that break after scene transitions and are therefore destroyed in Awake.
     private static bool creatingFromPrefab;
 
     private void Awake()
@@ -148,7 +145,7 @@ public class PauseMenu : MonoBehaviour
 
         if (isOpen)
         {
-            // ESC v podmenu (nastavenia / potvrdenie) sa vráti na hlavný panel, inak pokračuje hra
+            // Pressing ESC inside a sub-panel (Settings or Confirm) returns to the main pause panel; otherwise resumes gameplay.
             bool inSubPanel = (settingsPanel != null && settingsPanel.activeSelf)
                               || (confirmPanel != null && confirmPanel.activeSelf);
             if (inSubPanel) ShowPanel(mainPanel);
@@ -156,7 +153,7 @@ public class PauseMenu : MonoBehaviour
         }
         else if (TryCancelCurrentAction())
         {
-            // ESC najprv zruší rozrobenú akciu - menu sa otvorí až ďalším ESC
+            // ESC cancels active weapon/reward targeting first; a subsequent ESC opens the pause menu.
         }
         else if (CanPauseHere())
         {
@@ -164,11 +161,10 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // Zruší výber zbrane / consumable v boji alebo umiestňovanie upgradu (Shop, Chest).
-    // Vráti true, ak bolo čo zrušiť.
+    // Cancels active combat weapon/consumable selection or shop/chest upgrade placement; returns true if an action was cancelled.
     private static bool TryCancelCurrentAction()
     {
-        // Victory popup si ESC rieši sám (CanPauseHere ho potom nepustí ďalej)
+        // Defer ESC handling to VictoryRewardUI whenever it owns Escape navigation.
         if (VictoryRewardUI.WantsEscape || VictoryRewardUI.EscapeConsumedThisFrame) return false;
 
         WeaponTargetingController weaponTargeting = FindAnyObjectByType<WeaponTargetingController>();
@@ -191,13 +187,16 @@ public class PauseMenu : MonoBehaviour
     private static bool CanPauseHere()
     {
         if (LoadingScene.IsBusy) return false;
-        // ESC vo Victory popupe (výber živlu / umiestňovanie odmeny) slúži ako "späť", nie pauza
+        // ESC inside VictoryRewardUI (element choice or reward placement) acts as Back rather than opening pause.
         if (VictoryRewardUI.WantsEscape || VictoryRewardUI.EscapeConsumedThisFrame) return false;
         return SceneManager.GetActiveScene().buildIndex != SceneIds.Menu;
     }
 
-    // ---------- Tlačidlá ----------
+    // --- BUTTON CALLBACKS ---
 
+    /// <summary>
+    /// Closes the pause menu and restores gameplay time scale and audio volume.
+    /// </summary>
     public void Resume() => SetOpen(false);
 
     private void OnMainMenuClicked()
@@ -224,7 +223,7 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // Na chvíľu zmení text tlačidla na "Uložené!" (beží v reálnom čase - hra je pauznutá)
+    // Temporarily flashes "SAVED!" on the Save button using unscaled realtime while paused.
     private IEnumerator SaveFeedbackRoutine()
     {
         saveButtonLabel.text = savedText;
@@ -258,7 +257,7 @@ public class PauseMenu : MonoBehaviour
 #endif
     }
 
-    // ---------- Otvorenie / zatvorenie ----------
+    // --- OPEN / CLOSE STATE ---
 
     private void SetOpen(bool open, bool force = false)
     {
@@ -293,11 +292,11 @@ public class PauseMenu : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Pre istotu - nová scéna nikdy nezačne pauznutá
+        // Ensure newly loaded scenes never start in a paused state.
         if (isOpen) SetOpen(false);
     }
 
-    // ---------- Hlasitosť ----------
+    // --- AUDIO VOLUME & DUCKING ---
 
     private void RefreshSliders()
     {
@@ -310,7 +309,7 @@ public class PauseMenu : MonoBehaviour
         if (MusicManager.Instance == null) return;
         MusicManager.Instance.SetMusicVolume(value);
 
-        // Počas pauzy je hudba stlmená - po zmene hlasitosti stlmíme novú hodnotu
+        // Re-apply pause ducking on top of the updated base music volume while paused.
         if (duckedMusic != null)
         {
             duckedMusicVolume = duckedMusic.volume;
@@ -340,9 +339,9 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // ---------- Automatické nastavenie ----------
+    // --- AUTOMATIC CANVAS & REFERENCE SETUP ---
 
-    // Pauza menu musí byť vždy navrchu, nad UI každej scény
+    // Ensures the pause menu renders above every scene's UI and zeroes non-zero Z offsets that could clip in overlay/camera canvases.
     private void SetupCanvas()
     {
         Canvas canvas = GetComponent<Canvas>();
@@ -350,8 +349,7 @@ public class PauseMenu : MonoBehaviour
         canvas.overrideSorting = true;
         canvas.sortingOrder = Mathf.Max(canvas.sortingOrder, 100);
 
-        // V Overlay canvase sa prvky s veľkou Z pozíciou (napr. -9000 skopírované zo
-        // "Screen Space - Camera" canvasu) orežú a nie sú vidieť - Z vynulujeme všade
+        // Flatten any inherited large Z offsets (e.g., from Screen Space - Camera prefabs) so UI elements never clip.
         foreach (RectTransform rt in GetComponentsInChildren<RectTransform>(true))
         {
             Vector3 p = rt.localPosition;
@@ -359,7 +357,7 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    // Čo nie je priradené v Inspectore, nájde sa podľa mena objektu v prefabe
+    // Resolves any unassigned Inspector references by matching standard child object names inside the prefab.
     private void AutoAssignByName()
     {
         if (resumeButton == null) resumeButton = FindButton("ResumeButton");
@@ -374,8 +372,7 @@ public class PauseMenu : MonoBehaviour
         if (musicSlider == null) musicSlider = FindChild<Slider>("PauseMusicSlider", "MusicSlider");
         if (soundSlider == null) soundSlider = FindChild<Slider>("PauseSoundSlider", "SoundSlider");
 
-        // MusicManager si berie slidery s menom MusicSlider / SoundSlider -
-        // premenujeme tie naše, aby mu nezobrali slidery z hlavného menu
+        // Rename pause sliders so MusicManager does not mistake them for the main menu's MusicSlider / SoundSlider.
         if (musicSlider != null) musicSlider.gameObject.name = "PauseMusicSlider";
         if (soundSlider != null) soundSlider.gameObject.name = "PauseSoundSlider";
     }

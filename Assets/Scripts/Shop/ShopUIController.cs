@@ -5,13 +5,18 @@ using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Shared player-panel and <c>UpperPart</c> UI controller used across Encounter, Shop, Chest, Meadow, and Map Journal scenes.
+/// Synchronizes the player's health grid, stamina bar, weapon/consumable/relic slots, gold display, and character/enemy/merchant portraits,
+/// and plays upper-banner enemy lunge, player recoil, portrait shatter, and weapon slash animations during combat.
+/// </summary>
 public class ShopUIController : MonoBehaviour
 {
     [Header("UI Odkazy")]
     [SerializeField] private TextMeshProUGUI coinText;       
     [SerializeField] private GridManager playerHealthGrid;   
     
-    // --- ODKAZY NA OBRÁZKY V UPPERPART UI ---
+    // --- UPPERPART PORTRAIT REFERENCES ---
     [SerializeField] private Image characterPortrait;
     [SerializeField] private Image[] enemyPortraits;
 
@@ -22,7 +27,7 @@ public class ShopUIController : MonoBehaviour
     [Tooltip("Celkové zväčšenie / zmenšenie všetkých portrétov (1 = výška textúry = výška placeholder boxu)")]
     [SerializeField] private float portraitSizeMultiplier = 1f;
 
-    // Pôvodný rozmer a spodný stred každého portrétu (z placeholdera v scéne), zapamätá sa pri prvej zmene
+    // Cached initial placeholder box height and bottom-center anchor for each portrait Image prior to native-size resizing.
     private struct PortraitBaseline
     {
         public float boxHeight;
@@ -142,7 +147,7 @@ public class ShopUIController : MonoBehaviour
         ResolveCombatReferences();
         ResolveUpperPartReferences();
 
-        // Na začiatku súboja skryjeme náhľadový WeaponGrid, aby sa zobrazil v štvorci až pri hoveri nad zbraňou
+        // Hide the weapon tooltip preview grid at the start of combat until the player hovers or selects a weapon.
         if (weaponTooltipGrid != null && IsInCombat)
         {
             weaponTooltipGrid.SetSinglePreset(null);
@@ -180,7 +185,7 @@ public class ShopUIController : MonoBehaviour
             }
         }
 
-        // Nastavíme portréty podľa scény hneď v Awake (ShopScene = Merchant2, ChestScene = nikto, Encounter = nepriatelia)
+        // Configure upper-banner portraits immediately in Awake (ShopScene = Merchant2, ChestScene = none, Encounter = enemies).
         UpdateEnemyPortraits();
     }
 
@@ -188,7 +193,7 @@ public class ShopUIController : MonoBehaviour
     {
         UpdateShopUI();
 
-        // Ak je v scéne objekt HealingPot (napr. v scéne Meadow), naviažeme na kliknutie doplnenie životov na max
+        // If a HealingPot exists in the scene (e.g., MeadowScene), bind its click event to restore full player HP.
         GameObject healingPot = GameObject.Find("HealingPot");
         if (healingPot != null)
         {
@@ -210,8 +215,11 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    private bool meadowCounted; // Jedno kliknutie volá liečenie dvakrát (HealingPot listener + LoadingSceneManager)
+    private bool meadowCounted; // Guards against double-counting when both HealingPot and LoadingSceneManager invoke healing on one click.
 
+    /// <summary>
+    /// Restores the player's health grid to full Max HP and records the Meadow visit once.
+    /// </summary>
     public void HealPlayerToMax()
     {
         if (!meadowCounted)
@@ -230,7 +238,7 @@ public class ShopUIController : MonoBehaviour
 
     private void Update()
     {
-        // V bojovej miestnosti umožníme výber zbrane aj klávesami 1-4
+        // Support selecting combat weapon slots via number hotkeys 1–4.
         if (!IsInCombat || Keyboard.current == null || PauseMenu.IsPaused) return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame) SelectWeaponSlot(0);
@@ -316,7 +324,7 @@ public class ShopUIController : MonoBehaviour
                 }
             }
 
-            // Zoradíme zľava doprava podľa X pozície v UpperPart
+            // Sort discovered NPC portrait slots left-to-right by anchored X position.
             foundNpcImages.Sort((b, a) => b.rectTransform.anchoredPosition.x.CompareTo(a.rectTransform.anchoredPosition.x));
             enemyPortraits = foundNpcImages.ToArray();
         }
@@ -348,14 +356,14 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    // --- VÝBER ZBRANE PRE UPGRADE (Bonus Weapon size) ---
+    // --- WEAPON UPGRADE SLOT SELECTION ---
 
     public GridManager PlayerHealthGrid => playerHealthGrid;
 
-    // Sloty a portréty (napr. pre zvýraznenie v tutoriáli)
+    // Exposed slot arrays and portraits (e.g., for TutorialManager screen-rect highlighting).
     public GameObject[] WeaponSlotObjects => weaponSlots;
     public GameObject[] ConsumableSlotObjects => consumableSlots;
-    // Len obsadené sloty relikvií (prázdne sú síce zapnuté kvôli rozloženiu, ale neviditeľné)
+    // Returns only populated relic slot objects (empty slots stay active for LayoutGroup spacing while hidden via CanvasGroup).
     public GameObject[] RelicSlotObjects
     {
         get
@@ -373,7 +381,9 @@ public class ShopUIController : MonoBehaviour
     public Image[] EnemyPortraitImages => enemyPortraits;
     public Image CharacterPortraitImage => characterPortrait;
 
-    // Index slotu zbrane pod daným bodom obrazovky (-1 = žiadny alebo prázdny slot)
+    /// <summary>
+    /// Returns the index of the populated weapon slot under <paramref name="screenPos"/>, or <c>-1</c> if none is hit.
+    /// </summary>
     public int GetWeaponSlotIndexAt(Vector2 screenPos)
     {
         if (weaponSlots == null || PlayerStats.Instance == null) return -1;
@@ -395,11 +405,13 @@ public class ShopUIController : MonoBehaviour
         return -1;
     }
 
-    // WeaponButtonUI, ktoré boli vypnuté (Shop / Chest) a zapli sa iba kvôli rozsvieteniu pri upgrade
+    // Tracks WeaponButtonUI components temporarily enabled outside combat (Shop / Chest) solely to render upgrade-selection glow.
     private readonly HashSet<WeaponButtonUI> enabledForUpgradeHighlight = new HashSet<WeaponButtonUI>();
 
-    // Rozsvieti zbrane pri výbere na upgrade - rovnako ako pri výbere zbrane na použitie
-    // (selectedIndex = práve vybraná zbraň, -1 = ešte nevybral -> svietia všetky; highlight false = zhasne všetko)
+    /// <summary>
+    /// Toggles weapon-upgrade selection glow across owned weapon slots (<paramref name="selectedIndex"/> &lt; 0 lights all owned weapons;
+    /// otherwise lights only the chosen slot; <paramref name="highlight"/> = <c>false</c> clears all highlights).
+    /// </summary>
     public void SetWeaponSlotsHighlight(bool highlight, int selectedIndex = -1)
     {
         if (weaponSlots == null) return;
@@ -417,15 +429,14 @@ public class ShopUIController : MonoBehaviour
                 if (weaponBtn == null) weaponBtn = weaponSlots[i].AddComponent<WeaponButtonUI>();
                 if (!weaponBtn.enabled)
                 {
-                    // Mimo súboja je WeaponButtonUI vypnutý - zapneme ho iba na rozsvietenie
-                    // (bez zbrane a targeting controllera nerobí nič iné; kliky počas upgradu ignoruje)
+                    // Enable WeaponButtonUI outside combat solely for its glow/outline visuals (clicks during upgrade targeting are ignored).
                     weaponBtn.enabled = true;
                     enabledForUpgradeHighlight.Add(weaponBtn);
                 }
                 if (weaponBtn.outlineMaterial == null) weaponBtn.outlineMaterial = weaponOutlineMaterial;
                 weaponBtn.upgradeHighlight = true;
 
-                // Žiara je biela; červená, ak by upgrade tejto zbrane zvýšil jej cenu v stamine
+                // Glow white normally, or red if upgrading this weapon would push its total damage into a higher stamina cost tier.
                 GridPreset weapon = PlayerStats.Instance.unlockedWeapons[i];
                 weaponBtn.upgradeRaisesCost = weapon != null && weapon.WouldNextUpgradeIncreaseStamina();
             }
@@ -460,17 +471,17 @@ public class ShopUIController : MonoBehaviour
             }
         }
 
-        // --- AKTUALIZÁCIA OBRÁZKA POSTAVY ---
+        // --- PLAYER PORTRAIT ---
         if (PlayerStats.Instance != null && characterPortrait != null && PlayerStats.Instance.playerSprite != null)
         {
             SetPortraitSprite(characterPortrait, PlayerStats.Instance.playerSprite);
         }
 
-        // --- AKTUALIZÁCIA OBRÁZKOV NEPRIATEĽOV / MERCHANT2 V HORNOM PÁSE ---
+        // --- UPPER-BANNER ENEMY / MERCHANT PORTRAITS ---
         UpdateEnemyPortraits();
     }
 
-    // --- NÁHĽADY V STĹPCI VEDĽA ZBRANÍ (hore zbraň, pod ňou útok nepriateľa) ---
+    // --- CENTER PREVIEW BOXES (PLAYER WEAPON ABOVE, ENEMY ATTACK BELOW) ---
 
     [Header("Náhľad útoku nepriateľa (v štvorci EnemyWeaponBg pod náhľadom zbrane)")]
     [Tooltip("Horný okraj náhľadu útoku je zarovnaný s horným okrajom tohto slotu zbraní (fallback ak chýba EnemyWeaponBg)")]
@@ -478,7 +489,7 @@ public class ShopUIController : MonoBehaviour
 
     private GridManager enemyAttackPreviewGrid;
 
-    // Najvyšší slot zbraní (podľa Y) - podľa neho sa zarovnáva náhľad zbrane
+    // Returns the topmost weapon slot Transform (by world Y) used as a fallback alignment anchor for weapon previews.
     private Transform GetTopWeaponSlot()
     {
         Transform top = null;
@@ -491,7 +502,7 @@ public class ShopUIController : MonoBehaviour
         return top;
     }
 
-    // Slot zbraní na danom poradí zhora (napr. 2 = tretí slot zhora)
+    // Returns the weapon slot Transform at indexFromTop when sorted top-to-bottom (e.g., 2 = third slot from the top).
     private Transform GetWeaponSlotFromTop(int indexFromTop)
     {
         if (weaponSlots == null) return null;
@@ -505,7 +516,9 @@ public class ShopUIController : MonoBehaviour
         return sorted[Mathf.Clamp(indexFromTop, 0, sorted.Count - 1)];
     }
 
-    // Zobrazí názov a tvar útoku nepriateľa pod náhľadom zbrane
+    /// <summary>
+    /// Renders the incoming enemy attack's cell pattern inside <c>EnemyWeaponBg</c> (below the player's weapon preview box).
+    /// </summary>
     public void ShowEnemyAttackPreview(EnemyAttack attack)
     {
         if (attack == null || attack.pattern == null) return;
@@ -518,12 +531,12 @@ public class ShopUIController : MonoBehaviour
 
         if (enemyAttackPreviewGrid == null)
         {
-            // Kópia náhľadu zbrane (rovnaké prefaby políčok). Meno "WeaponGrid" je dôležité -
-            // GridManager podľa neho vie, že nejde o HP grid hráča (bez obrysu Max HP, bez ukladania HP)
+            // Clone weaponTooltipGrid to inherit its cell prefabs; keep the name "WeaponGrid" so GridManager
+            // treats it as a non-persistent preview grid without Max HP borders or HP saving.
             GameObject go = Instantiate(weaponTooltipGrid.gameObject, weaponTooltipGrid.transform.parent);
             go.name = "WeaponGrid";
             enemyAttackPreviewGrid = go.GetComponent<GridManager>();
-            enemyAttackPreviewGrid.isPlayerGrid = true; // Aby náhľad nereagoval na útoky
+            enemyAttackPreviewGrid.isPlayerGrid = true; // Prevent the preview grid from reacting to combat attacks.
             enemyAttackPreviewGrid.SetShowMaxHpOutline(false);
         }
 
@@ -549,7 +562,7 @@ public class ShopUIController : MonoBehaviour
         if (enemyAttackPreviewGrid != null) enemyAttackPreviewGrid.gameObject.SetActive(false);
     }
 
-    // --- POČET ÚDEROV ÚTOKU NEPRIATEĽA (kosoštvorčeky pod náhľadom útoku) ---
+    // --- ENEMY MULTI-HIT INDICATORS (DIAMONDS INSIDE EnemyWeaponBg) ---
 
     [Header("Počet úderov útoku nepriateľa (kosoštvorčeky v spodnej časti EnemyWeaponBg)")]
     [Tooltip("Veľkosť kosoštvorčeka ako časť šírky štvorca s útokom")]
@@ -561,7 +574,9 @@ public class ShopUIController : MonoBehaviour
     private static Sprite cachedDiamondSprite;
     private Transform attackHitsRoot;
 
-    // Pod štvorcom s útokom nepriateľa ukáže toľko kosoštvorčekov, koľko úderov útoku ešte zostáva (0 = skryje)
+    /// <summary>
+    /// Displays <paramref name="count"/> diamond pips along the bottom inner edge of <c>EnemyWeaponBg</c> indicating remaining strikes (<c>0</c> hides all pips).
+    /// </summary>
     public void SetEnemyAttackHits(int count)
     {
         ResolveCombatReferences();
@@ -579,7 +594,7 @@ public class ShopUIController : MonoBehaviour
         }
         attackHitsRoot.gameObject.SetActive(true);
 
-        // Kosoštvorčeky sa vytvoria iba raz, potom sa len zapínajú / vypínajú
+        // Lazily pool diamond pip objects and toggle their visibility as needed.
         while (attackHitsRoot.childCount < count)
         {
             GameObject go = new GameObject("AttackHitDiamond");
@@ -592,7 +607,7 @@ public class ShopUIController : MonoBehaviour
         float size = box.size.x * attackHitDiamondSize;
         float step = size * (1f + attackHitDiamondGap);
         float startX = box.center.x - (count - 1) * step * 0.5f;
-        float y = box.min.y + size * attackHitDiamondGap + size * 0.5f; // vnútri štvorca, pri jeho spodnom okraji
+        float y = box.min.y + size * attackHitDiamondGap + size * 0.5f; // Positioned inside the box near its bottom border.
 
         for (int i = 0; i < attackHitsRoot.childCount; i++)
         {
@@ -606,7 +621,7 @@ public class ShopUIController : MonoBehaviour
             sr.sortingLayerID = enemyWeaponBox.sortingLayerID;
             sr.sortingOrder = enemyWeaponBox.sortingOrder + 1;
 
-            // Sprite má 1 jednotku - veľkosť vo svete nastavíme cez mierku (s kompenzáciou mierky rodiča)
+            // The procedural diamond sprite is 1 world unit wide; scale locally while compensating for parent lossyScale.
             Vector3 parentScale = attackHitsRoot.lossyScale;
             child.localScale = new Vector3(
                 size / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
@@ -631,7 +646,7 @@ public class ShopUIController : MonoBehaviour
         {
             for (int x = 0; x < size; x++)
             {
-                // Kosoštvorec: |dx| + |dy| <= r (vyhladený okraj)
+                // Anti-aliased Manhattan-distance diamond: |dx| + |dy| <= r.
                 float dist = Mathf.Abs(x - center) + Mathf.Abs(y - center);
                 float alpha = Mathf.Clamp01((radius - dist) * 0.7071f + 0.5f);
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
@@ -646,6 +661,10 @@ public class ShopUIController : MonoBehaviour
     [Header("Rozbitie portrétu nepriateľa pri smrti (Particle System)")]
     [SerializeField] private PortraitShatter.Settings portraitShatter = new PortraitShatter.Settings();
 
+    /// <summary>
+    /// Refreshes the upper-banner NPC portraits: shows the merchant in <c>ShopScene</c>, hides all NPCs in <c>ChestScene</c>/<c>MeadowScene</c>,
+    /// or syncs living combat enemies and triggers <see cref="PortraitShatter"/> when an enemy dies.
+    /// </summary>
     public void UpdateEnemyPortraits(int attackingEnemyIndex = -1)
     {
         ResolveCombatReferences();
@@ -654,7 +673,7 @@ public class ShopUIController : MonoBehaviour
         if (enemyPortraits == null || enemyPortraits.Length == 0)
             return;
 
-        // Ak nie sme v súboji (turnManager alebo enemyGrid chýba - napr. ShopScene alebo ChestScene)
+        // Non-combat scenes (no TurnManager or enemyGrid — e.g., ShopScene, ChestScene, MeadowScene).
         if (turnManager == null || turnManager.enemyGrid == null)
         {
             string sceneName = SceneManager.GetActiveScene().name;
@@ -666,8 +685,7 @@ public class ShopUIController : MonoBehaviour
                 Image portrait = enemyPortraits[i];
                 if (portrait == null) continue;
 
-                // V ShopScene sa zobrazí iba prvý portrét s Merchant2, ostatné sa skryjú
-                // V ChestScene (alebo iných scénach) sa skryjú všetky (nevykreslí sa nikto)
+                // Display Merchant2 in the first portrait slot inside ShopScene; hide all NPC portraits in other non-combat scenes.
                 if (isShop && i == 0)
                 {
                     portrait.gameObject.SetActive(true);
@@ -684,8 +702,7 @@ public class ShopUIController : MonoBehaviour
             return;
         }
 
-        // Sme v súboji (Encounter):
-        // Zoznam indexov skutočných nepriateľov v encounteri (zachová priradenie k príslušnému NPCSprite slotu)
+        // Active combat encounter: collect non-null enemy indices so each enemy stays mapped to its dedicated NPCSprite slot.
         var validEnemyIndices = new List<int>();
         for (int idx = 0; idx < turnManager.enemyGrid.Enemies.Count; idx++)
         {
@@ -717,7 +734,7 @@ public class ShopUIController : MonoBehaviour
                 }
                 else
                 {
-                    // Nepriateľ práve zomrel (portrét ešte svieti) - rozbije sa ako sklo a vytratí
+                    // Enemy just died while its portrait was still active — play the shattered-glass particle effect and hide it.
                     if (portrait.gameObject.activeSelf)
                     {
                         PortraitShatter.Play(portrait, portraitShatter);
@@ -732,7 +749,7 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    // Nastaví obrázok portrétu a (ak je zapnuté nativeSizePortraits) aj jeho prirodzenú veľkosť
+    // Assigns a portrait sprite and, when nativeSizePortraits is enabled, scales it proportionally while anchoring its feet to the placeholder baseline.
     private void SetPortraitSprite(Image portrait, Sprite sprite)
     {
         if (portrait == null || sprite == null) return;
@@ -740,12 +757,12 @@ public class ShopUIController : MonoBehaviour
         RectTransform rt = portrait.rectTransform;
         CacheInitialPortraitTransform(portrait);
 
-        // Pôvodný placeholder box si zapamätáme raz - pred prvou zmenou
+        // Capture the original placeholder box dimensions once prior to the first resize.
         if (!portraitBaselines.TryGetValue(portrait, out PortraitBaseline baseline))
         {
             if (rt.anchorMin != rt.anchorMax)
             {
-                // Natiahnuté anchory (stretch) - veľkosť určuje rodič, nemeníme ju
+                // Stretched anchors are sized by the parent layout — assign the sprite without resizing.
                 portrait.sprite = sprite;
                 return;
             }
@@ -755,7 +772,7 @@ public class ShopUIController : MonoBehaviour
             baseline = new PortraitBaseline
             {
                 boxHeight = size.y,
-                // Spodný stred boxu v súradniciach rodiča (nezávisle od pôvodného pivotu)
+                // Compute the bottom-center anchor in parent coordinates regardless of the placeholder's initial pivot.
                 bottomCenter = rt.anchoredPosition + new Vector2(
                     (0.5f - rt.pivot.x) * size.x * scale.x,
                     (0f - rt.pivot.y) * size.y * scale.y)
@@ -766,19 +783,19 @@ public class ShopUIController : MonoBehaviour
         portrait.sprite = sprite;
         if (!nativeSizePortraits || sprite.texture == null) return;
 
-        // Pixel textúry má na obrazovke vždy rovnakú veľkosť: celá výška textúry = výška boxu.
-        // Postava, ktorá v textúre zaberá menej miesta (malý slime), bude preto menšia.
+        // Maintain a uniform pixel density where full texture height maps to baseline.boxHeight,
+        // so smaller creatures occupying less of their texture canvas naturally appear smaller on the ground line.
         float unitsPerPixel = baseline.boxHeight / sprite.texture.height * portraitSizeMultiplier;
         Vector2 spritePixels = sprite.rect.size;
         Vector3 s = rt.localScale;
 
-        // Kompenzácia nerovnomernej mierky (localScale x ≠ y), aby obrázok nebol natiahnutý
+        // Compensate for non-uniform localScale (x != y) so pixel art never stretches horizontally.
         float aspectFix = Mathf.Abs(s.x) > 0.0001f ? Mathf.Abs(s.y / s.x) : 1f;
 
-        rt.pivot = new Vector2(0.5f, 0f); // rastie zo spodnej hrany - všetci stoja na rovnakej "zemi"
+        rt.pivot = new Vector2(0.5f, 0f); // Grow upward from the bottom edge so all characters stand on the same ground plane.
         rt.sizeDelta = new Vector2(spritePixels.x * unitsPerPixel * aspectFix, spritePixels.y * unitsPerPixel);
         rt.anchoredPosition = baseline.bottomCenter;
-        portrait.preserveAspect = false; // rozmer už má správny pomer strán
+        portrait.preserveAspect = false; // Aspect ratio is already baked into sizeDelta.
     }
 
     private void CacheInitialPortraitTransform(Image portrait)
@@ -831,7 +848,9 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    // Nájde portrét v UpperPart patriaci nepriateľovi s daným indexom v enemyGrid.Enemies
+    /// <summary>
+    /// Returns the <c>UpperPart</c> portrait <see cref="Image"/> corresponding to <paramref name="targetEnemyIndex"/> in <c>enemyGrid.Enemies</c>.
+    /// </summary>
     public Image GetEnemyPortraitForIndex(int targetEnemyIndex)
     {
         ResolveCombatReferences();
@@ -853,8 +872,10 @@ public class ShopUIController : MonoBehaviour
         return null;
     }
 
-    // Animácia útoku nepriateľa v UpperPart:
-    // 1. Náprah trochu dozadu, 2. Rýchly výpad celým telom dopredu, 3. Zásah (onImpact) + odskok hráča dozadu a návrat na miesto
+    /// <summary>
+    /// Plays the upper-banner enemy attack animation: backward windup, forward full-body lunge,
+    /// <paramref name="onImpact"/> callback trigger, simultaneous player knockback recoil, and smooth recovery to rest poses.
+    /// </summary>
     public System.Collections.IEnumerator PlayEnemyAttackAnimation(int attackingEnemyIndex, System.Action onImpact)
     {
         Image enemyPortrait = GetEnemyPortraitForIndex(attackingEnemyIndex);
@@ -874,9 +895,9 @@ public class ShopUIController : MonoBehaviour
         Vector2 playerRestPos = playerRt != null ? GetPortraitRestPosition(characterPortrait) : Vector2.zero;
         Quaternion playerRestRot = playerRt != null ? GetPortraitRestRotation(characterPortrait) : Quaternion.identity;
 
-        // Nepriateľ je vpravo a hráč vľavo -> smer úderu dopredu je doľava (-1)
+        // Enemies stand on the right and the player on the left, so lunging forward moves left (-1).
         float forwardSign = (playerRt != null && enemyRt.anchoredPosition.x < playerRt.anchoredPosition.x) ? 1f : -1f;
-        // Kladná Z rotácia nakláňa vrch postavy doľava (-X), záporná doprava (+X)
+        // Positive Z rotation tilts the top of a sprite toward -X (left); negative tilts toward +X (right).
         float leanTowardForward = -forwardSign;
 
         float windupTime = Mathf.Max(0.01f, enemyAttackAnim.windupTime);
@@ -884,7 +905,7 @@ public class ShopUIController : MonoBehaviour
         float knockbackTime = Mathf.Max(0.01f, enemyAttackAnim.playerKnockbackTime);
         float recoverTime = Mathf.Max(0.01f, enemyAttackAnim.recoverTime);
 
-        // 1. Náprah nepriateľa dozadu
+        // 1. Enemy backward windup.
         for (float elapsed = 0f; elapsed < windupTime; elapsed += Time.deltaTime)
         {
             float t = Mathf.Clamp01(elapsed / windupTime);
@@ -897,7 +918,7 @@ public class ShopUIController : MonoBehaviour
             yield return null;
         }
 
-        // 2. Výpad celým telom dopredu
+        // 2. Full-body forward lunge toward the player.
         Vector2 windupPosOffset = new Vector2(-forwardSign * enemyAttackAnim.windupDistance, 0f);
         Vector2 strikePosOffset = new Vector2(forwardSign * enemyAttackAnim.strikeDistance, 0f);
         float windupAngle = -leanTowardForward * enemyAttackAnim.windupTilt;
@@ -919,23 +940,23 @@ public class ShopUIController : MonoBehaviour
         enemyRt.anchoredPosition = enemyRestPos + strikePosOffset;
         enemyRt.localRotation = Quaternion.Euler(0f, 0f, strikeAngle) * enemyRestRot;
 
-        // Moment úderu: aplikuje sa damage na grid, prehrá zvuk zásahu a začne odskok hráča dozadu
+        // Impact moment: apply grid damage, play hit audio, and begin player knockback recoil.
         onImpact?.Invoke();
 
-        // 3. Odskok hráča dozadu po zásahu + plynulý návrat oboch postáv na pôvodné miesto
+        // 3. Player knockback recoil + smooth return of both portraits to their resting transforms.
         float totalPostTime = knockbackTime + recoverTime;
         float enemyHoldTime = Mathf.Min(0.04f, totalPostTime * 0.2f);
 
         for (float elapsed = 0f; elapsed < totalPostTime; elapsed += Time.deltaTime)
         {
-            // Nepriateľ krátko podrží úder a vráti sa späť
+            // Briefly hold the enemy's strike pose before smoothly returning to rest.
             float enemyReturnT = Mathf.Clamp01((elapsed - enemyHoldTime) / Mathf.Max(0.01f, totalPostTime - enemyHoldTime));
             float enemySmooth = Mathf.SmoothStep(0f, 1f, enemyReturnT);
             enemyRt.anchoredPosition = Vector2.Lerp(enemyRestPos + strikePosOffset, enemyRestPos, enemySmooth);
             float curEnemyAngle = Mathf.Lerp(strikeAngle, 0f, enemySmooth);
             enemyRt.localRotation = Quaternion.Euler(0f, 0f, curEnemyAngle) * enemyRestRot;
 
-            // Hráč najprv prudko cukne dozadu a potom sa vráti na miesto
+            // Jolt the player portrait backward sharply, then settle smoothly back into place.
             if (playerRt != null)
             {
                 float recoilFactor;
@@ -969,7 +990,9 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    // Zobrazí zbraň pred postavou hráča v UpperPart, spraví oblúkový slash s fade-in a fade-out animáciou
+    /// <summary>
+    /// Displays <paramref name="weaponSprite"/> in front of the player portrait in <c>UpperPart</c> and animates an arcing slash with fade-in and fade-out.
+    /// </summary>
     public void PlayPlayerWeaponSlash(Sprite weaponSprite)
     {
         if (weaponSprite == null || !isActiveAndEnabled) return;
@@ -1015,12 +1038,12 @@ public class ShopUIController : MonoBehaviour
         RectTransform playerRt = characterPortrait.rectTransform;
         RectTransform slashRt = slashImg.rectTransform;
 
-        // Vykreslíme zbraň tesne nad portrétom hráča (ale pod prípadnou bublinou na konci UpperPart)
+        // Render the weapon immediately above the player portrait while staying underneath trailing speech bubbles in UpperPart.
         slashRt.SetSiblingIndex(Mathf.Min(
             slashRt.parent.childCount - 1,
             playerRt.GetSiblingIndex() + 1));
 
-        // Vizuálny stred a výška postavy hráča v súradniciach UpperPart
+        // Compute the visual center and height of the player portrait in UpperPart local coordinates.
         Vector2 playerBasePos = GetPortraitRestPosition(characterPortrait);
         float playerWidth = playerRt.rect.width * Mathf.Abs(playerRt.localScale.x);
         float playerHeight = playerRt.rect.height * Mathf.Abs(playerRt.localScale.y);
@@ -1044,7 +1067,7 @@ public class ShopUIController : MonoBehaviour
         Vector2 p0 = playerWeaponSlash.startOffset;
         Vector2 pMid = playerWeaponSlash.midOffset;
         Vector2 p2 = playerWeaponSlash.endOffset;
-        // Kvadratická Bézierova krivka, ktorá v t = 0.5 prechádza presne bodom pMid
+        // Quadratic Bezier control point chosen so the curve passes through pMid at t = 0.5.
         Vector2 control = 2f * pMid - 0.5f * (p0 + p2);
         Vector2 windupEntry = p0 + new Vector2(-14f, -10f);
         float entryAngle = playerWeaponSlash.startAngle + 12f;
@@ -1053,7 +1076,7 @@ public class ShopUIController : MonoBehaviour
         float slashTime = Mathf.Max(0.01f, playerWeaponSlash.slashTime);
         float fadeOutTime = Mathf.Max(0.01f, playerWeaponSlash.fadeOutTime);
 
-        // 1. Fade-in + jemné zdvihnutie zbrane do náprahu pred postavou
+        // 1. Fade-in while raising the weapon into its windup pose in front of the player.
         for (float elapsed = 0f; elapsed < fadeInTime; elapsed += Time.unscaledDeltaTime)
         {
             float t = Mathf.Clamp01(elapsed / fadeInTime);
@@ -1068,7 +1091,7 @@ public class ShopUIController : MonoBehaviour
             yield return null;
         }
 
-        // 2. Slash - rýchly oblúkový švih pred postavou smerom k nepriateľom
+        // 2. Fast arcing slash swing in front of the player toward the enemies.
         for (float elapsed = 0f; elapsed < slashTime; elapsed += Time.unscaledDeltaTime)
         {
             float t = Mathf.Clamp01(elapsed / slashTime);
@@ -1085,7 +1108,7 @@ public class ShopUIController : MonoBehaviour
             yield return null;
         }
 
-        // 3. Fade-out - plynulý dojazd a zmiznutie zbrane
+        // 3. Smooth follow-through and fade-out.
         for (float elapsed = 0f; elapsed < fadeOutTime; elapsed += Time.unscaledDeltaTime)
         {
             float t = Mathf.Clamp01(elapsed / fadeOutTime);
@@ -1110,16 +1133,15 @@ public class ShopUIController : MonoBehaviour
     {
         if (PlayerStats.Instance == null || coinText == null) return;
 
-        // Ak má text vlastné animované počítadlo (CoinCounterUI), hodnotu postupne odpočíta ono
+        // Defer text updates to CoinCounterUI whenever an active animated counter is attached to coinText.
         CoinCounterUI animatedCounter = coinText.GetComponent<CoinCounterUI>();
         if (animatedCounter != null && animatedCounter.isActiveAndEnabled) return;
 
         coinText.text = PlayerStats.Instance.money.ToString();
     }
 
-    // V niektorých scénach (napr. ShopScene) sú vo weaponSlots priradené vnútorné "ItemSlot" obrázky namiesto
-    // celých WeaponSlot objektov. Potom sa prázdny slot nevedel skryť (ikonka predanej zbrane ostala).
-    // Tu ich prepneme na rodiča (WeaponSlotX), aby všetky scény fungovali rovnako.
+    // Normalizes any weaponSlots entries pointing directly to inner "ItemSlot" children up to their parent WeaponSlot roots
+    // so hiding sold/empty icons while keeping slot frames visible behaves identically across all scenes.
     private void NormalizeWeaponSlotRoots()
     {
         if (weaponSlots == null) return;
@@ -1146,7 +1168,7 @@ public class ShopUIController : MonoBehaviour
                 }
             }
 
-            // Ak sa bojová scéna spustí priamo v editore bez PlayerStats, prepojíme aspoň existujúce sloty
+            // Wire existing scene weapon slots when testing a combat scene directly in the Editor without PlayerStats.
             if (IsInCombat && weaponSlots != null)
             {
                 foreach (GameObject slot in weaponSlots)
@@ -1173,7 +1195,7 @@ public class ShopUIController : MonoBehaviour
         {
             if (weaponSlots[i] == null) continue;
 
-            // Všetky sloty zostávajú aktívne na svojich fixných miestach (nerozťahujú sa)
+            // Keep all outer slot frames active at their fixed positions so layout never shifts.
             weaponSlots[i].SetActive(true);
 
             Transform itemSlotTr = weaponSlots[i].transform.Find("ItemSlot");
@@ -1196,7 +1218,7 @@ public class ShopUIController : MonoBehaviour
                     }
                 }
 
-                // V bojovej miestnosti pripojíme WeaponButtonUI pre náhľad gridu a útočenie (dvojklik rieši priamo WeaponButtonUI)
+                // In combat, enable WeaponButtonUI for footprint previews, targeting, and built-in double-click info bubbles.
                 if (IsInCombat)
                 {
                     WeaponButtonUI weaponBtn = weaponSlots[i].GetComponent<WeaponButtonUI>();
@@ -1229,7 +1251,7 @@ public class ShopUIController : MonoBehaviour
                         weaponBtn.enabled = false;
                     }
 
-                    // Mimo súboja (Shop, Meadow, Chest): dvojklik na zbraň ukáže popis v hráčovej bubline
+                    // Outside combat (Shop, Meadow, Chest, Journal): double-clicking a weapon shows its info bubble.
                     if (slotImage != null) slotImage.raycastTarget = true;
                     DoubleClickInfoTrigger infoTrigger = weaponSlots[i].GetComponent<DoubleClickInfoTrigger>();
                     if (infoTrigger == null) infoTrigger = weaponSlots[i].AddComponent<DoubleClickInfoTrigger>();
@@ -1240,13 +1262,13 @@ public class ShopUIController : MonoBehaviour
 
                 if (removeWeaponButtons != null && i < removeWeaponButtons.Length && removeWeaponButtons[i] != null)
                 {
-                    // Poslednú zbraň predať nejde (hráč musí mať aspoň jednu) - krížik sa vtedy nezobrazí
+                    // Hide the sell "X" button when the player only has one weapon left so they cannot disarm themselves.
                     if (isInShopScene && PlayerStats.Instance.unlockedWeapons.Count > 1)
                     {
                         removeWeaponButtons[i].gameObject.SetActive(true); 
                         removeWeaponButtons[i].onClick.RemoveAllListeners();
                         int slotIndex = i; 
-                        // Krížik = predaj zbrane (hráč dostane späť 70 % ceny, nastaviteľné v ShopManager)
+                        // Sell weapon via ShopManager (refunding configured percentage of shop price).
                         removeWeaponButtons[i].onClick.AddListener(() =>
                         {
                             if (ShopManager.Instance != null) ShopManager.Instance.SellPlayerWeapon(slotIndex);
@@ -1261,7 +1283,7 @@ public class ShopUIController : MonoBehaviour
             }
             else
             {
-                // Prázdny slot: ikonka zbrane sa skryje, ale samotný rámik slotu ostáva zobrazený na pevnom mieste
+                // Empty weapon slot: hide the inner weapon icon while keeping the outer slot frame visible in place.
                 if (itemSlotTr != null)
                 {
                     itemSlotTr.gameObject.SetActive(false);
@@ -1311,7 +1333,7 @@ public class ShopUIController : MonoBehaviour
                 if (slotImage != null && potion != null && potion.icon != null)
                 {
                     slotImage.sprite = potion.icon;
-                    slotImage.preserveAspect = true; // Zachová pomer strán ikony (nie roztiahnutá podľa slotu)
+                    slotImage.preserveAspect = true; // Preserve icon aspect ratio rather than stretching to the slot rect.
                     slotImage.raycastTarget = true;
                 }
 
@@ -1342,7 +1364,7 @@ public class ShopUIController : MonoBehaviour
                         consumableBtn.enabled = false;
                     }
 
-                    // Mimo súboja (Shop, Meadow, Chest): dvojklik na consumable ukáže popis v hráčovej bubline
+                    // Outside combat (Shop, Meadow, Chest, Journal): double-clicking a consumable opens its info bubble.
                     DoubleClickInfoTrigger infoTrigger = consumableSlots[i].GetComponent<DoubleClickInfoTrigger>();
                     if (infoTrigger == null) infoTrigger = consumableSlots[i].AddComponent<DoubleClickInfoTrigger>();
                     infoTrigger.enabled = true;
@@ -1363,8 +1385,7 @@ public class ShopUIController : MonoBehaviour
         }
     }
 
-    // Všetky sloty relikvií v poradí zľava doprava: deti objektu "Relics" (rodič slotov z Inspectora),
-    // takže stačí pridať ďalší RelicsSlot do Hierarchy a netreba ho priraďovať ručne
+    // Collects all relic slots left-to-right from the common "Relics" parent so adding extra slots in the Hierarchy requires no manual rewiring.
     private GameObject[] GetRelicSlots()
     {
         Transform parent = null;
@@ -1382,7 +1403,7 @@ public class ShopUIController : MonoBehaviour
         return children.ToArray();
     }
 
-    // Prázdny slot ostane zapnutý (Layout Group ho nechá na svojom mieste), len je neviditeľný a neklikateľný
+    // Keeps empty relic slots active so parent LayoutGroups preserve positions while hiding them via CanvasGroup.
     private static void SetRelicSlotVisible(GameObject slot, bool visible)
     {
         if (!slot.activeSelf) slot.SetActive(true);
@@ -1417,7 +1438,7 @@ public class ShopUIController : MonoBehaviour
                     }
                 }
 
-                // Dvojklik na relikviu zobrazí jej popis v hráčovej bubline (v každej scéne)
+                // Double-clicking a relic displays its description in the player's speech bubble in every scene.
                 DoubleClickInfoTrigger infoTrigger = slots[i].GetComponent<DoubleClickInfoTrigger>();
                 if (infoTrigger == null) infoTrigger = slots[i].AddComponent<DoubleClickInfoTrigger>();
                 infoTrigger.enabled = true;

@@ -1,7 +1,11 @@
 using UnityEngine;
-using UnityEngine.UI; // Potrebné kvôli práci s komponentom Button
+using UnityEngine.UI;
 using System.Collections.Generic;
 
+/// <summary>
+/// Manages shop inventory generation across Weapons, Consumables, Relics, and Upgrades tabs,
+/// handling section switching, single-section rerolls, sold-out indicators, and player weapon selling.
+/// </summary>
 public class ShopManager : MonoBehaviour 
 {
     public static ShopManager Instance;
@@ -38,7 +42,7 @@ public class ShopManager : MonoBehaviour
     public GameObject emptyRelicsText;
     public GameObject emptyUpgradesText;
 
-    // --- Tlačidlá jednotlivých sekcií pre prepínanie ---
+    // --- SECTION TAB BUTTONS ---
     [Header("Tlačidlá sekcií v menu obchodu (prázdne = nájdu sa podľa mena)")]
     public Button weaponTabButton;
     public Button consumableTabButton;
@@ -77,8 +81,8 @@ public class ShopManager : MonoBehaviour
 
         ResolveMissingReferences();
 
-        // Automaticky naviažeme prepínanie sekcií na tlačidlá v obchode.
-        // Runtime listenery sa volajú až po tých nastavených v Inspectore, takže výsledná viditeľnosť sekcií je vždy podľa kódu.
+        // Automatically bind section tab switching to the shop menu buttons.
+        // Runtime listeners fire after persistent Inspector listeners, ensuring code-driven section visibility always wins.
         if (weaponTabButton != null)
             weaponTabButton.onClick.AddListener(() => SelectSection(ShopSection.Weapons));
         if (consumableTabButton != null)
@@ -99,14 +103,13 @@ public class ShopManager : MonoBehaviour
         ApplySectionVisibility();
     }
 
-    // Volajte túto metódu vždy, keď sa niečo v obchode kúpi (napr. zo ShopSlotUI)
     void Update()
     {
-        // Preventívne priebežne kontrolujeme stav sekcií (prípadne to môžete volať len priamo pri nákupe)
+        // Keep sold-out tab states and empty-section labels continuously synchronized.
         CheckIfSectionsAreEmpty();
     }
 
-    // --- DOHĽADANIE CHÝBAJÚCICH ODKAZOV (aby nebolo nutné všetko ručne priraďovať v Inspectore) ---
+    // --- AUTO-DISCOVERY OF UNASSIGNED UI REFERENCES ---
     private void ResolveMissingReferences()
     {
         if (weaponSectionObject == null) weaponSectionObject = GetSectionObjectFromSlots(weaponSlots);
@@ -132,7 +135,7 @@ public class ShopManager : MonoBehaviour
         return null;
     }
 
-    // Nájde Button na objekte s daným menom alebo v jeho deťoch (aj neaktívnych)
+    // Finds a Button on the named object or any of its children (including inactive objects).
     private static Button FindButtonByName(string objectName)
     {
         Transform[] all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -145,6 +148,9 @@ public class ShopManager : MonoBehaviour
         return null;
     }
 
+    /// <summary>
+    /// Switches the visible shop tab to <paramref name="section"/>, cancelling any active upgrade targeting.
+    /// </summary>
     public void SelectSection(ShopSection section)
     {
         if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
@@ -161,7 +167,7 @@ public class ShopManager : MonoBehaviour
     public void OpenRelicsSection() => SelectSection(ShopSection.Relics);
     public void OpenUpgradesSection() => SelectSection(ShopSection.Upgrades);
 
-    // Zobrazí iba práve otvorenú sekciu
+    // Activates only the currently selected shop section container.
     private void ApplySectionVisibility()
     {
         if (weaponSectionObject != null) weaponSectionObject.SetActive(currentSection == ShopSection.Weapons);
@@ -193,9 +199,12 @@ public class ShopManager : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Populates all four shop sections with randomized offerings (filtering out weapons and relics already owned by the player).
+    /// </summary>
     public void GenerateShopStock() 
     {
-        // Zbrane, ktoré už hráč má, sa v obchode neponúkajú
+        // Exclude weapons already owned by the player from shop stock.
         FillSlotsRandomly(PlayerStats.WithoutOwnedWeapons(allWeaponItems), weaponSlots);
         FillSlotsRandomly(allConsumableItems, consumableSlots);
         FillSlotsRandomly(PlayerStats.WithoutOwnedRelics(allRelicItems), relicSlots);
@@ -217,7 +226,11 @@ public class ShopManager : MonoBehaviour
             rerollButton.interactable = rerollsUsed < maxRerolls;
     }
 
-    // --- REROLL: nanovo vygeneruje iba práve otvorenú sekciu, ostatné ostanú bez zmeny ---
+    // --- REROLL: regenerates only the currently open section while leaving other tabs untouched ---
+
+    /// <summary>
+    /// Rerolls the items in the currently open shop section if rerolls remain and the player can afford <see cref="rerollCost"/>.
+    /// </summary>
     public void RerollCurrentSection()
     {
         if (rerollsUsed >= maxRerolls)
@@ -267,12 +280,12 @@ public class ShopManager : MonoBehaviour
                 break;
         }
 
-        // Tlačidlo môže mať v Inspectore nastavené aj prepínanie sekcií - vrátime zobrazenie na aktuálnu sekciu
+        // Re-enforce section visibility in case the Reroll button also carries legacy Inspector tab-toggle listeners.
         ApplySectionVisibility();
         CheckIfSectionsAreEmpty();
     }
 
-    // Pri rerolle uprednostníme predmety, ktoré v sekcii práve neboli (ak ich je v databáze dosť)
+    // Prioritizes items that were not already displayed in the section before falling back to previous items if the pool is small.
     void RerollSlots(List<ItemData> sourceDatabase, List<ShopSlotUI> targetSlots)
     {
         if (targetSlots == null) return;
@@ -301,7 +314,7 @@ public class ShopManager : MonoBehaviour
         Shuffle(freshItems);
         Shuffle(oldItems);
 
-        // Najprv nové predmety, až potom (ak nové nestačia) tie, ktoré tam už boli
+        // Place fresh items first, appending previously shown items only if needed to fill remaining slots.
         var ordered = new List<ItemData>(freshItems);
         ordered.AddRange(oldItems);
 
@@ -313,7 +326,7 @@ public class ShopManager : MonoBehaviour
             index++;
         }
 
-        // Aby sa nové predmety nezobrazovali vždy v rovnakom poradí (nové vľavo, staré vpravo)
+        // Shuffle final slot assignments so fresh items do not always cluster on the left.
         ShuffleSlotItems(targetSlots);
     }
 
@@ -375,9 +388,11 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    // --- PREDAJ ZBRANÍ ---
+    // --- SELLING PLAYER WEAPONS ---
 
-    // Predmet z obchodu, ktorý predáva danú zbraň (aj pre zväčšenú kópiu - porovnáva sa ikona)
+    /// <summary>
+    /// Finds the catalog shop <see cref="ItemData"/> corresponding to <paramref name="weapon"/> (matching upgraded runtime copies via icon).
+    /// </summary>
     public ItemData FindWeaponItem(GridPreset weapon)
     {
         if (weapon == null || allWeaponItems == null) return null;
@@ -390,7 +405,9 @@ public class ShopManager : MonoBehaviour
         return null;
     }
 
-    // Koľko goldov hráč dostane za predaj zbrane (70 % plnej ceny; zbraň mimo databázy obchodu = 0)
+    /// <summary>
+    /// Calculates the gold refund when selling <paramref name="weapon"/> (defaults to 70% of base shop price; 0 if not in catalog).
+    /// </summary>
     public int GetWeaponSellPrice(GridPreset weapon)
     {
         ItemData item = FindWeaponItem(weapon);
@@ -398,11 +415,14 @@ public class ShopManager : MonoBehaviour
         return Mathf.RoundToInt(item.price * weaponSellRefundPercent);
     }
 
+    /// <summary>
+    /// Sells the player's weapon at <paramref name="index"/> and refunds gold, keeping at least one weapon equipped.
+    /// </summary>
     public void SellPlayerWeapon(int index)
     {
         PlayerStats stats = PlayerStats.Instance;
         if (stats == null || index < 0 || index >= stats.unlockedWeapons.Count) return;
-        // Poslednú zbraň predať nejde
+        // Prevent selling the player's last remaining weapon.
         if (stats.unlockedWeapons.Count <= 1)
         {
             Debug.Log("Poslednú zbraň nemôžeš predať.");
@@ -415,19 +435,19 @@ public class ShopManager : MonoBehaviour
         Debug.Log($"Predaná zbraň {(weapon != null ? weapon.name : "?")} za {refund} goldov.");
     }
 
-    // --- KONTROLA VYPREDANIA A ZNEFUNKČNENIE TLAČIDIEL ---
+    // --- SOLD-OUT DETECTION & TAB INTERACTABILITY ---
     public void CheckIfSectionsAreEmpty()
     {
-        // 1. Sekcia Zbraní
+        // 1. Weapons section
         bool weaponsEmpty = IsSectionEmpty(weaponSlots);
         if (!wasWeaponsEmpty && weaponsEmpty)
             currentSection = ShopSection.Weapons;
         wasWeaponsEmpty = weaponsEmpty;
 
         if (weaponTabButton != null) 
-            weaponTabButton.interactable = !weaponsEmpty; // Ak je vypredané, interactor vypneme (false)
+            weaponTabButton.interactable = !weaponsEmpty; // Disable tab button when sold out.
 
-        // 2. Sekcia Spotrebného materiálu
+        // 2. Consumables section
         bool consumablesEmpty = IsSectionEmpty(consumableSlots);
         if (!wasConsumablesEmpty && consumablesEmpty)
             currentSection = ShopSection.Consumables;
@@ -436,7 +456,7 @@ public class ShopManager : MonoBehaviour
         if (consumableTabButton != null) 
             consumableTabButton.interactable = !consumablesEmpty;
 
-        // 3. Sekcia Relikvií
+        // 3. Relics section
         bool relicsEmpty = IsSectionEmpty(relicSlots);
         if (!wasRelicsEmpty && relicsEmpty)
             currentSection = ShopSection.Relics;
@@ -445,7 +465,7 @@ public class ShopManager : MonoBehaviour
         if (relicTabButton != null) 
             relicTabButton.interactable = !relicsEmpty;
 
-        // 4. Sekcia Upgradov
+        // 4. Upgrades section
         bool upgradesEmpty = IsSectionEmpty(upgradeSlots);
         if (!wasUpgradesEmpty && upgradesEmpty)
             currentSection = ShopSection.Upgrades;
@@ -454,7 +474,7 @@ public class ShopManager : MonoBehaviour
         if (upgradeTabButton != null)
             upgradeTabButton.interactable = !upgradesEmpty;
 
-        // Najprv skryjeme všetky texty o vypredaní
+        // Hide all sold-out banners first.
         if (emptyWeaponsText != null) 
             emptyWeaponsText.SetActive(false);
         if (emptyConsumablesText != null) 
@@ -464,7 +484,7 @@ public class ShopManager : MonoBehaviour
         if (emptyUpgradesText != null)
             emptyUpgradesText.SetActive(false);
 
-        // Zobrazíme príslušný text iba vtedy, ak je hráč práve v danej vypredanej sekcii
+        // Show the sold-out banner only for the currently open section if it is empty.
         if (currentSection == ShopSection.Weapons && weaponsEmpty && emptyWeaponsText != null)
             emptyWeaponsText.SetActive(true);
         else if (currentSection == ShopSection.Consumables && consumablesEmpty && emptyConsumablesText != null)
@@ -481,7 +501,7 @@ public class ShopManager : MonoBehaviour
         
         foreach (ShopSlotUI slot in slots)
         {
-            // Ak slot existuje, má priradený predmet A ZÁROVEŇ ešte nie je kupujúci/predmet minutý (predpokladáme, že po nákupe sa item zmaže alebo nastaví na null)
+            // A section still has stock if at least one slot holds an unpurchased item (purchased non-repeatable slots clear assignedItem to null).
             if (slot != null && slot.assignedItem != null) 
             {
                 return false; 

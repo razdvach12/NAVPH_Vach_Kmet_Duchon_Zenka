@@ -21,54 +21,18 @@ MonoBehaviour:
   - element: 0
     thickness: 0
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 1
-    thickness: 2
-  - element: 1
-    thickness: 2
-  - element: 2
-    thickness: 1
-  - element: 1
-    thickness: 2
-  - element: 1
-    thickness: 2
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 2
-    thickness: 1
-  - element: 1
-    thickness: 2
-  - element: 2
-    thickness: 1
-  - element: 1
     thickness: 2
   - element: 2
     thickness: 1
@@ -81,17 +45,53 @@ MonoBehaviour:
   - element: 2
     thickness: 1
   - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 2
+  - element: 1
+    thickness: 2
+  - element: 1
+    thickness: 2
+  - element: 2
     thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 1
+    thickness: 2
+  - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 1
+  - element: 1
+    thickness: 2
+  - element: 2
+    thickness: 1
+  - element: 1
+    thickness: 2
   - element: 2
     thickness: 1
   - element: 2
-    thickness: 1
+    thickness: 2
+  - element: 2
+    thickness: 2
   - element: 2
     thickness: 1
+  - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 2
+  - element: 2
+    thickness: 1
+  - element: 2
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 1
     thickness: 2
   - element: 1
@@ -99,7 +99,7 @@ MonoBehaviour:
   - element: 1
     thickness: 2
   - element: 2
-    thickness: 1
+    thickness: 2
   - element: 0
     thickness: 0
   - element: 0

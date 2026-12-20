@@ -3,11 +3,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-// Popup po výhre. Celé UI (tlačidlá, panely, farby, font) sa skladá v Unity -
-// skript iba zapína/vypína objekty a tlačidlá sa napájajú cez On Click v Inspectore.
+/// <summary>
+/// Post-victory reward popup allowing the player to view earned gold, pick one or more grid/weapon upgrades,
+/// and return to the map. Driven by toggling pre-authored scene panels and Inspector <c>OnClick</c> callbacks.
+/// </summary>
 public class VictoryRewardUI : MonoBehaviour
 {
-    // Iné skripty (PauseMenu) sa môžu opýtať, či ESC práve patrí tomuto popupu
+    // Allows PauseMenu to query whether ESC is currently owned by this reward popup.
     public static bool WantsEscape => active != null && active.HandlesEscape;
     public static bool EscapeConsumedThisFrame => escapeConsumedFrame == Time.frameCount;
 
@@ -45,9 +47,9 @@ public class VictoryRewardUI : MonoBehaviour
 
     private Canvas canvas;
     private bool rewardClaimed;
-    private bool isTargeting;     // Hráč práve umiestňuje odmenu na grid (popup je skrytý)
-    private int maxHpCellsLeft;   // Zvyšné Max HP políčka (ak hráč zruší umiestňovanie v polovici)
-    private int rewardPicksLeft;  // Koľko odmien si hráč ešte môže vybrať (Medium room = 2, vždy zo všetkých)
+    private bool isTargeting;     // True while the popup is hidden so the player can place a reward on the grid.
+    private int maxHpCellsLeft;   // Remaining Max HP cells to place if multi-cell placement is cancelled mid-way.
+    private int rewardPicksLeft;  // Remaining reward selections (e.g., Medium rooms grant 2 picks from the full menu).
 
     private bool InElementChoices => elementChoicesPanel != null && elementChoicesPanel.activeSelf;
     private bool HandlesEscape => !rewardClaimed && (isTargeting || InElementChoices);
@@ -65,7 +67,9 @@ public class VictoryRewardUI : MonoBehaviour
     }
 
 
-    // rewardPicks = koľkokrát si hráč vyberie odmenu (pri každom výbere sú na výber všetky odmeny)
+    /// <summary>
+    /// Opens the victory popup displaying <paramref name="goldReward"/> and granting <paramref name="rewardPicks"/> upgrade selections.
+    /// </summary>
     public void Show(int goldReward, int rewardPicks = 1)
     {
         gameObject.SetActive(true);
@@ -92,25 +96,25 @@ public class VictoryRewardUI : MonoBehaviour
 
         if (isTargeting)
         {
-            // ESC zruší umiestňovanie (pravý klik ho ruší priamo v RewardTargetingController)
+            // ESC cancels placement (right-click cancellation is handled directly inside RewardTargetingController).
             if (escPressed && targeting != null && targeting.IsTargeting)
             {
                 escapeConsumedFrame = Time.frameCount;
                 targeting.CancelTargeting();
             }
 
-            // Umiestňovanie bolo zrušené - vrátime popup s výberom odmien
+            // Placement was cancelled — restore the reward selection popup.
             if (targeting == null || !targeting.IsTargeting)
             {
                 isTargeting = false;
                 SetPopupVisible(true);
-                if (maxHpCellsLeft < maxHpCellsReward) ShowMaxHpOnly(); // Časť Max HP už je pridaná - ostáva iba dokončiť ju
+                if (maxHpCellsLeft < maxHpCellsReward) ShowMaxHpOnly(); // Some Max HP cells were already placed; only allow finishing them.
                 else ShowRewardChoices();
             }
             return;
         }
 
-        // ESC vo výbere živlu = späť na hlavné odmeny
+        // ESC inside the element submenu returns to the top-level reward choices.
         if (escPressed && InElementChoices)
         {
             escapeConsumedFrame = Time.frameCount;
@@ -118,7 +122,7 @@ public class VictoryRewardUI : MonoBehaviour
         }
     }
 
-    // --- STAVY POPUPU (iba zapína/vypína objekty zo scény) ---
+    // --- POPUP VIEW STATES (toggles scene objects only) ---
 
     private void ShowRewardChoices()
     {
@@ -148,7 +152,7 @@ public class VictoryRewardUI : MonoBehaviour
         if (elementChoicesPanel != null) elementChoicesPanel.SetActive(elementChoices);
     }
 
-    // --- ON CLICK (napojiť v Inspectore) ---
+    // --- ON CLICK CALLBACKS (wired in the Inspector) ---
 
     public void OnClickMaxHp()
     {
@@ -175,7 +179,9 @@ public class VictoryRewardUI : MonoBehaviour
     public void OnClickNature() => StartElementReward(BlockElement.Nature);
     public void OnClickRock() => StartElementReward(BlockElement.Rock);
 
-    // Napojiť na On Click tlačidla "Continue" - vráti hráča na mapu
+    /// <summary>
+    /// Inspector callback for the Continue button; returns the player to the map (or <c>FinalScene</c> after a boss).
+    /// </summary>
     public void OnClickContinue()
     {
         if (isTargeting) return;
@@ -183,7 +189,7 @@ public class VictoryRewardUI : MonoBehaviour
         if (ResolveTurnManager()) turnManager.ContinueAfterVictory();
     }
 
-    // --- ODMENY ---
+    // --- REWARD PLACEMENT FLOW ---
 
     private bool CanChoose() => !rewardClaimed && !isTargeting;
 
@@ -199,14 +205,14 @@ public class VictoryRewardUI : MonoBehaviour
         maxHpCellsLeft--;
         if (maxHpCellsLeft > 0)
         {
-            // Ďalšie políčko - targeting pokračuje, popup ostáva skrytý
+            // Continue targeting for the next Max HP cell while keeping the popup hidden.
             RewardTargetingController.Instance.StartAddMaxHpTargeting(OnMaxHpCellPlaced);
             return;
         }
         FinishReward();
     }
 
-    // Skryje popup, aby hráč videl svoj grid a zbrane
+    // Hides the popup canvas so the player can interact unobstructed with their grid and weapons.
     private void BeginTargeting()
     {
         isTargeting = true;
@@ -218,7 +224,7 @@ public class VictoryRewardUI : MonoBehaviour
         isTargeting = false;
         rewardPicksLeft--;
 
-        // Ďalší výber (Medium room) - znova sú na výber všetky odmeny, aj tá istá
+        // If additional picks remain (e.g., Medium room), re-open the full reward choice menu.
         if (rewardPicksLeft > 0)
         {
             maxHpCellsLeft = maxHpCellsReward;

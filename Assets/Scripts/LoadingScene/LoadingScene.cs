@@ -4,13 +4,19 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-// Druh prechodu medzi scénami (ako v PowerPointe)
+/// <summary>
+/// Visual transition style used when covering and revealing scenes during asynchronous loading.
+/// </summary>
 public enum LoadingTransition
 {
-    Fade, // obrazovka plynulo stmavne a potom sa rozjasní
-    Wipe  // čierny pás s mäkkým okrajom prejde zľava doprava, potom pokračuje ďalej a odkryje novú scénu
+    Fade, // Full-screen fade to opaque color and back out.
+    Wipe  // Soft-edged horizontal bar sweeping left-to-right across the screen to cover and reveal scenes.
 }
 
+/// <summary>
+/// Persistent singleton managing asynchronous scene transitions, Fade/Wipe overlays, an animated loading spinner,
+/// optional music continuity, and frame-stability gating before revealing newly loaded scenes.
+/// </summary>
 public class LoadingScene : MonoBehaviour
 {
     public static LoadingScene Instance;
@@ -46,8 +52,8 @@ public class LoadingScene : MonoBehaviour
     public float wipeSoftness = 0.25f;
 
     private RectTransform canvasRect;
-    private Image overlay;            // prechod (Fade / Wipe)
-    private CanvasGroup contentGroup; // spinner a ostatný obsah loadingu
+    private Image overlay;            // Transition overlay (Fade or Wipe).
+    private CanvasGroup contentGroup; // CanvasGroup controlling the spinner and loading screen content.
     private static Sprite wipeSprite;
     private static float wipeSpriteSoftness = -1f;
     private bool visualsReady;
@@ -73,7 +79,7 @@ public class LoadingScene : MonoBehaviour
 
         SceneManager.sceneLoaded -= OnAnySceneLoaded;
         SceneManager.sceneLoaded += OnAnySceneLoaded;
-        DisableCanvasHidingOnSceneButtons(); // aktuálna scéna je už načítaná
+        DisableCanvasHidingOnSceneButtons(); // Sanitize buttons in the already-loaded initial scene as well.
     }
 
     private void OnDestroy()
@@ -83,7 +89,7 @@ public class LoadingScene : MonoBehaviour
 
     private static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode) => DisableCanvasHidingOnSceneButtons();
 
-    // Metódy, ktoré z tlačidla spúšťajú prechod na inú scénu
+    // Button callback method names known to trigger scene transitions.
     private static readonly HashSet<string> SceneChangeMethods = new HashSet<string>
     {
         "SwitchToScene", "SwitchToTargetScene", "OnClickStartButton", "OnClickBackToMenuButton",
@@ -92,9 +98,8 @@ public class LoadingScene : MonoBehaviour
         "OnClickChallengingEncounter", "OnClickRoomEncounter", "OpenTutorial", "ChangeScene"
     };
 
-    // Niektoré tlačidlá majú v OnClick okrem prechodu na scénu aj SetActive(false) na celom Canvase
-    // (pozostatok zo starého okamžitého loadingu). Canvas by zmizol hneď po kliknutí a počas prechodu
-    // by bolo vidno prázdne (modré) pozadie kamery - takéto SetActive volania preto vypneme.
+    // Some legacy scene buttons include a persistent SetActive(false) call on the root Canvas alongside the scene-load call.
+    // Disabling that listener prevents the UI from vanishing abruptly and exposing the blank camera background during the transition wipe/fade.
     private static void DisableCanvasHidingOnSceneButtons()
     {
         foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))
@@ -112,7 +117,7 @@ public class LoadingScene : MonoBehaviour
             for (int i = 0; i < count; i++)
             {
                 if (onClick.GetPersistentMethodName(i) != "SetActive") continue;
-                // target != null - cieľ mohol byť zničený (napr. objekt z predošlej scény)
+                // Guard against destroyed persistent targets left over from a previous scene.
                 if (onClick.GetPersistentTarget(i) is GameObject target && target != null && target.GetComponent<Canvas>() != null)
                 {
                     onClick.SetPersistentListenerState(i, UnityEngine.Events.UnityEventCallState.Off);
@@ -131,25 +136,32 @@ public class LoadingScene : MonoBehaviour
         }
     }
 
-    // Či práve prebieha načítanie scény (počas neho sa ďalšie volania ignorujú)
+    /// <summary>
+    /// True while an asynchronous scene transition is currently in progress (subsequent load requests are ignored).
+    /// </summary>
     public static bool IsBusy => Instance != null && Instance.isLoading;
 
-    // Načíta scénu cez loading obrazovku. Ak LoadingScene v hre nie je (scéna spustená priamo
-    // v editore), načíta ju priamo bez loadingu - aby hra nespadla na NullReference.
+    /// <summary>
+    /// Loads a scene by Build Index via the loading transition, falling back to <see cref="SceneManager.LoadScene(int)"/>
+    /// when <see cref="LoadingScene"/> is absent (e.g., when testing a scene directly in the Editor).
+    /// </summary>
     public static void Load(int buildIndex)
     {
         Load(buildIndex, false);
     }
 
-    // keepMusic = true: počas loadingu nehrá loading hudba, aktuálna hudba pokračuje (napr. hudba mapy po výhre)
+    /// <summary>
+    /// Loads a scene by Build Index; when <paramref name="keepMusic"/> is <c>true</c>, the current soundtrack continues uninterrupted instead of switching to loading music.
+    /// </summary>
     public static void Load(int buildIndex, bool keepMusic)
     {
         if (Instance != null) Instance.SwitchToScene(buildIndex, !keepMusic);
         else SceneManager.LoadScene(buildIndex);
     }
 
-    // Načítanie s iným prechodom iba pre tento jeden prechod (napr. Fade zo StoryTimeScene), nastavenie v Inspectore sa nemení.
-    // extraCoverSeconds / extraRevealSeconds = o koľko dlhšie má trvať zakrytie starej / odkrytie novej scény
+    /// <summary>
+    /// Loads a scene using a one-shot <see cref="LoadingTransition"/> override and optional extra cover/reveal durations without mutating Inspector defaults.
+    /// </summary>
     public static void Load(int buildIndex, LoadingTransition transition, float extraCoverSeconds = 0f, float extraRevealSeconds = 0f)
     {
         if (Instance == null)
@@ -170,7 +182,9 @@ public class LoadingScene : MonoBehaviour
     private float extraRevealSeconds;
     private LoadingTransition ActiveTransition => transitionOverride ?? transitionStyle;
 
-    // Načíta scénu podľa mena (napr. z On Click tlačidla) - tiež cez loading obrazovku
+    /// <summary>
+    /// Loads a scene by name (or Build Settings path) through the loading transition.
+    /// </summary>
     public static void Load(string sceneName)
     {
         int index = GetBuildIndex(sceneName);
@@ -182,7 +196,9 @@ public class LoadingScene : MonoBehaviour
         Load(index);
     }
 
-    // Build index podľa mena scény (alebo cesty) z Build Settings, -1 = nenájdená
+    /// <summary>
+    /// Resolves a scene name or path to its Build Settings index, returning <c>-1</c> if not found.
+    /// </summary>
     public static int GetBuildIndex(string sceneName)
     {
         if (string.IsNullOrEmpty(sceneName)) return -1;
@@ -203,7 +219,7 @@ public class LoadingScene : MonoBehaviour
         SwitchToScene(targetSceneID);
     }
 
-    // Volá sa aj z On Click tlačidiel v scénach - signatúra (int) musí ostať
+    // Invoked by scene Button OnClick events — signature (int) must remain unchanged.
     public void SwitchToScene(int id)
     {
         SwitchToScene(id, true);
@@ -231,7 +247,7 @@ public class LoadingScene : MonoBehaviour
             ProgressBar.gameObject.SetActive(false);
         }
 
-        // Štart: obrazovka ešte nie je zakrytá, spinner neviditeľný
+        // Initial state: screen uncovered and spinner hidden.
         SetContentAlpha(0f);
         SetOverlayIn(0f);
         if (loadingScreen != null) loadingScreen.SetActive(true);
@@ -239,9 +255,7 @@ public class LoadingScene : MonoBehaviour
         StartCoroutine(SwitchToSceneAsyc(id, playLoadingMusic));
     }
 
-    // ---------------------------------------------------------------------
-    // Príprava vizuálov (raz): Canvas navrch, prechodový overlay a skupina pre spinner
-    // ---------------------------------------------------------------------
+    // --- ONE-TIME VISUAL HIERARCHY SETUP (TOP-MOST OVERLAY CANVAS & CONTENT GROUP) ---
     private void SetupVisuals()
     {
         if (visualsReady || loadingScreen == null) return;
@@ -254,13 +268,13 @@ public class LoadingScene : MonoBehaviour
         canvas.sortingOrder = 999;
         canvasRect = canvas.transform as RectTransform;
 
-        // Starý čierny SpriteRenderer (bg_black) sa v Overlay canvase nekreslí správne - pozadie kreslí overlay
+        // Disable legacy SpriteRenderers (e.g., bg_black) which do not render properly inside a ScreenSpaceOverlay Canvas.
         foreach (SpriteRenderer sr in canvas.GetComponentsInChildren<SpriteRenderer>(true))
         {
             sr.enabled = false;
         }
 
-        // 1) Obsah loadingu (spinner, texty...) presunieme do jednej skupiny, aby sa dal plynulo zobraziť / skryť
+        // 1) Group all loading visuals (spinner, labels) under a single CanvasGroup so they can fade smoothly together.
         GameObject contentObj = new GameObject("LoadingContent", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
         RectTransform contentRect = contentObj.GetComponent<RectTransform>();
         contentRect.SetParent(canvasRect, false);
@@ -271,14 +285,13 @@ public class LoadingScene : MonoBehaviour
         {
             if (child != contentRect) children.Add(child);
         }
-        // worldPositionStays = false: LoadingContent má presne rozmer canvasu, takže anchory a pozície
-        // detí ostanú rovnaké (canvas je teraz ešte vypnutý a jeho svetové súradnice by neboli správne)
+        // Use worldPositionStays = false because LoadingContent matches the Canvas rect exactly, preserving child anchors while the Canvas is still inactive.
         foreach (Transform child in children)
         {
             child.SetParent(contentRect, false);
         }
 
-        // Neviditeľná plocha cez celú obrazovku - blokuje kliky počas celého prechodu
+        // Full-screen transparent raycast target blocking pointer input throughout the transition.
         Image blocker = contentObj.GetComponent<Image>();
         blocker.color = new Color(0f, 0f, 0f, 0f);
         blocker.raycastTarget = true;
@@ -287,7 +300,7 @@ public class LoadingScene : MonoBehaviour
         contentGroup.interactable = false;
         contentGroup.blocksRaycasts = true;
 
-        // 2) Overlay prechodu - vykreslí sa pod obsahom (prvý súrodenec)
+        // 2) Transition overlay rendered underneath LoadingContent (as first sibling).
         GameObject overlayObj = new GameObject("LoadingTransition", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         RectTransform overlayRect = overlayObj.GetComponent<RectTransform>();
         overlayRect.SetParent(canvasRect, false);
@@ -313,9 +326,8 @@ public class LoadingScene : MonoBehaviour
         if (contentGroup != null) contentGroup.alpha = alpha;
     }
 
-    // ---------------------------------------------------------------------
-    // Prechod: p = 0 → obrazovka voľná, p = 1 → obrazovka úplne zakrytá
-    // ---------------------------------------------------------------------
+    // --- TRANSITION OVERLAY PROGRESS ---
+    // Cover phase: p = 0 -> screen uncovered, p = 1 -> screen fully covered.
     private void SetOverlayIn(float p)
     {
         if (overlay == null) return;
@@ -329,13 +341,13 @@ public class LoadingScene : MonoBehaviour
         }
         else
         {
-            // Pás prichádza zľava: z úplne mimo obrazovky až po úplné zakrytie
+            // Sweep the soft-edged bar from completely off-screen left to full screen coverage.
             PrepareWipe(out float soft, out float panel);
             overlay.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-panel, -soft, p), 0f);
         }
     }
 
-    // q = 0 → obrazovka ešte zakrytá, q = 1 → nová scéna úplne odkrytá
+    // Reveal phase: q = 0 -> screen still covered, q = 1 -> new scene completely revealed.
     private void SetOverlayOut(float q)
     {
         if (overlay == null) return;
@@ -349,7 +361,7 @@ public class LoadingScene : MonoBehaviour
         }
         else
         {
-            // Pás pokračuje doprava a za sebou odkrýva novú scénu
+            // Continue sweeping the bar rightward to uncover the newly loaded scene behind it.
             float w = PrepareWipe(out float soft, out _);
             overlay.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-soft, w, q), 0f);
         }
@@ -363,11 +375,11 @@ public class LoadingScene : MonoBehaviour
         overlay.type = Image.Type.Simple;
     }
 
-    // Pás širší ako obrazovka s mäkkým okrajom na oboch stranách. Vráti šírku obrazovky.
+    // Configures an oversized panel with feathered edges on both left and right sides; returns the canvas width.
     private float PrepareWipe(out float soft, out float panel)
     {
         float w = canvasRect != null ? canvasRect.rect.width : 0f;
-        if (w <= 1f) w = Screen.width; // canvas ešte nemá spočítaný rozmer (bol vypnutý)
+        if (w <= 1f) w = Screen.width; // Fallback before an inactive Canvas computes its layout rect.
         soft = w * wipeSoftness;
         panel = w + 2f * soft;
 
@@ -384,7 +396,7 @@ public class LoadingScene : MonoBehaviour
         return w;
     }
 
-    // Vodorovný gradient: mäkký nábeh, plná farba, mäkký dobeh (vygeneruje sa raz)
+    // Generates and caches a 1D horizontal gradient sprite with smooth fade-in, solid body, and smooth fade-out.
     private static Sprite GetWipeSprite(float softFraction)
     {
         if (wipeSprite != null && Mathf.Approximately(wipeSpriteSoftness, softFraction)) return wipeSprite;
@@ -409,7 +421,7 @@ public class LoadingScene : MonoBehaviour
         return wipeSprite;
     }
 
-    // Plynulá krivka - pomalý rozbeh aj dobeh (easeInOutCubic)
+    // Cubic ease-in-out curve for smooth transition acceleration and deceleration.
     private static float Ease(float t)
     {
         t = Mathf.Clamp01(t);
@@ -427,7 +439,7 @@ public class LoadingScene : MonoBehaviour
         float t = 0f;
         while (t < duration)
         {
-            // unscaledDeltaTime - prechod funguje aj keď je hra pauznutá (Time.timeScale = 0)
+            // Use unscaledDeltaTime so transitions still progress normally while paused (Time.timeScale == 0).
             t += Time.unscaledDeltaTime;
             apply(Ease(t / duration));
             yield return null;
@@ -437,7 +449,7 @@ public class LoadingScene : MonoBehaviour
 
     IEnumerator SwitchToSceneAsyc(int id, bool playLoadingMusic)
     {
-        // 1) Zakrytie obrazovky (Fade / Wipe), potom sa jemne objaví spinner
+        // 1) Cover the current scene (Fade / Wipe), then fade in the spinner content.
         yield return Animate(fadeInDuration + extraCoverSeconds, SetOverlayIn);
         yield return Animate(contentFadeDuration, SetContentAlpha);
 
@@ -446,7 +458,7 @@ public class LoadingScene : MonoBehaviour
             MusicManager.Instance.PlayMusic("LoadingBackground");
         }
 
-        // 2) Načítanie scény na pozadí
+        // 2) Load the target scene asynchronously in the background.
         AsyncOperation asyncLoad = SceneManager.LoadSceneAsync(id);
         asyncLoad.allowSceneActivation = false;
 
@@ -470,24 +482,24 @@ public class LoadingScene : MonoBehaviour
         }
         yield return new WaitForSecondsRealtime(0.2f);
 
-        // Počas čakania na aktiváciu necháme Unity nahrávať textúry do GPU rýchlejšie
+        // Temporarily boost GPU async texture upload time slice while activating the scene.
         int originalUploadTimeSlice = QualitySettings.asyncUploadTimeSlice;
         QualitySettings.asyncUploadTimeSlice = Mathf.Max(originalUploadTimeSlice, 8);
 
         asyncLoad.allowSceneActivation = true;
 
-        // Počkáme, kým sa nová scéna naozaj aktivuje
+        // Wait until the new scene finishes activating.
         while (!asyncLoad.isDone)
         {
             yield return null;
         }
 
-        // 3) Počkáme, kým sa v novej scéne naozaj všetko načíta a vykreslí
+        // 3) Wait until initialization, coroutines, and frame times stabilize in the new scene.
         yield return WaitUntilSceneReady();
 
         QualitySettings.asyncUploadTimeSlice = originalUploadTimeSlice;
 
-        // 4) Spinner zmizne a nová scéna sa odkryje (Fade / Wipe)
+        // 4) Fade out the spinner and reveal the new scene (Fade / Wipe).
         yield return Animate(contentFadeDuration, a => SetContentAlpha(1f - a));
         yield return Animate(fadeOutDuration + extraRevealSeconds, SetOverlayOut);
 
@@ -508,17 +520,21 @@ public class LoadingScene : MonoBehaviour
     [Tooltip("Bezpečnostný limit - po tomto čase (sekundy) loading zmizne vždy, aj keby scéna stále sekala.")]
     public float maxWaitAfterLoad = 4f;
 
-    // Objekty v scéne, ktoré si vyžiadali, aby loading obrazovka ešte počkala (viď HoldScreen)
+    // Active scene objects requesting that the loading overlay stay visible until their async setup finishes.
     private static readonly HashSet<Object> holders = new HashSet<Object>();
 
-    // Ak scéna niečo načítava dlhšie (napr. vlastná coroutina), môže v Awake/Start zavolať
-    // LoadingScene.HoldScreen(this) a po dokončení LoadingScene.ReleaseScreen(this).
-    // Loading obrazovka dovtedy nezmizne (max. však maxWaitAfterLoad sekúnd).
+    /// <summary>
+    /// Keeps the loading overlay visible while <paramref name="owner"/> finishes asynchronous scene setup
+    /// (up to <see cref="maxWaitAfterLoad"/> seconds), paired with <see cref="ReleaseScreen"/>.
+    /// </summary>
     public static void HoldScreen(Object owner)
     {
         if (owner != null) holders.Add(owner);
     }
 
+    /// <summary>
+    /// Releases a loading-screen hold previously registered via <see cref="HoldScreen"/>.
+    /// </summary>
     public static void ReleaseScreen(Object owner)
     {
         holders.Remove(owner);
@@ -526,7 +542,7 @@ public class LoadingScene : MonoBehaviour
 
     private static bool AnyHolderActive()
     {
-        holders.RemoveWhere(h => h == null); // zničené objekty už nedržia
+        holders.RemoveWhere(h => h == null); // Automatically prune destroyed objects.
         return holders.Count > 0;
     }
 
@@ -544,8 +560,7 @@ public class LoadingScene : MonoBehaviour
             waited += dt;
             frames++;
 
-            // Kým sa ešte nahrávajú textúry/shadery alebo sa niečo inicializuje, snímky sekajú.
-            // Až keď beží niekoľko snímok za sebou plynulo, je scéna naozaj pripravená.
+            // Require a streak of smooth frames so texture/shader uploads and Start() spikes finish behind the curtain.
             stableFrames = dt <= stableFrameTime ? stableFrames + 1 : 0;
 
             if (frames >= minFramesAfterLoad && stableFrames >= stableFramesRequired && !AnyHolderActive())

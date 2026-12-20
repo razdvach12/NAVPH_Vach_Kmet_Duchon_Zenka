@@ -3,6 +3,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using TMPro;
 
+/// <summary>
+/// UI card representing a single purchasable shop offering or free chest reward.
+/// Displays icon, name, relic-discounted price, merchant description bubble on hover, live footprint grid preview
+/// when hovering over weapon/consumable icons, and handles purchase validation, taunts, and upgrade targeting.
+/// </summary>
 public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Image iconImage;
@@ -27,14 +32,13 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     [HideInInspector]
     public ItemData assignedItem;
 
-    // Predmety s priceIncreasePerPurchase > 0 po kúpe v obchode nezmiznú, ale zdražejú (platí iba počas tejto návštevy obchodu)
+    // Items with priceIncreasePerPurchase > 0 stay stocked after purchase and increment price by that step for the current shop visit.
     private int priceIncrease;
 
-    // Zvuk kúpy - pôvodne sa púšťal pri každom kliknutí (OnClick -> AudioSource.Play v Inspectore).
-    // Teraz sa toto volanie vypne a zvuk zahrá len pri úspešnej kúpe.
+    // Cached persistent AudioSources suppressed from firing on every click so purchase audio plays only when a purchase actually succeeds.
     private readonly System.Collections.Generic.List<AudioSource> purchaseSounds = new System.Collections.Generic.List<AudioSource>();
 
-    // Náhľad tvaru (gridu) namiesto ikonky pri hoveri - pre Health Potion sa vylosuje 1 pevný tvar pri zobrazení v shope
+    // Footprint grid preview shown in place of the 2D icon on hover (multi-shape consumables lock a single rolled shape while on display).
     private GridPreset previewShape;
     private bool previewUseWeaponVisual = true;
     private GridManager previewGrid;
@@ -45,7 +49,9 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     private float iconOriginalAlphaThreshold;
     private static GridManager cachedTemplateGrid;
 
-    // Aktuálna cena vrátane zdraženia a zliav z relikvií (asset sa nemení)
+    /// <summary>
+    /// Effective price of the assigned item including repeatable-purchase markups and owned relic discounts (without mutating the asset).
+    /// </summary>
     public int CurrentPrice
     {
         get
@@ -74,7 +80,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         isHovered = false;
         HideGridPreview();
 
-        // Kúpený predmet / prepnutie sekcie slot vypne - bublina s popisom by inak ostala visieť
+        // Hide the merchant speech bubble if this slot owned it when purchased or hidden on a tab switch.
         ItemDescriptionBubble.Hide(this);
     }
 
@@ -85,7 +91,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
     private bool IsRepeatable => assignedItem != null && assignedItem.priceIncreasePerPurchase > 0;
 
-    // Po kúpe: opakovateľný predmet zdražie a ostane, ostatné zmiznú. Vráti true, ak predmet ostal v slote.
+    // Increments the session markup and keeps repeatable items stocked after purchase; returns false if the slot should clear.
     private bool TryKeepAfterPurchase(bool free)
     {
         if (free || !IsRepeatable) return false;
@@ -95,9 +101,9 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         return true;
     }
 
-    // --- BUBLINA S POPISOM (ShopScene) ---
-    // Hover nad ktoroukoľvek časťou predmetu (ikona, názov, tlačidlo...) ukáže bublinu obchodníka.
-    // Prepnutie ikonky na grid rieši iba IconHoverRelay priamo na iconImage (nie BUY tlačidlo).
+    // --- MERCHANT DESCRIPTION BUBBLE (ShopScene) ---
+    // Hovering anywhere over the card displays the merchant's description bubble,
+    // whereas swapping the 2D icon to a footprint grid is scoped strictly to IconHoverRelay on iconImage.
 
     private void Awake() => ItemDescriptionBubble.Hide();
 
@@ -141,6 +147,9 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
+    /// <summary>
+    /// Populates this slot with <paramref name="newItem"/> (or hides the slot when <c>null</c>) and rolls any preview footprint.
+    /// </summary>
     public void SetItem(ItemData newItem)
     {
         HideGridPreview();
@@ -165,8 +174,8 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             if (nameText != null) nameText.text = assignedItem.itemName;
             UpdatePriceText();
 
-            // V truhlici (isFreeReward) dvojklik na kartu/ikonu zobrazí popis v hráčovej bubline.
-            // V obchode majú popis na hover u obchodníka, hráčova bublina tam slúži len pre vlastný inventár.
+            // In ChestScene (isFreeReward), double-clicking the reward card shows its description in the player's speech bubble;
+            // in ShopScene, descriptions appear on hover in the merchant's bubble while the player's bubble is reserved for owned inventory.
             UpdatePlayerInfoTrigger(isFreeReward);
             
             HookBuyButton(buyButton);
@@ -205,7 +214,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
         else if (assignedItem is ConsumableData consumable && consumable.consumableShapes != null && consumable.consumableShapes.Length > 0)
         {
-            // Vyberieme 1 pevný tvar pre tento slot v shope (napr. Health Potion si drží 1 konkrétny grid)
+            // Lock one randomly chosen footprint for this shop slot (e.g., Health Potion previews and sells that exact shape).
             var validShapes = new System.Collections.Generic.List<GridPreset>();
             foreach (GridPreset shape in consumable.consumableShapes)
             {
@@ -215,7 +224,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             if (validShapes.Count > 0)
             {
                 previewShape = validShapes[Random.Range(0, validShapes.Count)];
-                // Health Potion zobrazuje červené Basic HP štvorčeky, Bomba zbraňové štvorčeky
+                // Healing consumables preview with red Basic HP blocks; offensive consumables use weapon blocks.
                 previewUseWeaponVisual = consumable.consumableEffect != ConsumableEffect.HealPlayer;
             }
         }
@@ -256,11 +265,11 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         if (!iconHiddenForPreview)
         {
             iconOriginalColor = iconImage.color;
-            // Ikonku skryjeme cez alfa = 0 (nie enabled = false), aby naďalej stabilne prijímala hover bez blikania
+            // Hide the icon via alpha = 0 (rather than enabled = false) so it continues receiving pointer hover events without flickering.
             iconImage.color = new Color(iconOriginalColor.r, iconOriginalColor.g, iconOriginalColor.b, 0f);
             iconHiddenForPreview = true;
 
-            // alphaHitTestMinimumThreshold sa smie meniť len pri textúrach s isReadable = true (inak Unity hodí výnimku)
+            // alphaHitTestMinimumThreshold may only be modified on readable textures (otherwise Unity throws an exception).
             iconOriginalAlphaThreshold = 0f;
             if (CanModifyAlphaHitTest(iconImage) && iconImage.alphaHitTestMinimumThreshold > 0f)
             {
@@ -279,7 +288,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
         previewGrid.SetForceWeaponVisual(previewUseWeaponVisual);
         previewGrid.GenerateSingleGrid(activeTrimmedCopy);
-        // Zabráni duplicitnému vygenerovaniu v GridManager.Start() na ďalšom frame
+        // Clear singlePreset so GridManager.Start() does not regenerate the grid a second time on the next frame.
         previewGrid.SetSinglePreset(null);
 
         foreach (Collider2D col in previewGrid.GetComponentsInChildren<Collider2D>(true))
@@ -295,7 +304,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             }
         }
 
-        // Umiestnenie a rovnomerné škálovanie v lokálnych súradniciach Canvasu (rovnako ako v ChoosingCharacterScene)
+        // Center and uniformly fit the preview grid inside the icon's Canvas rect (matching ChoosingCharacterScene).
         RectTransform iconRect = iconImage.rectTransform;
         Transform previewParent = previewGrid.transform.parent;
 
@@ -393,8 +402,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    // Napojí tlačidlo na kúpu predmetu. RemoveAllListeners maže iba listenery pridané z kódu,
-    // takže zvuk kliknutia nastavený v Inspectore (OnClick -> AudioSource.Play) ostane zachovaný.
+    // Wires a buy/collect button to TryBuyItem and intercepts persistent AudioSource.Play listeners so sound plays only on valid purchases.
     private void HookBuyButton(Button btn)
     {
         if (btn == null) return;
@@ -404,7 +412,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         btn.onClick.RemoveAllListeners();
         btn.onClick.AddListener(TryBuyItem);
 
-        // Zvuk kliknutia z Inspectora (AudioSource.Play) vypneme a zapamätáme si ho pre úspešnú kúpu
+        // Disable persistent Inspector AudioSource.Play listeners and cache them for PlayPurchaseSound().
         for (int i = 0; i < btn.onClick.GetPersistentEventCount(); i++)
         {
             if (btn.onClick.GetPersistentMethodName(i) != "Play") continue;
@@ -415,7 +423,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             }
         }
 
-        // Odmena zadarmo (truhlica) sa berie, nekupuje
+        // Free chest rewards display "COLLECT" instead of "BUY".
         if (isFreeReward)
         {
             TMP_Text label = btn.GetComponentInChildren<TMP_Text>(true);
@@ -427,8 +435,8 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     {
         if (extraBuyButtons == null || extraBuyButtons.Length == 0)
         {
-            // BuyButton2 je BasicButton prefab: klik zachytí vnútorný child "Button" (má Image), preto
-            // berieme všetky Buttony v jeho hierarchii (koreňový Button bez grafiky klik nikdy nedostane, takže nekúpi 2x)
+            // BuyButton2 uses the BasicButton prefab whose inner child "Button" carries the Graphic raycast target;
+            // bind all Buttons in its hierarchy (the graphic-less root never receives pointer clicks, preventing double purchases).
             Transform btn2Tr = transform.Find("BuyButton2");
             if (btn2Tr != null) extraBuyButtons = btn2Tr.GetComponentsInChildren<Button>(true);
         }
@@ -463,15 +471,14 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             priceText.text = $"{CurrentPrice}";
     }
 
-    // Zvuk úspešnej kúpy / prevzatia odmeny
+    // Plays the cached purchase/claim sound effect on a temporary standalone AudioSource.
     private void PlayPurchaseSound()
     {
         foreach (AudioSource source in purchaseSounds)
         {
             if (source == null || source.clip == null) continue;
 
-            // Kúpený predmet sa hneď skryje (SetItem(null)) a s ním by sa zvuk prerušil -
-            // preto ho zahráme cez dočasný samostatný AudioSource s rovnakými nastaveniami
+            // Spawn a temporary AudioSource because SetItem(null) immediately deactivates this slot GameObject.
             GameObject go = new GameObject("PurchaseSound");
             AudioSource a = go.AddComponent<AudioSource>();
             a.clip = source.clip;
@@ -481,17 +488,20 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             a.spatialBlend = 0f;
             a.Play();
             Destroy(go, source.clip.length / Mathf.Max(0.01f, Mathf.Abs(source.pitch)) + 0.1f);
-            return; // stačí jeden (BUY tlačidlá v slote majú ten istý zvuk)
+            return; // Play once (multiple buy buttons on the same card share the same clip).
         }
     }
 
-    // Málo peňazí - obchodník sa vysmeje
+    // Triggers a merchant taunt when the player lacks sufficient gold.
     private void OnNotEnoughMoney(PlayerStats stats)
     {
         int missing = Mathf.Max(1, CurrentPrice - (stats != null ? stats.money : 0));
         MerchantTaunt.Taunt(this, missing);
     }
 
+    /// <summary>
+    /// Attempts to purchase or claim the assigned item, validating gold and inventory capacity or initiating grid-upgrade targeting.
+    /// </summary>
     public void TryBuyItem()
     {
         if (assignedItem == null) return;
@@ -499,7 +509,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         PlayerStats stats = PlayerStats.EnsureInstance();
         bool free = isFreeReward || priceText == null || assignedItem.price <= 0;
 
-        // --- ŠPECIÁLNA LOGIKA PRE UPGRADY GRIDU (ADD MAX HP / CHANGE ELEMENT) ---
+        // --- GRID & STAT UPGRADE FLOW (MAX HP / CHANGE ELEMENT / WEAPON SIZE / MAX STAMINA) ---
         if (assignedItem.itemType == ItemType.Upgrade)
         {
             if (!free && stats.money < CurrentPrice)
@@ -509,7 +519,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 return;
             }
 
-            // Stamina upgrade sa aplikuje hneď, bez výberu políčka
+            // MaxStamina upgrades apply immediately without requiring cell targeting.
             if (assignedItem.upgradeEffect == UpgradeEffect.MaxStamina)
             {
                 if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
@@ -526,23 +536,23 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
             if (assignedItem.upgradeEffect == UpgradeEffect.WeaponSize)
             {
-                // Bonus Weapon size: hráč vyberie zbraň a miesto pre nové políčko
+                // Bonus Weapon Size: let the player select a weapon and place/stack a cell.
                 targeting.StartAddWeaponCellTargeting(CompleteUpgradePurchase);
             }
             else if (targetElement == BlockElement.None)
             {
-                // Reward Type A: Add Max HP Cell (červený Basic štvorček)
+                // Add Max HP Cell (Basic block).
                 targeting.StartAddMaxHpTargeting(CompleteUpgradePurchase);
             }
             else
             {
-                // Reward Type B: Change Cell Element (Lava, Ice, Nature, Rock)
+                // Change Cell Element (Lava, Ice, Nature, or Rock).
                 targeting.StartChangeElementTargeting(targetElement, CompleteUpgradePurchase);
             }
             return;
         }
 
-        // Ak sme mali rozkliknutý targeting z iného slotu, zrušíme ho
+        // Cancel any unfinished upgrade targeting left open from another slot.
         if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
         {
             RewardTargetingController.Instance.CancelTargeting();
@@ -550,7 +560,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
 
         if (stats != null)
         {
-            // --- KONTROLA LIMITOV (Zbrane, Potiony - max 4; Relikvie - každá len raz) ---
+            // --- INVENTORY CAPACITY & UNIQUENESS CHECKS (max 4 weapons, max 4 consumables, unique relics) ---
             if (assignedItem.itemType == ItemType.Weapon && stats.unlockedWeapons.Count >= 4)
             {
                 Debug.Log("Máš plný arzenál! Nemôžeš niesť viac ako 4 zbrane.");
@@ -563,13 +573,12 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 return;
             }
 
-            // Relikvie: bez limitu počtu, ale každý druh len raz
+            // Relics have no slot limit, but each distinct relic can only be owned once.
             if (assignedItem.itemType == ItemType.Relic && stats.HasRelicItem(assignedItem))
             {
                 Debug.Log($"Relikviu {assignedItem.itemName} už máš! Každú relikviu môžeš mať len raz.");
                 return;
             }
-            // ------------------------------------------------
 
             int paidPrice = CurrentPrice;
             if (free || stats.TrySpendMoney(paidPrice))
@@ -582,8 +591,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
                 stats.AddPurchasedItem(itemToAdd);
                 PlayPurchaseSound();
 
-                // Opakovateľný predmet ostane v obchode a zdražie
-                // (zbraň nie - tú už hráč má, takže v obchode viac nemá byť)
+                // Keep repeatable items stocked at their escalated price (except weapons, which cannot be bought twice).
                 if (assignedItem.itemType != ItemType.Weapon && TryKeepAfterPurchase(free)) return;
 
                 SetItem(null);
@@ -626,7 +634,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         Debug.Log($"Aplikovaný upgrade: {assignedItem.itemName}");
         PlayPurchaseSound();
 
-        // Opakovateľný predmet v obchode ostane a zdražie (v truhle odmena zmizne ako doteraz)
+        // Keep repeatable upgrades stocked at their increased price in the shop (free chest rewards clear normally).
         if (TryKeepAfterPurchase(free)) return;
 
         SetItem(null);
@@ -642,7 +650,7 @@ public class ShopSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         }
     }
 
-    // Ak si hráč kúpi consumable s viacerými tvarmi (napr. Health Potion), dostane presne ten 1 tvar, ktorý videl v shope
+    // Clones multi-shape consumables on purchase so the player receives the exact single footprint previewed in this shop slot.
     private ItemData CreatePurchasedItemWithLockedShape(ItemData item)
     {
         if (item is ConsumableData consumable && previewShape != null

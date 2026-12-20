@@ -5,9 +5,11 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Rečová bublina pri portréte hráča v UpperPart (funguje v Encounter, Meadow, Chest, Shop aj Tutorial).
-// Zobrazí názov a popis z ItemData presetu po dvojkliku na zbraň, consumable, relikviu, odmenu v truhle
-// alebo elementálne HP políčko (hráča aj nepriateľa).
+/// <summary>
+/// Speech bubble near the player portrait in <c>UpperPart</c> (shared across Encounter, Meadow, Chest, Shop, and Tutorial).
+/// Displays the name and description from an <see cref="ItemData"/> preset when double-clicking a weapon, consumable,
+/// relic, chest reward, stamina slot, or elemental HP cell (both player and enemy).
+/// </summary>
 public class PlayerInfoBubble : MonoBehaviour
 {
     public static PlayerInfoBubble Instance { get; private set; }
@@ -42,14 +44,14 @@ public class PlayerInfoBubble : MonoBehaviour
     public static float InstantConsumableDelay => Instance != null ? Instance.instantConsumableDelay : 0.22f;
 
     private readonly Dictionary<BlockElement, ItemData> elementLookup = new Dictionary<BlockElement, ItemData>();
-    private ItemData staminaInfo; // Info preset s elementType Stamina (dvojklik na staminu)
+    private ItemData staminaInfo; // Info preset with ElementType.Stamina (shown on stamina double-click).
     private readonly Dictionary<GridPreset, ItemData> weaponByPreset = new Dictionary<GridPreset, ItemData>();
     private readonly Dictionary<string, ItemData> weaponByName = new Dictionary<string, ItemData>();
 
     private float hideAtTime = -1f;
     private int shownFrame = -1;
 
-    // Detekcia dvojkliku na 2D HP políčka (hráčov aj nepriateľov grid)
+    // Double-click detection state for 2D HP cells (both player and enemy grids).
     private GridSlot lastClickedSlot;
     private float lastGridClickTime = -10f;
     private WeaponTargetingController weaponTargeting;
@@ -86,7 +88,7 @@ public class PlayerInfoBubble : MonoBehaviour
             descriptionText = bubbleRoot.GetComponentInChildren<TMP_Text>(true);
         }
 
-        // Bublina nesmie zachytávať kliky ani hover pod sebou
+        // Ensure the speech bubble never blocks clicks or hover events underneath it.
         if (bubbleRoot != null)
         {
             foreach (Graphic g in bubbleRoot.GetComponentsInChildren<Graphic>(true))
@@ -108,7 +110,7 @@ public class PlayerInfoBubble : MonoBehaviour
             foreach (ItemData item in elementInfoItems)
             {
                 if (item == null) continue;
-                if (item.elementType == ElementType.Stamina) // Stamina nie je živel políčka
+                if (item.elementType == ElementType.Stamina) // Stamina is not a grid-cell element.
                 {
                     staminaInfo = item;
                     continue;
@@ -165,6 +167,9 @@ public class PlayerInfoBubble : MonoBehaviour
         return Instance;
     }
 
+    /// <summary>
+    /// Displays the speech bubble with the name and description of the given <see cref="ItemData"/>.
+    /// </summary>
     public static bool ShowItem(ItemData item)
     {
         if (item == null) return false;
@@ -173,6 +178,9 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(item);
     }
 
+    /// <summary>
+    /// Displays the speech bubble for the weapon matching the given <see cref="GridPreset"/>.
+    /// </summary>
     public static bool ShowWeapon(GridPreset weaponPreset)
     {
         if (weaponPreset == null) return false;
@@ -184,6 +192,9 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
+    /// <summary>
+    /// Displays the speech bubble explaining the specified grid-cell <see cref="BlockElement"/>.
+    /// </summary>
     public static bool ShowElement(BlockElement element)
     {
         if (element == BlockElement.None) return false;
@@ -195,6 +206,9 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
+    /// <summary>
+    /// Displays the speech bubble explaining the stamina mechanic.
+    /// </summary>
     public static bool ShowStamina()
     {
         PlayerInfoBubble bubble = EnsureInstance();
@@ -205,6 +219,9 @@ public class PlayerInfoBubble : MonoBehaviour
         return bubble.ShowInternal(info);
     }
 
+    /// <summary>
+    /// Hides the speech bubble if an instance is currently active.
+    /// </summary>
     public static void Hide()
     {
         if (Instance != null) Instance.HideInternal();
@@ -266,7 +283,7 @@ public class PlayerInfoBubble : MonoBehaviour
         }
 
 #if UNITY_EDITOR
-        // Poistka v editore pre prípad, že pribudla nová zbraň a ešte nie je v zozname na UpperPart
+        // Editor fallback in case a newly created weapon preset has not been added to UpperPart yet.
         string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Presets" });
         foreach (string guid in guids)
         {
@@ -292,7 +309,7 @@ public class PlayerInfoBubble : MonoBehaviour
         if (staminaInfo != null) return staminaInfo;
 
 #if UNITY_EDITOR
-        // Poistka v editore, ak Stamina info ešte nie je v zozname na UpperPart
+        // Editor fallback in case the Stamina info asset has not been added to UpperPart yet.
         string[] guids = UnityEditor.AssetDatabase.FindAssets("t:ItemData", new[] { "Assets/Presets/Info" });
         foreach (string guid in guids)
         {
@@ -356,19 +373,19 @@ public class PlayerInfoBubble : MonoBehaviour
         }
     }
 
-    // Dvojklik na ľubovoľné HP políčko (hráčov aj nepriateľov grid) zobrazí popis jeho živlu
+    // Double-clicking any player or enemy HP cell displays the description of its element.
     private void CheckGridDoubleClick()
     {
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
-        // Počas mierenia upgradom (Shop/Chest) necháme kliky výlučne pre RewardTargetingController
+        // Defer clicks exclusively to RewardTargetingController while placing an upgrade in Shop or Chest.
         if (RewardTargetingController.Instance != null && RewardTargetingController.Instance.IsTargeting)
         {
             lastClickedSlot = null;
             return;
         }
 
-        // Počas mierenia zbraňou/potionom v súboji necháme kliky pre WeaponTargetingController
+        // Defer clicks to WeaponTargetingController while aiming a weapon or targeted consumable in combat.
         if (!searchedWeaponTargeting)
         {
             weaponTargeting = FindAnyObjectByType<WeaponTargetingController>();
@@ -392,7 +409,7 @@ public class PlayerInfoBubble : MonoBehaviour
 
         Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
 
-        // Dvojklik na staminu (políčka staminy nemajú zapnutý collider, preto sa kontrolujú cez ich sprity)
+        // Stamina slots have their colliders disabled, so hit-test against their sprite bounds directly.
         if (IsOverStamina(worldPos))
         {
             lastClickedSlot = null;
@@ -436,7 +453,7 @@ public class PlayerInfoBubble : MonoBehaviour
 
     private float lastStaminaClickTime = -10f;
 
-    // Je bod nad niektorým políčkom staminy (objekt "Stamina" v Encounter / Shop / Chest...)
+    // Checks whether a world-space point overlaps any visible stamina slot sprite.
     private static bool IsOverStamina(Vector2 worldPos)
     {
         Transform container = TurnManager.FindStaminaContainer();
@@ -454,7 +471,7 @@ public class PlayerInfoBubble : MonoBehaviour
         return false;
     }
 
-    // Zistí, či je kurzor nad interaktívnym UI prvkom alebo popupom (aby klik na tlačidlo neprešiel na grid pod ním)
+    // Checks whether the cursor is over an interactive UI control or modal popup so button clicks do not bleed through to the grid.
     private bool IsPointerOverBlockingUI(Vector2 screenPos)
     {
         EventSystem es = EventSystem.current;

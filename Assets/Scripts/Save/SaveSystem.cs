@@ -4,11 +4,11 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Uloženie / načítanie rozohratej hry (jeden slot).
-//  • Uložiť sa dá iba na mape, keď hráč vyberá ďalšiu miestnosť (CanSaveNow).
-//  • Pokračovať (hlavné menu) načíta hru a pustí hráča na mapu presne tam, kde uložil.
-//  • Save sa zmaže pri začatí novej hry, pri smrti a po porazení bossa.
-// Súbor: Application.persistentDataPath/save.json
+/// <summary>
+/// Single-slot JSON save/load system persisting the active run to <c>Application.persistentDataPath/save.json</c>.
+/// Saving is permitted only while idle on the overworld map (<see cref="CanSaveNow"/>); the save file is deleted
+/// automatically on starting a new run, dying in combat, or defeating the final boss.
+/// </summary>
 public static class SaveSystem
 {
     private const string FileName = "save.json";
@@ -25,10 +25,11 @@ public static class SaveSystem
         && PlayerStats.Instance.selectedCharacter != null
         && !LoadingScene.IsBusy;
 
-    // ------------------------------------------------------------------
-    // ULOŽENIE
-    // ------------------------------------------------------------------
+    // --- SAVING ---
 
+    /// <summary>
+    /// Serializes the current player state and map graph atomically to disk if <see cref="CanSaveNow"/> is true.
+    /// </summary>
     public static bool Save()
     {
         if (!CanSaveNow)
@@ -46,7 +47,7 @@ public static class SaveSystem
             WritePlayer(data, PlayerStats.Instance, db);
             WriteMap(data, db);
 
-            // Najprv do dočasného súboru - ak by hra spadla počas zápisu, starý save ostane celý
+            // Write to a temporary file first so an interrupted write never corrupts an existing valid save.
             string tempPath = SavePath + ".tmp";
             File.WriteAllText(tempPath, JsonUtility.ToJson(data, true));
             if (File.Exists(SavePath)) File.Delete(SavePath);
@@ -128,11 +129,11 @@ public static class SaveSystem
     {
         if (c == null) return null;
 
-        // Priamo asset z katalógu
+        // Direct unmodified catalog asset.
         string directId = db.GetId(c);
         if (directId != null) return new ConsumableSave { assetId = directId };
 
-        // Kópia s jedným pevným tvarom (kúpená v shope)
+        // Runtime clone with a single pre-rolled shop footprint.
         ConsumableData source = c.sourceAsset;
         string sourceId = Id(db, source);
         if (sourceId == null) return null;
@@ -187,11 +188,12 @@ public static class SaveSystem
         return id;
     }
 
-    // ------------------------------------------------------------------
-    // NAČÍTANIE
-    // ------------------------------------------------------------------
+    // --- LOADING ---
 
-    // Načíta uloženú hru a prepne na mapu. Vráti false, ak sa save nedá načítať.
+    /// <summary>
+    /// Deserializes the saved run, restores <see cref="PlayerStats"/> and <see cref="MapRunState"/>, and loads <c>MapScene</c>.
+    /// Returns <c>false</c> if the save file is missing, unreadable, or incompatible.
+    /// </summary>
     public static bool LoadAndContinue()
     {
         if (!HasSave || LoadingScene.IsBusy) return false;
@@ -241,7 +243,7 @@ public static class SaveSystem
         p.encountersDefeated = data.encountersDefeated;
         p.maxConsumables = data.maxConsumables;
 
-        // HP grid je vždy vlastná kópia (počas hry sa mení)
+        // Always deserialize the player's health grid into a mutable runtime copy.
         GridPreset hpTemplate = character.healthGridPreset != null
             ? character.healthGridPreset
             : db.FindGridByName(data.healthGrid?.name, CellSetup.Gridtype.Character);
@@ -286,13 +288,13 @@ public static class SaveSystem
 
     private static GridPreset ReadGrid(GridSave gs, GridPreset template, SaveDatabase db, bool forceCopy)
     {
-        // JsonUtility namiesto null uloží prázdny objekt (width = 0)
+        // JsonUtility serializes null references as default empty objects (width = 0).
         if (gs == null || gs.width <= 0 || gs.height <= 0)
         {
             return template != null ? UnityEngine.Object.Instantiate(template) : null;
         }
 
-        // Nezmenený asset (napr. štartovná zbraň) - použijeme priamo originál
+        // Unmodified catalog asset (e.g., an unupgraded starting weapon) — return the asset reference directly.
         GridPreset asset = db.Find<GridPreset>(gs.assetId);
         if (asset != null && !forceCopy) return asset;
 
@@ -323,7 +325,7 @@ public static class SaveSystem
         }
         if (shapes.Count == 0) return source;
 
-        // Rovnako ako pri kúpe v shope (ShopSlotUI.CreatePurchasedItemWithLockedShape)
+        // Reconstruct a shop-locked consumable clone matching ShopSlotUI.CreatePurchasedItemWithLockedShape.
         ConsumableData copy = UnityEngine.Object.Instantiate(source);
         copy.name = source.name;
         copy.consumableShapes = shapes.ToArray();
@@ -355,12 +357,15 @@ public static class SaveSystem
         MapNodeData boss = data.bossIndex >= 0 && data.bossIndex < nodes.Count ? nodes[data.bossIndex] : null;
         MapNodeData current = data.currentIndex >= 0 && data.currentIndex < nodes.Count ? nodes[data.currentIndex] : null;
 
-        // Intro (prelet od bossa) sa po načítaní už nepúšťa
+        // Skip the top-to-bottom intro pan when resuming a loaded run.
         MapRunState.RestoreRun(db.Find<MapPreset>(data.mapPresetId), nodes, boss, current, introPlayed: true);
     }
 
-    // ------------------------------------------------------------------
+    // --- DELETION ---
 
+    /// <summary>
+    /// Deletes the active save file from disk if one exists.
+    /// </summary>
     public static void DeleteSave()
     {
         try

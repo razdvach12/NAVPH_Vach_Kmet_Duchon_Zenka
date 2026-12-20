@@ -4,6 +4,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Instantiates and updates UI visuals for the overworld map: connecting path lines, interactive node icons
+/// with shader soft-glow highlights, procedural background paper stretching, scattered map decorations, and Fog of War syncing.
+/// </summary>
 public class MapRenderer : MonoBehaviour
 {
 	private class SpawnedLine
@@ -112,6 +116,9 @@ public class MapRenderer : MonoBehaviour
 	private static readonly int GlowSizeProp = Shader.PropertyToID("_GlowSize");
 	private static readonly int GlowIntensityProp = Shader.PropertyToID("_GlowIntensity");
 
+	/// <summary>
+	/// Rebuilds the entire map UI hierarchy (connecting lines, node buttons, stretched paper background, and non-overlapping decorations).
+	/// </summary>
 	public void RenderMap(List<MapNodeData> allNodes, Action<MapNodeData> onNodeClickedCallback)
 	{
 		ClearExistingMap();
@@ -144,17 +151,17 @@ public class MapRenderer : MonoBehaviour
 			UpdateNodeVisual(node, isVisible: true, isClickable: false, isCurrentPlayerNode: false);
 		}
 
-		// Papier mapy sa natiahne nahor, ak by boss (vyššia mapa) bol nad jeho okrajom
+		// Stretch the map paper upward if taller maps place the Boss node above its default top edge.
 		FitBackgroundToNodes(allNodes);
 
 		// 3. Spawn random decorations across all open spaces (edges + middle), avoiding nodes & paths
 		SpawnDecorations(allNodes);
 	}
 
-	private float? backgroundBaseHeight; // Výška papiera zo scény (pred natiahnutím)
+	private float? backgroundBaseHeight; // Original scene height of the map paper prior to any upward stretching.
 
-	// Natiahne MapBackground nahor (spodok ostáva na mieste), aby nad najvyšším uzlom ostalo backgroundTopMargin papiera.
-	// Stredná časť papiera je tiled, takže sa pri natiahnutí neroztiahne obrázok.
+	// Stretches MapBackground upward while keeping its bottom edge anchored so at least backgroundTopMargin remains above the Boss.
+	// Uses a tiled middle section so extending height does not distort the paper artwork.
 	private void FitBackgroundToNodes(List<MapNodeData> allNodes)
 	{
 		if (mapBackground == null)
@@ -167,7 +174,7 @@ public class MapRenderer : MonoBehaviour
 		Canvas.ForceUpdateCanvases();
 		RectTransform parent = (RectTransform)mapBackground.parent;
 
-		// Najvyšší uzol v súradniciach rodiča papiera
+		// Find the highest node Y in the paper parent's local coordinate space.
 		float highestNode = float.MinValue;
 		foreach (var node in allNodes)
 		{
@@ -177,23 +184,22 @@ public class MapRenderer : MonoBehaviour
 		}
 		if (highestNode == float.MinValue) return;
 
-		// Výška papiera zo scény si zapamätáme raz, aby sa pri ďalšom vykreslení nenaťahoval stále viac
+		// Cache the baseline paper height once so repeated renders never accumulate extra height.
 		if (!backgroundBaseHeight.HasValue) backgroundBaseHeight = mapBackground.rect.height;
 
 		Vector3[] corners = new Vector3[4];
-		mapBackground.GetWorldCorners(corners); // 0 = ľavý dolný
+		mapBackground.GetWorldCorners(corners); // 0 = bottom-left corner.
 		float bottom = parent.InverseTransformPoint(corners[0]).y;
 
 		float neededHeight = highestNode + backgroundTopMargin - bottom;
 		float targetHeight = Mathf.Max(backgroundBaseHeight.Value, neededHeight);
 
-		// Pivot papiera je dole (y = 0), takže zmena výšky ho natiahne iba nahor
+		// Grow the paper upward while compensating for any non-bottom pivot so the bottom edge stays fixed.
 		float heightChange = targetHeight - mapBackground.rect.height;
 		if (Mathf.Abs(heightChange) > 0.5f)
 		{
 			Vector2 pivot = mapBackground.pivot;
 			mapBackground.sizeDelta += new Vector2(0f, heightChange);
-			// Ak by pivot nebol dole, posunieme papier tak, aby spodok ostal na mieste
 			mapBackground.anchoredPosition += new Vector2(0f, heightChange * pivot.y);
 		}
 	}
@@ -326,6 +332,9 @@ public class MapRenderer : MonoBehaviour
 		return Vector2.Distance(p, projection);
 	}
 
+	/// <summary>
+	/// Updates node icons, glow materials, connecting path line highlights, and Fog-of-War positioning for the current map state.
+	/// </summary>
 	public void UpdateAllNodeVisuals(
 		List<MapNodeData> allNodes,
 		HashSet<MapNodeData> visibleNodes,

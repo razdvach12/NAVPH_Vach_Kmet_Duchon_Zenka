@@ -5,16 +5,19 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>
+/// Main menu controller handling first-launch redirection to <c>StoryTimeScene</c>, menu background music,
+/// save-dependent Continue button visibility, Tutorial launching, and application exit.
+/// </summary>
 public class MenuController : MonoBehaviour
 {
-    // Príbeh (StoryTimeScene) sa ukáže pri každom spustení hry - iba prvýkrát, keď sa otvorí menu
+    // Redirects to StoryTimeScene once per application launch the first time the main menu opens.
     private static bool storyShown;
 
-    // Projekt má vypnutý Domain Reload, statické premenné by inak prežili aj medzi spusteniami Play v editore
+    // Reset static state on entering Play Mode when Editor Domain Reload is disabled.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStoryShown() => storyShown = false;
 
-    // Táto metóda sa spustí automaticky hneď po načítaní scény
     private void Start()
     {
         if (OpenStoryOnLaunch()) return;
@@ -30,13 +33,13 @@ public class MenuController : MonoBehaviour
         SetupContinueButton();
     }
 
-    // Po spustení hry presmeruje z menu na príbeh (na jeho konci sa hra vráti do menu)
+    // Redirects from the initial main menu load into the opening story scene (which returns to the menu when finished).
     private bool OpenStoryOnLaunch()
     {
         if (storyShown || LoadingScene.IsBusy) return false;
 
         int storyIndex = LoadingScene.GetBuildIndex(SceneIds.StoryName);
-        if (storyIndex < 0) return false; // príbeh nie je v Build Settings
+        if (storyIndex < 0) return false; // Story scene is not registered in Build Settings.
 
         storyShown = true;
         LoadingScene.Load(storyIndex);
@@ -49,7 +52,7 @@ public class MenuController : MonoBehaviour
     [Tooltip("Tlačidlo Ukončiť hru. Ak nie je priradené, hľadá sa objekt s menom ExitButton v tejto scéne.")]
     public Button exitButton;
 
-    // Tlačidlo Pokračovať je vidieť len keď existuje uložená hra
+    // Shows the Continue button only when a valid saved run exists on disk.
     private void SetupContinueButton()
     {
         if (continueButton == null)
@@ -74,7 +77,9 @@ public class MenuController : MonoBehaviour
         continueButton.onClick.AddListener(ContinueGame);
     }
 
-    // Tlačidlo POKRAČOVAŤ - načíta uloženú hru a pustí hráča na mapu
+    /// <summary>
+    /// Loads the saved run from disk and resumes directly on the map.
+    /// </summary>
     public void ContinueGame()
     {
         if (LoadingScene.IsBusy) return;
@@ -100,8 +105,9 @@ public class MenuController : MonoBehaviour
         LoadingScene.Load(sceneName);
     }
 
-    // Tlačidlo TUTORIAL - načíta scénu s pravidlami (z nej sa ide do skúšobného boja v scéne Encounter).
-    // Ak scéna s pravidlami ešte nie je v Build Settings, otvorí sa rovno skúšobný boj.
+    /// <summary>
+    /// Opens the tutorial rules scene (falling back directly to the guided practice encounter if the rules scene is not in Build Settings).
+    /// </summary>
     public void OpenTutorial()
     {
         if (LoadingScene.IsBusy) return;
@@ -117,8 +123,7 @@ public class MenuController : MonoBehaviour
         }
     }
 
-    // Tlačidlo Tutorial v menu (TutorialButtton) pôvodne iba zapínalo panel TutorialMenu.
-    // Vypneme jeho SetActive volania (zvuk kliknutia ostáva) a namiesto toho otvoríme tutoriál.
+    // Replaces legacy persistent SetActive calls on the menu's TutorialButton (preserving click audio) with OpenTutorial.
     private void HookTutorialButton()
     {
         foreach (Button button in FindObjectsByType<Button>(FindObjectsInactive.Include))
@@ -138,7 +143,7 @@ public class MenuController : MonoBehaviour
         }
     }
 
-    // Tlačidlo samotné alebo jeho rodič sa volá TutorialButton / TutorialButtton
+    // Matches buttons named (or parented under) TutorialButton / TutorialButtton.
     private static bool IsTutorialButton(Button button)
     {
         Transform t = button.transform;
@@ -149,8 +154,7 @@ public class MenuController : MonoBehaviour
         return false;
     }
 
-    // Tlačidlo Exit v hlavnom menu vypne hru (v editore ukončí Play Mode, v builde zavrie aplikáciu).
-    // Hľadá iba v aktuálnej scéne (mimo PauseMenu), aby neovplyvnilo tlačidlo "END RUN" v pauze.
+    // Binds the main menu's ExitButton to quit the application, ignoring buttons belonging to PauseMenu.
     private void HookExitButton()
     {
         if (exitButton != null)
@@ -195,6 +199,9 @@ public class MenuController : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// Exits the application (or stops Play Mode in the Unity Editor).
+    /// </summary>
     public void Quit()
     {
         Debug.Log("Ukončujem hru.");

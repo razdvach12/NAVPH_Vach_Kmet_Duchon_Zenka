@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Coordinates the overworld map scene: renders the active <see cref="MapRunState"/>, applies character-specific
+/// hand sprites holding the map, drives Fog-of-War visibility and camera scrolling, and loads encounter/event scenes when nodes are clicked.
+/// </summary>
 public class MapController : MonoBehaviour
 {
 	[Header("References")]
@@ -36,11 +40,13 @@ public class MapController : MonoBehaviour
 
 	private bool canPlayerClick = false;
 
-	// Aktuálna mapa v scéne (null mimo MapScene)
+	// Active MapController instance while MapScene is loaded (null outside MapScene).
 	private static MapController active;
 
-	// Uložiť hru sa dá len keď hráč stojí na mape a vyberá ďalší uzol
-	// (nie počas intra, presunu na uzol ani po porazení bossa)
+	/// <summary>
+	/// True only while the player is idle on the map ready to select their next node
+	/// (excludes intro pan, node-entry scrolling, and post-boss transitions; gates manual saving).
+	/// </summary>
 	public static bool IsWaitingForPlayer => active != null && active.canPlayerClick;
 
 	private void Awake() => active = this;
@@ -54,12 +60,12 @@ public class MapController : MonoBehaviour
 
 	void Start()
 	{
-		// Ak hudba mapy už hrá (napr. po výhre v encounteri), pokračuje bez prerušenia
+		// Continue map music seamlessly if it is already playing (e.g., started right after a combat victory).
 		if (MusicManager.Instance != null) MusicManager.Instance.PlayMusic("MapBackground");
 
 		ApplyCharacterHands();
 
-		// Journal (vysúvanie zdola) - ak ho nikto nepridal do scény ručne, pridáme ho sem
+		// Automatically attach JournalSlide if none was manually placed in the scene.
 		if (FindAnyObjectByType<JournalSlide>() == null) gameObject.AddComponent<JournalSlide>();
 
 		if (!MapRunState.HasActiveMap)
@@ -71,7 +77,7 @@ public class MapController : MonoBehaviour
 
 		mapRenderer.RenderMap(AllNodes, OnNodeClicked);
 
-		// Hráč sa vrátil po porazení bossa - hra je dohraná
+		// Returning after defeating the boss finishes the run.
 		if (MapRunState.CurrentNode != null && MapRunState.CurrentNode.type == NodeType.Boss)
 		{
 			StartCoroutine(FinishRunRoutine());
@@ -84,18 +90,18 @@ public class MapController : MonoBehaviour
 		}
 		else
 		{
-			// Návrat zo scény - mapa ostáva rovnaká, hmla sa rovno nastaví na aktuálnu výšku bez intra
+			// Returning from a room — snap directly to the current node and set Fog of War immediately without replaying the intro.
 			mapContent.anchoredPosition = GetScrollPositionFor(MapRunState.CurrentNode);
 			UpdateFogOfWar(updateFogVisual: true, instantFog: true);
 			canPlayerClick = true;
 		}
 	}
 
-	// Ruka a prst na mape podľa postavy, za ktorú sa hrá (sprity sú v CharacterData)
+	// Swaps map-holding hand and pointing finger sprites to match the currently selected CharacterData.
 	private void ApplyCharacterHands()
 	{
 		CharacterData character = PlayerStats.Instance != null ? PlayerStats.Instance.selectedCharacter : null;
-		if (character == null) return; // napr. MapScene spustená priamo - ostanú ruky zo scény
+		if (character == null) return; // Direct Editor launch of MapScene keeps the default scene hand sprites.
 
 		if (handImage == null) handImage = FindImageByName("RightHand");
 		if (fingerImage == null) fingerImage = FindImageByName("Prsticek");
@@ -103,7 +109,7 @@ public class MapController : MonoBehaviour
 		if (handImage != null && character.mapHandSprite != null) handImage.sprite = character.mapHandSprite;
 		if (fingerImage != null && character.mapFingerSprite != null) fingerImage.sprite = character.mapFingerSprite;
 
-		// Ľavá ruka (dlaň za mapou + palec cez mapu)
+		// Left hand (palm behind the map + thumb overlapping the map edge).
 		if (leftHandImage == null) leftHandImage = FindChildImage("LeftHand", "Hand");
 		if (leftThumbImage == null) leftThumbImage = FindChildImage("LeftHand", "Finger");
 
@@ -111,9 +117,8 @@ public class MapController : MonoBehaviour
 		SwapSpriteKeepingPlacement(leftThumbImage, character.mapLeftThumbSprite);
 	}
 
-	// Sprity rúk sú orezané z rovnako veľkých obrázkov (512x512), ale každá postava má iný výrez.
-	// Aby ruka nebola roztiahnutá ani posunutá, prepočítame veľkosť a pozíciu Image podľa toho,
-	// kde nový výrez leží v pôvodnom obrázku (vzhľadom na sprite, ktorý je nastavený v scéne).
+	// Hand sprites are trimmed from identically sized source canvases (512x512), giving each character a different crop rect.
+	// Recomputes the Image's RectTransform size and position from the crop-rect delta so swapped hands never stretch or shift.
 	private static void SwapSpriteKeepingPlacement(UnityEngine.UI.Image image, Sprite newSprite)
 	{
 		if (image == null || newSprite == null || image.sprite == newSprite) return;
@@ -130,17 +135,17 @@ public class MapController : MonoBehaviour
 		Rect newTex = newSprite.rect;
 		Rect current = rt.rect;
 
-		// Koľko lokálnych jednotiek UI pripadá na jeden pixel textúry
+		// Local UI units per source texture pixel.
 		float sx = current.width / oldTex.width;
 		float sy = current.height / oldTex.height;
 
-		// Nová oblasť v lokálnych súradniciach Image (počiatok = pivot)
+		// New sprite bounds in the Image's local space (origin at pivot).
 		Vector2 newMin = new Vector2(
 			current.xMin + (newTex.x - oldTex.x) * sx,
 			current.yMin + (newTex.y - oldTex.y) * sy);
 		Vector2 newSize = new Vector2(newTex.width * sx, newTex.height * sy);
 
-		// Posun pivotu do novej oblasti (v súradniciach rodiča)
+		// Shift the pivot into the new bounds in parent space.
 		Vector2 newPivotLocal = newMin + Vector2.Scale(rt.pivot, newSize);
 		Vector3 shift = rt.localRotation * Vector3.Scale(newPivotLocal, rt.localScale);
 
@@ -192,7 +197,7 @@ public class MapController : MonoBehaviour
 		}
 
 		mapContent.anchoredPosition = startScrollPos;
-		// Intro začne až keď loading obrazovka úplne zmizne, aby ho hráč videl celé
+		// Wait until the loading screen overlay completely clears so the player sees the entire intro pan.
 		yield return new WaitWhile(() => LoadingScene.IsBusy);
 		yield return new WaitForSeconds(1.0f); // Pause briefly on the Boss
 
@@ -259,9 +264,9 @@ public class MapController : MonoBehaviour
 
 	private void MovePlayerToNode(MapNodeData targetNode)
 	{
-		canPlayerClick = false; // Ochrana proti dvojkliku počas posunu / loadingu
+		canPlayerClick = false; // Prevent duplicate clicks while scrolling and loading.
 
-		// Zvuk výberu cesty (MusicLibrary v MenuScene -> TakingRoute)
+		// Play route-selection sound effect.
 		if (MusicManager.Instance != null) MusicManager.Instance.PlaySound("TakingRoute");
 
 		MapRunState.CurrentNode = targetNode;
@@ -287,13 +292,13 @@ public class MapController : MonoBehaviour
 		LoadSceneForNode(node);
 	}
 
-	// Typ uzla -> scéna
+	// Dispatches scene loading based on the entered node's type.
 	private void LoadSceneForNode(MapNodeData node)
 	{
 		LoadSceneForType(node.type, node);
 	}
 
-	// Typy miestností, na ktoré môže "?" náhodne preskočiť (bez Shopu, Bossa a Medium Encounteru)
+	// Pool of room types a Mystery ("?") node can randomly resolve into (excludes Shop, Boss, and MediumEncounter).
 	private static readonly NodeType[] MysteryOutcomes =
 	{
 		NodeType.Encounter,
@@ -339,7 +344,7 @@ public class MapController : MonoBehaviour
 				LoadingScene.Load(SceneIds.Meadow);
 				break;
 
-			// "?" - náhodne jedna z miestností v MysteryOutcomes (rovnaká šanca pre každú)
+			// Mystery ("?") resolves uniformly at random into one of MysteryOutcomes.
 			case NodeType.Mystery:
 				NodeType outcome = MysteryOutcomes[Random.Range(0, MysteryOutcomes.Length)];
 				Debug.Log($"Mystery -> {outcome}");
@@ -348,14 +353,14 @@ public class MapController : MonoBehaviour
 		}
 	}
 
-	// Boss porazený - zatiaľ nie je záverečná scéna v Build Settings, tak sa hra ukončí návratom do menu
+	// Fallback completion flow if the player returns to MapScene after defeating the Boss node.
 	private IEnumerator FinishRunRoutine()
 	{
 		canPlayerClick = false;
 		mapContent.anchoredPosition = GetScrollPositionFor(MapRunState.CurrentNode);
 		UpdateFogOfWar(updateFogVisual: true, instantFog: true);
 
-		// Počkáme, kým LoadingScene dokončí aktuálne načítanie (inak by nové volanie ignoroval)
+		// Wait for any active loading transition to finish so our subsequent Load call is not ignored.
 		yield return new WaitWhile(() => LoadingScene.IsBusy);
 		yield return new WaitForSeconds(1.5f);
 
@@ -384,27 +389,27 @@ public class MapController : MonoBehaviour
 		var clickableNodes = new HashSet<MapNodeData>();
 		MapNodeData current = MapRunState.CurrentNode;
 
-		// Určíme, po ktoré poschodie (vrátane) hráč momentálne dovidí
-		// Ak ešte nevybral prvý uzol, vidí od 0 po (visionRange - 1), napr. prvé 3 poschodia (0, 1, 2)
-		// Ak stojí na poschodí Y, vidí všetko až po poschodie (Y + visionRange)
+		// Compute the highest floor currently visible to the player:
+		// before picking a starting node, floors 0 through (visionRange - 1) are visible;
+		// when standing on floor Y, everything up to floor (Y + visionRange) is visible.
 		int maxVisibleFloor = (current == null) ? (visionRange - 1) : (current.y + visionRange);
 
 		foreach (var node in AllNodes)
 		{
-			// Všetko do výšky maxVisibleFloor sa natrvalo odhalí
+			// Permanently reveal all nodes up to maxVisibleFloor (as well as any visited nodes).
 			if (node.y <= maxVisibleFloor || node.isVisited)
 			{
 				node.isRevealed = true;
 			}
 
-			// Čo bolo raz odhalené, ostáva navždy viditeľné
+			// Once revealed, a node remains permanently visible for the rest of the run.
 			if (node.isRevealed)
 			{
 				visibleNodes.Add(node);
 			}
 		}
 
-		// Klikateľné uzly: buď 0. poschodie na štarte, alebo priami susedia z aktuálneho uzla
+		// Clickable nodes are either floor 0 at the start of the run or outgoing neighbors of the current node.
 		if (current == null)
 		{
 			foreach (var node in AllNodes)

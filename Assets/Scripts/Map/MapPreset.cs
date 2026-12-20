@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Preset mapy - nastavíš v ňom tvar mapy, počty miestností a pravidlá.
-// Z presetu sa pri štarte hry (výber postavy -> Start) procedurálne vygeneruje mapa.
-// Vytvorenie: pravý klik v Project okne -> Create -> Map -> Map Preset
+/// <summary>
+/// ScriptableObject defining procedural map dimensions, layout spacing, pre-boss room choices,
+/// room distribution/cooldown rules, floor-based encounter difficulty, and the final boss room.
+/// </summary>
 [CreateAssetMenu(fileName = "NewMapPreset", menuName = "Map/Map Preset")]
 public class MapPreset : ScriptableObject
 {
@@ -66,6 +67,9 @@ public class MapPreset : ScriptableObject
 	[Tooltip("Konkrétna boss room. Ak je prázdne, vyberie sa náhodná room s obtiažnosťou Boss z TurnManagera.")]
 	public RoomData bossRoom;
 
+	/// <summary>
+	/// Returns the encounter <see cref="RoomDifficulty"/> configured for the given <paramref name="floor"/>.
+	/// </summary>
 	public RoomDifficulty GetEncounterDifficulty(int floor)
 	{
 		foreach (var rule in encounterDifficulty)

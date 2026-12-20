@@ -1,4 +1,6 @@
 using UnityEngine;
 
-// Ak tento komponent dáš na tlačidlo, automatický efekt ButtonFeedback (hover / klik) sa naň nepridá
+/// <summary>
+/// Marker component that opts a <see cref="UnityEngine.UI.Button"/> out of automatic <see cref="ButtonFeedback"/> attachment.
+/// </summary>
 public class NoButtonFeedback : MonoBehaviour { }

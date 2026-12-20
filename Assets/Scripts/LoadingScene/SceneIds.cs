@@ -1,4 +1,6 @@
-// Build Indexy scén (File -> Build Settings) na jednom mieste
+/// <summary>
+/// Centralized scene Build Index constants (matching <c>File -&gt; Build Settings</c>) and name-based scene identifiers.
+/// </summary>
 public static class SceneIds
 {
 	public const int Menu = 0;
@@ -10,9 +12,9 @@ public static class SceneIds
 	public const int Encounter = 7;
 	public const int Meadow = 8;
 	public const int Thanks = 9;
-	public const int Final = 11; // FinalScene - výhra nad bossom aj smrť (súhrn runu)
+	public const int Final = 11; // FinalScene — end-of-run summary shown after boss victory or player death.
 
-	// Tieto scény sa načítavajú podľa mena (nezáleží na ich poradí v Build Settings)
+	// Loaded by scene name so their order in Build Settings does not matter.
 	public const string TutorialRulesName = "NewTutorialScene";
-	public const string StoryName = "StoryTimeScene"; // príbeh pri spustení hry
+	public const string StoryName = "StoryTimeScene"; // Opening story sequence shown on launch.
 }

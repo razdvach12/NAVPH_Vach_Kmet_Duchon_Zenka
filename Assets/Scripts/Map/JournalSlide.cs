@@ -3,11 +3,11 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-// Journal na mape: zatvorený vykúka kúskom z rohu obrazovky, klik naň ho plynulo vysunie,
-// klik na prst (Prsticek) na vysunutom journale ho zasunie späť.
-// V MapScene sa pridá sám (MapController). Ak ho chceš nastavovať v Inspectore, pridaj komponent
-// "Journal Slide" na ľubovoľný objekt v MapScene - potom sa automaticky nepridá ďalší.
-// Čo nie je priradené, nájde sa podľa mena objektu (Journal, JournalButton, Prsticek).
+/// <summary>
+/// Controls the slide-in / slide-out animation of the map Journal UI.
+/// Peaks from the corner while closed, slides open with slight overshoot when clicked, and retracts when clicking the finger (<c>Prsticek</c>).
+/// Automatically attached by <see cref="MapController"/> unless manually placed in <c>MapScene</c>.
+/// </summary>
 public class JournalSlide : MonoBehaviour
 {
     [Header("Objekty")]
@@ -51,8 +51,8 @@ public class JournalSlide : MonoBehaviour
             return;
         }
 
-        // Klik na zatvorený journal ho vysunie - Button je priamo v scéne (Journal, On Click -> JournalSlide.Open).
-        // Vysunutý journal je neaktívne tlačidlo, takže sa pod myšou nezväčšuje (ButtonFeedback).
+        // Clicking the closed journal slides it open via its scene Button (Journal, OnClick -> JournalSlide.Open).
+        // While open, the button is marked non-interactable so ButtonFeedback does not scale the entire open journal on hover.
         if (journalButton == null) journalButton = journal.GetComponent<Button>();
         if (journalButton != null)
         {
@@ -63,9 +63,8 @@ public class JournalSlide : MonoBehaviour
             Debug.LogWarning("JournalSlide: nie je priradený Journal Button (objekt Journal, On Click -> JournalSlide.Open).", this);
         }
 
-        // Ak prst nie je vo vnútri journalu (má vlastný Canvas kvôli poradiu vykresľovania),
-        // zapamätáme si jeho polohu voči journalu a budeme ho s journalom posúvať.
-        // Sledujeme objekt s tlačidlom (Journal) - ten sa pri hoveri zväčšuje, prst sa zväčší s ním.
+        // If the close finger lives on a separate Canvas for sorting order rather than as a child of the journal,
+        // record its local offset relative to the journal button so it slides and hover-scales in sync.
         followTarget = journalButton != null ? journalButton.transform : journal;
         if (closeFinger != null && !closeFinger.transform.IsChildOf(followTarget))
         {
@@ -75,12 +74,12 @@ public class JournalSlide : MonoBehaviour
             journalBaseScale = followTarget.localScale;
         }
 
-        // Journal je stále zapnutý, zatvorený len vykúka z rohu
+        // Keep the journal active at all times; when closed it simply rests partially off-screen in the corner.
         journal.gameObject.SetActive(true);
         SetPosition(closedPosition);
 
-        // Tlačidlá vo vnútri journalu (záložky) zachytia klik skôr ako journal -
-        // klik na ne, keď je journal zatvorený, ho preto tiež vysunie
+        // Child buttons (such as side bookmark tabs) intercept clicks before the root journal button,
+        // so clicking any inner tab while closed should also slide the journal open.
         foreach (Button inner in journal.GetComponentsInChildren<Button>(true))
         {
             if (inner != journalButton) inner.onClick.AddListener(Open);
@@ -92,11 +91,11 @@ public class JournalSlide : MonoBehaviour
                 ? openButton.transform.parent.gameObject
                 : openButton.gameObject;
 
-            DisableSetActiveCalls(openButton); // pôvodné SetActive v OnClick (zvuk kliknutia ostáva)
+            DisableSetActiveCalls(openButton); // Suppress legacy persistent SetActive calls while preserving click audio.
             openButton.onClick.AddListener(Toggle);
         }
 
-        // Prst zasúva journal - Button je priamo v scéne (Prsticek, On Click -> JournalSlide.Close)
+        // Validate that the finger button (Prsticek, OnClick -> JournalSlide.Close) is present to close the journal.
         if (closeFinger == null)
         {
             Debug.LogWarning("JournalSlide: nenašiel sa prst 'Prsticek' - journal sa nebude dať zasunúť.", this);
@@ -107,15 +106,21 @@ public class JournalSlide : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Slides the journal into its open position.
+    /// </summary>
     public void Open()
     {
         if (IsOpen) return;
         IsOpen = true;
-        if (journalButton != null) journalButton.interactable = false; // Vysunutý journal sa pod myšou nezväčšuje
+        if (journalButton != null) journalButton.interactable = false; // Prevent hover scaling while open.
         if (hideOpenButtonWhileOpen && openButtonRoot != null) openButtonRoot.SetActive(false);
         StartSlide(openPosition, openDuration, opening: true);
     }
 
+    /// <summary>
+    /// Slides the journal back to its closed corner position.
+    /// </summary>
     public void Close()
     {
         if (!IsOpen) return;
@@ -125,10 +130,13 @@ public class JournalSlide : MonoBehaviour
 
     private void OnDisable()
     {
-        // Nikdy nenecháme tlačidlo skryté (napr. pri odchode zo scény počas animácie)
+        // Ensure the open button is never left hidden if the scene unloads mid-animation.
         if (openButtonRoot != null) openButtonRoot.SetActive(true);
     }
 
+    /// <summary>
+    /// Toggles the journal between open and closed states.
+    /// </summary>
     public void Toggle()
     {
         if (IsOpen) Close();
@@ -158,10 +166,10 @@ public class JournalSlide : MonoBehaviour
         SetPosition(target);
         slideRoutine = null;
 
-        // Hover zväčšenie sa zapne až keď je journal celý zasunutý (nie počas zasúvania pod myšou)
+        // Re-enable hover scale feedback only after the journal has completely finished closing.
         if (!opening && journalButton != null) journalButton.interactable = true;
 
-        // Tlačidlo sa ukáže až keď je journal celý zasunutý
+        // Re-show the optional external open button once fully closed.
         if (!opening && hideOpenButtonWhileOpen && openButtonRoot != null) openButtonRoot.SetActive(true);
     }
 
@@ -171,15 +179,15 @@ public class JournalSlide : MonoBehaviour
         UpdateFingerFollower();
     }
 
-    // Prst mimo journalu: rovnaká poloha voči journalu ako v scéne (ako keby bol jeho dieťa)
+    // External finger follower state so an unparented finger tracks the journal as if it were a child transform.
     private RectTransform fingerFollower;
-    private Transform followTarget; // Objekt, voči ktorému prst drží polohu (Journal s tlačidlom)
+    private Transform followTarget; // Journal button transform tracked by the external finger.
     private Vector3 fingerLocalOffset;
     private Vector3 fingerBaseScale = Vector3.one;
     private Vector3 journalBaseScale = Vector3.one;
     private bool fingerScaledByJournal;
 
-    // Po ButtonFeedback (ten v Update zväčšuje journal pri hoveri), aby prst sedel aj počas zväčšenia
+    // Run after ButtonFeedback.Update() so the finger also tracks any hover scale applied to the closed journal.
     private void LateUpdate()
     {
         UpdateFingerFollower();
@@ -191,8 +199,7 @@ public class JournalSlide : MonoBehaviour
 
         fingerFollower.position = followTarget.TransformPoint(fingerLocalOffset);
 
-        // Zväčšenie journalu (hover) sa prenesie aj na prst. Inak mierku prsta necháme
-        // na jeho vlastný ButtonFeedback (zväčšenie pri hoveri nad prstom).
+        // Propagate closed-journal hover scale onto the finger; otherwise leave finger scale to its own ButtonFeedback.
         float ratio = journalBaseScale.x != 0f ? followTarget.localScale.x / journalBaseScale.x : 1f;
         if (Mathf.Abs(ratio - 1f) > 0.0005f)
         {
@@ -206,7 +213,7 @@ public class JournalSlide : MonoBehaviour
         }
     }
 
-    // Rýchly štart, jemné spomalenie s malým prekmitom nad cieľ
+    // Fast initial slide decelerating smoothly with a slight overshoot past the target.
     private static float EaseOutBack(float t, float s)
     {
         t -= 1f;
@@ -215,7 +222,7 @@ public class JournalSlide : MonoBehaviour
 
     private static float EaseInCubic(float t) => t * t * t;
 
-    // ---------- Pomocné ----------
+    // --- HELPERS ---
 
     private static void DisableSetActiveCalls(Button button)
     {
@@ -237,7 +244,7 @@ public class JournalSlide : MonoBehaviour
         return null;
     }
 
-    // Tlačidlo môže byť priamo "JournalButton" alebo jeho dieťa (prefab BasicButton má Button vo vnútri)
+    // Matches either a direct Button named objectName or a child Button inside a named wrapper (e.g., BasicButton prefab).
     private static Button FindButtonByName(string objectName)
     {
         foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include))

@@ -1,7 +1,9 @@
 using UnityEngine;
 
-// Efekt "vyskočenia" bubliny: rýchlo narastie z menšej veľkosti s pružným prekmitom.
-// Pridáva sa automaticky na rečovú bublinu obchodníka (ItemDescriptionBubble) - netreba ho dávať ručne.
+/// <summary>
+/// Plays a quick springy pop-in scale animation on a speech bubble when shown.
+/// Automatically attached at runtime to <see cref="ItemDescriptionBubble"/> and <see cref="PlayerInfoBubble"/>.
+/// </summary>
 public class BubblePop : MonoBehaviour
 {
     [Tooltip("Dĺžka efektu v sekundách")]
@@ -12,7 +14,7 @@ public class BubblePop : MonoBehaviour
 
     private Vector3 baseScale;
     private bool hasBase;
-    private float time = -1f; // < 0 = efekt nebeží
+    private float time = -1f; // Negative while idle (animation inactive).
 
     private void Awake() => CaptureBase();
 
@@ -23,6 +25,9 @@ public class BubblePop : MonoBehaviour
         hasBase = true;
     }
 
+    /// <summary>
+    /// Restarts the pop-in scale animation from <see cref="startScale"/> back to the original scale.
+    /// </summary>
     public void Pop()
     {
         CaptureBase();
