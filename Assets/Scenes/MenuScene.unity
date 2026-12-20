@@ -2668,7 +2668,7 @@ MonoBehaviour:
   - trackName: EncounterBackground2
     clip: {fileID: 8300000, guid: 8664189894ff9eb42bd0e09e8fe5e8ea, type: 3}
   - trackName: BossBackground
-    clip: {fileID: 8300000, guid: a5bd4ae8c96277442986c18adbcdf777, type: 3}
+    clip: {fileID: 8300000, guid: 8d0071b60906b3e44b86764317322752, type: 3}
   - trackName: Hit1
     clip: {fileID: 8300000, guid: ebdd5761fe7d34344ac9657d1d550e72, type: 3}
   - trackName: Hit2
