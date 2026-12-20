@@ -3,162 +3,174 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>
+/// Interactive slot controller for a consumable item. Supports both UI (Canvas) and 2D world sprites,
+/// handling single-click usage and double-click inspection via <see cref="PlayerInfoBubble"/>.
+/// </summary>
 public class ConsumableButtonUI : MonoBehaviour, IPointerClickHandler
 {
-    [Header("Consumable v tomto slote (null = prázdny slot)")]
-    public ConsumableData consumable;
+	[Header("Consumable in This Slot (null = empty slot)")]
+	public ConsumableData consumable;
 
-    [Header("References")]
-    public TurnManager turnManager;
-    public WeaponTargetingController targetingController; // Ak nie je nastavený, nájde sa automaticky
+	[Header("References")]
+	public TurnManager turnManager;
+	[Tooltip("Auto-discovered at runtime if left unassigned.")]
+	public WeaponTargetingController targetingController;
 
-    private SpriteRenderer spriteRenderer;
-    private Image uiImage;
+	private SpriteRenderer spriteRenderer;
+	private Image uiImage;
 
-    private float lastClickTime = -10f;
-    private Coroutine pendingUseCoroutine;
+	private float lastClickTime = -10f;
+	private Coroutine pendingUseCoroutine;
 
-    private void Awake()
-    {
-        spriteRenderer = GetComponent<SpriteRenderer>();
-        uiImage = GetComponent<Image>();
-        Refresh();
-    }
+	private void Awake()
+	{
+		spriteRenderer = GetComponent<SpriteRenderer>();
+		uiImage = GetComponent<Image>();
+		Refresh();
+	}
 
-    private void OnDisable()
-    {
-        CancelPendingUse();
-        lastClickTime = -10f;
-    }
+	private void OnDisable()
+	{
+		CancelPendingUse();
+		lastClickTime = -10f;
+	}
 
-    // Nastaví ikonu podľa priradeného predmetu
-    public void Refresh()
-    {
-        Sprite icon = consumable != null ? consumable.icon : null;
-        if (spriteRenderer != null) spriteRenderer.sprite = icon;
-        if (uiImage != null && icon != null)
-        {
-            uiImage.sprite = icon;
-            uiImage.preserveAspect = true; // Ikona sa neroztiahne podľa tvaru slotu
-        }
-    }
+	/// <summary>
+	/// Updates the slot's visual icon to match the currently assigned consumable.
+	/// </summary>
+	public void Refresh()
+	{
+		Sprite icon = consumable != null ? consumable.icon : null;
+		if (spriteRenderer != null) spriteRenderer.sprite = icon;
+		if (uiImage != null && icon != null)
+		{
+			uiImage.sprite = icon;
+			uiImage.preserveAspect = true; // Prevent stretching non-square icons to fit the slot rect
+		}
+	}
 
-    // Pre UI objekty v Canvase (napr. PotionSlot v PlayerSection)
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
-        HandleClick();
-    }
+	// Handles clicks on Canvas UI elements (e.g. PotionSlot in PlayerSection).
+	public void OnPointerClick(PointerEventData eventData)
+	{
+		if (eventData != null && eventData.button != PointerEventData.InputButton.Left) return;
+		HandleClick();
+	}
 
-    // Pre 2D sprity v scéne (potrebný collider)
-    private void OnMouseDown() => HandleClick();
+	// Handles clicks on 2D world-space sprites (requires a Collider2D).
+	private void OnMouseDown() => HandleClick();
 
-    private void HandleClick()
-    {
-        if (consumable == null) return;
+	private void HandleClick()
+	{
+		if (consumable == null) return;
 
-        float now = Time.unscaledTime;
-        if ((now - lastClickTime) <= PlayerInfoBubble.DoubleClickDelay)
-        {
-            lastClickTime = -10f;
-            CancelPendingUse();
-            if (targetingController != null) targetingController.CancelSelection();
-            PlayerInfoBubble.ShowItem(consumable);
-            return;
-        }
+		float now = Time.unscaledTime;
+		if ((now - lastClickTime) <= PlayerInfoBubble.DoubleClickDelay)
+		{
+			lastClickTime = -10f;
+			CancelPendingUse();
+			if (targetingController != null) targetingController.CancelSelection();
+			PlayerInfoBubble.ShowItem(consumable);
+			return;
+		}
 
-        lastClickTime = now;
+		lastClickTime = now;
 
-        if (turnManager == null) return;
+		if (turnManager == null) return;
 
-        // Okamžité consumables (Smoke Bomb, Mystic Powder) počkajú krátku chvíľu, aby dvojklik nespustil ich efekt
-        bool isInstant = consumable.consumableEffect == ConsumableEffect.FreeNextAttack
-            || consumable.consumableEffect == ConsumableEffect.HotPepper
-            || consumable.consumableEffect == ConsumableEffect.Flee;
+		// Delay instant-effect consumables briefly so a double-click to inspect doesn't accidentally trigger them.
+		bool isInstant = consumable.consumableEffect == ConsumableEffect.FreeNextAttack
+			|| consumable.consumableEffect == ConsumableEffect.HotPepper
+			|| consumable.consumableEffect == ConsumableEffect.Flee;
 
-        if (isInstant)
-        {
-            CancelPendingUse();
-            pendingUseCoroutine = StartCoroutine(DelayedUseRoutine());
-        }
-        else
-        {
-            UseConsumable();
-        }
-    }
+		if (isInstant)
+		{
+			CancelPendingUse();
+			pendingUseCoroutine = StartCoroutine(DelayedUseRoutine());
+		}
+		else
+		{
+			UseConsumable();
+		}
+	}
 
-    private IEnumerator DelayedUseRoutine()
-    {
-        float wait = Mathf.Min(PlayerInfoBubble.InstantConsumableDelay, PlayerInfoBubble.DoubleClickDelay);
-        if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
-        pendingUseCoroutine = null;
-        UseConsumable();
-    }
+	private IEnumerator DelayedUseRoutine()
+	{
+		float wait = Mathf.Min(PlayerInfoBubble.InstantConsumableDelay, PlayerInfoBubble.DoubleClickDelay);
+		if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
+		pendingUseCoroutine = null;
+		UseConsumable();
+	}
 
-    private void CancelPendingUse()
-    {
-        if (pendingUseCoroutine != null)
-        {
-            StopCoroutine(pendingUseCoroutine);
-            pendingUseCoroutine = null;
-        }
-    }
+	private void CancelPendingUse()
+	{
+		if (pendingUseCoroutine != null)
+		{
+			StopCoroutine(pendingUseCoroutine);
+			pendingUseCoroutine = null;
+		}
+	}
 
-    public void UseConsumable()
-    {
-        if (consumable == null || turnManager == null) return;
+	/// <summary>
+	/// Executes the assigned consumable's effect (instant buff/flee or entering grid targeting mode).
+	/// </summary>
+	public void UseConsumable()
+	{
+		if (consumable == null || turnManager == null) return;
 
-        switch (consumable.consumableEffect)
-        {
-            case ConsumableEffect.FreeNextAttack:
-                if (!turnManager.HasStamina(consumable.staminaCost)) return;
-                turnManager.GrantFreeAttack();
-                ConsumeItem();
-                turnManager.SpendStamina(consumable.staminaCost);
-                break;
+		switch (consumable.consumableEffect)
+		{
+			case ConsumableEffect.FreeNextAttack:
+				if (!turnManager.HasStamina(consumable.staminaCost)) return;
+				turnManager.GrantFreeAttack();
+				ConsumeItem();
+				turnManager.SpendStamina(consumable.staminaCost);
+				break;
 
-            case ConsumableEffect.HotPepper:
-                if (!turnManager.HasStamina(consumable.staminaCost)) return;
-                turnManager.GrantNextAttackDamageBonus();
-                int pepperCost = consumable.staminaCost;
-                ConsumeItem();
-                turnManager.SpendStamina(pepperCost);
-                break;
+			case ConsumableEffect.HotPepper:
+				if (!turnManager.HasStamina(consumable.staminaCost)) return;
+				turnManager.GrantNextAttackDamageBonus();
+				int pepperCost = consumable.staminaCost;
+				ConsumeItem();
+				turnManager.SpendStamina(pepperCost);
+				break;
 
-            // Consumables s tvarom
-            case ConsumableEffect.HealPlayer:
-            case ConsumableEffect.DamageEnemy:
-                if (!turnManager.HasStamina(consumable.staminaCost)) return;
-                if (targetingController == null) targetingController = FindAnyObjectByType<WeaponTargetingController>();
-                if (targetingController == null) return;
+			// Targeted consumables that require placing a shape on a grid
+			case ConsumableEffect.HealPlayer:
+			case ConsumableEffect.DamageEnemy:
+				if (!turnManager.HasStamina(consumable.staminaCost)) return;
+				if (targetingController == null) targetingController = FindAnyObjectByType<WeaponTargetingController>();
+				if (targetingController == null) return;
 
-                GridPreset shape = consumable.GetRandomShape();
-                if (shape == null)
-                {
-                    Debug.LogWarning($"Consumable '{consumable.name}' nemá nastavené žiadne consumableShapes.");
-                    return;
-                }
-                targetingController.SelectConsumable(shape, this);
-                break;
+				GridPreset shape = consumable.GetRandomShape();
+				if (shape == null)
+				{
+					Debug.LogWarning($"Consumable '{consumable.name}' has no consumableShapes assigned.");
+					return;
+				}
+				targetingController.SelectConsumable(shape, this);
+				break;
 
-            case ConsumableEffect.Flee:
-                if (!turnManager.HasStamina(consumable.staminaCost)) return;
-                if (!turnManager.CanFlee) return; // Pri finálnom bossovi Smoke Bomb nič neurobí (ani sa nespotrebuje)
-                ConsumeItem();
-                turnManager.TryFlee();
-                break;
-        }
-    }
+			case ConsumableEffect.Flee:
+				if (!turnManager.HasStamina(consumable.staminaCost)) return;
+				if (!turnManager.CanFlee) return; // Smoke Bomb cannot be used (and is not consumed) against the final boss
+				ConsumeItem();
+				turnManager.TryFlee();
+				break;
+		}
+	}
 
-    // Spotrebuje predmet
-    public void ConsumeItem()
-    {
-        if (consumable == null) return;
+	/// <summary>
+	/// Clears this slot and removes the consumable from <see cref="PlayerStats"/>.
+	/// </summary>
+	public void ConsumeItem()
+	{
+		if (consumable == null) return;
 
-        ConsumableData used = consumable;
-        consumable = null;
-        Refresh();
+		ConsumableData used = consumable;
+		consumable = null;
+		Refresh();
 
-        if (PlayerStats.Instance != null) PlayerStats.Instance.RemoveConsumable(used);
-    }
+		if (PlayerStats.Instance != null) PlayerStats.Instance.RemoveConsumable(used);
+	}
 }
